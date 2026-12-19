@@ -1,0 +1,256 @@
+/*
+ * Theme pack: 弗拉门戈 · 折扇与橙花 (flamenco-fan).
+ * Activated solely through the shared runtime's data-theme-pack attribute.
+ * Backdrop, petals and icons are inert decoration behind the app content.
+ */
+html[data-theme-pack="flamenco-fan"]{
+  --font-es:"Segoe UI","Noto Sans","Helvetica Neue",Arial,"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --font:var(--font-es);
+  --es-petal:#d9793a;
+  --es-sun:#c25a2e;
+  --es-tile:#1f7a78;
+  --es-backdrop-opacity:.92;
+  --es-page-bg:
+    radial-gradient(46% 38% at 90% 2%,rgba(240,160,74,.22),transparent 70%),
+    radial-gradient(42% 36% at 4% 96%,rgba(31,122,120,.16),transparent 72%),
+    repeating-linear-gradient(135deg,rgba(155,51,68,.026) 0 1px,transparent 1px 11px),
+    linear-gradient(178deg,#fbf3e8 0%,#fffaf2 48%,#f6eadc 100%);
+  --bg:#f8eee2; --bg-2:#fffaf2;
+  --ink:#33201a; --ink-2:#513228; --ink-3:#744f44; --ink-4:#8a6254;
+  --brand:#a8343e; --brand-lift:#d15445; --gold:#9a5d1c; --gold-soft:#824a12;
+  --line:rgba(122,70,52,.15); --line-2:rgba(122,70,52,.24); --line-3:rgba(122,70,52,.40);
+  --surface-1:rgba(255,250,243,.72); --surface-2:rgba(255,251,245,.93); --surface-3:rgba(168,52,62,.13);
+  --gold-wash:rgba(211,140,54,.20); --focus-ring:0 0 0 3px rgba(168,52,62,.28);
+  --paper:#fffaf3; --paper-2:#fbf0e2; --paper-ink:#33201a; --paper-ink-2:#513228; --paper-ink-3:#744f44; --paper-ink-4:#8a6254;
+  --paper-line:#dec8b2; --paper-edge:#c7a687; --stamp:#a8343e; --danger:#a33328; --ok:#1f7068;
+  --ok-bg:#e3f3ee; --ok-bd:#86c7bc; --ok-ink:#15524d; --bad-bg:#fbe5df; --bad-bd:#e0a095; --bad-ink:#741e16;
+  --pos-noun:#8b332c; --pos-verb:#1f6a66; --pos-adj:#8f5a1d;
+  --foil-1:#ec9a63; --foil-2:#a8343e; --foil-3:#4c1a27; --seal:#7b2228;
+  --opening-bg:#2a1219;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.9) inset,0 20px 44px -28px rgba(103,49,37,.38),0 4px 10px -6px rgba(103,49,37,.15);
+  --shadow-float:0 30px 60px -30px rgba(80,36,28,.45),0 10px 22px -14px rgba(80,36,28,.28);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.8) inset,0 6px 12px -8px rgba(103,49,37,.4);
+  --sky-glow:none; --dot-art:none;
+}
+html[data-theme-pack="flamenco-fan"][data-theme="dark"]{
+  --es-petal:#e8a468;
+  --es-sun:#ea8b55;
+  --es-tile:#58b6b0;
+  --es-backdrop-opacity:.82;
+  --es-page-bg:
+    radial-gradient(48% 40% at 88% 0%,rgba(196,84,68,.20),transparent 70%),
+    radial-gradient(42% 38% at 4% 98%,rgba(31,122,120,.24),transparent 72%),
+    repeating-linear-gradient(135deg,rgba(255,222,204,.02) 0 1px,transparent 1px 12px),
+    linear-gradient(178deg,#1a1117 0%,#251720 52%,#170f15 100%);
+  --bg:#1a1117; --bg-2:#251720;
+  --ink:#faece2; --ink-2:#e8d0c3; --ink-3:#c9aaa0; --ink-4:#b3948b;
+  --brand:#e27d68; --brand-lift:#f29e86; --gold:#e7bb77; --gold-soft:#f1cd93;
+  --line:rgba(245,215,201,.14); --line-2:rgba(245,215,201,.24); --line-3:rgba(245,215,201,.40);
+  --surface-1:rgba(44,29,38,.66); --surface-2:rgba(54,36,45,.87); --surface-3:rgba(226,125,104,.18);
+  --gold-wash:rgba(231,187,119,.16); --focus-ring:0 0 0 3px rgba(242,158,134,.34);
+  --paper:#2c1c26; --paper-2:#22151d; --paper-ink:#faece2; --paper-ink-2:#e8d0c3; --paper-ink-3:#c9aaa0; --paper-ink-4:#b3948b;
+  --paper-line:rgba(233,190,175,.25); --paper-edge:rgba(233,190,175,.42); --stamp:#f1b878; --danger:#ff9d90; --ok:#69d3c3;
+  --ok-bg:rgba(105,211,195,.13); --ok-bd:rgba(105,211,195,.44); --ok-ink:#c2f5ec; --bad-bg:rgba(249,126,112,.15); --bad-bd:rgba(249,126,112,.48); --bad-ink:#ffd2cb;
+  --pos-noun:#f4a28f; --pos-verb:#78d5cb; --pos-adj:#eac37d;
+  --foil-1:#f2a48e; --foil-2:#b93f39; --foil-3:#2d1728; --seal:#8d2d35;
+  --opening-bg:#130b11;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 54px -28px rgba(0,0,0,.86),0 6px 16px -10px rgba(0,0,0,.64);
+  --shadow-float:0 34px 70px -30px rgba(0,0,0,.92),0 10px 24px -14px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px -8px rgba(0,0,0,.8);
+  --sky-glow:none; --dot-art:none;
+}
+html[data-theme-pack="flamenco-fan"] body{
+  background:var(--es-page-bg);
+  background-attachment:fixed;
+}
+
+/* ---------- inert experience layer ---------- */
+.ds-experience{
+  position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+  user-select:none; -webkit-user-select:none; contain:strict;
+}
+.ds-experience__backdrop{position:absolute;inset:0;opacity:var(--es-backdrop-opacity,.9);transition:opacity .35s ease}
+.ds-experience__backdrop svg{display:block;width:100%;height:100%}
+:root[data-theme="dark"] .ds-experience__backdrop{filter:saturate(1.08) brightness(.92)}
+.ds-experience__motif{
+  position:absolute;left:var(--x,50%);top:0;display:block;width:var(--s,12px);height:var(--s,12px);
+  color:var(--es-petal,#d9793a);opacity:.5;will-change:transform;
+  animation:es-petal-drift var(--dur,24s) linear var(--d,0s) infinite;
+}
+.ds-experience__motif svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes es-petal-drift{
+  0%{transform:translate3d(0,-12vh,0) rotate(0deg)}
+  35%{transform:translate3d(3vw,32vh,0) rotate(130deg)}
+  70%{transform:translate3d(-2.5vw,76vh,0) rotate(250deg)}
+  100%{transform:translate3d(3.5vw,114vh,0) rotate(360deg)}
+}
+html[data-theme-pack="flamenco-fan"] .app{z-index:2;background:transparent}
+html[data-theme-pack="flamenco-fan"] .rail,
+html[data-theme-pack="flamenco-fan"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(255,255,255,0) 76%)}
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .rail,
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(20,12,18,.24) 78%)}
+html[data-theme-pack="flamenco-fan"] .top{background:var(--surface-1)}
+html[data-theme-pack="flamenco-fan"] .content{background:transparent}
+html[data-theme-pack="flamenco-fan"] .side::before{background:radial-gradient(80% 100% at 20% 0%,rgba(204,88,72,.16),transparent 70%)}
+html[data-theme-pack="flamenco-fan"] .rail__pick-ico,
+html[data-theme-pack="flamenco-fan"] .rail__item--active .rail__ico{box-shadow:0 10px 18px -10px rgba(116,42,36,.78)}
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .nav__item--active,
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .rail__item--active .rail__ico,
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .rail__pick-ico{color:#1e121a}
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .nav__item--active .b{color:#1e121a;border-color:rgba(30,18,26,.3)}
+html[data-theme-pack="flamenco-fan"] .book--on{border-color:rgba(168,52,62,.5);background:linear-gradient(160deg,rgba(214,107,84,.15),var(--surface-1))}
+html[data-theme-pack="flamenco-fan"] .mcard__ic{box-shadow:0 6px 12px -10px rgba(116,42,36,.8)}
+
+/* ---------- flamenco fan icons ---------- */
+.es-motif{width:100%;height:100%;display:block;overflow:visible}
+.es-motif .es-sun{fill:var(--es-sun,#c25a2e);fill-opacity:.26;stroke:currentColor;stroke-opacity:.5}
+.es-motif .es-blossom{fill:currentColor;fill-opacity:.24;stroke:currentColor}
+.rail__ico[data-theme-icon]{color:inherit}
+.rail__ico[data-theme-icon] svg{width:27px;height:27px;stroke-width:1.25}
+.rail__ico[data-theme-icon] .es-motif .es-sun{fill:currentColor;fill-opacity:.25;stroke:currentColor;stroke-opacity:.25}
+.rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#c04a42,#8c2630);color:#fff7eb}
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#e88b74,#a84a4a);color:#23121a}
+.rail__pick-ico[data-theme-icon]{background:linear-gradient(150deg,#d45a45,#9a2c32);color:#fff5e8}
+.rail__pick-ico[data-theme-icon] svg{width:23px;height:23px}
+.brand-emblem{
+  display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;
+  color:#a8343e;border:1px solid rgba(168,52,62,.28);background:linear-gradient(150deg,rgba(255,248,239,.92),rgba(246,224,202,.78));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 16px -12px rgba(95,35,30,.55);
+}
+.brand-emblem svg{width:25px;height:25px}
+:root[data-theme="dark"] .brand-emblem{color:#f3a28c;border-color:rgba(245,187,170,.3);background:linear-gradient(150deg,rgba(72,44,62,.9),rgba(44,28,44,.86));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 16px -12px rgba(0,0,0,.8)}
+.brandrow .brand{display:flex;align-items:center;gap:10px}
+.brandrow .brand > span:last-child{display:flex;flex-direction:column}
+.brandrow .brand small{white-space:nowrap;letter-spacing:.06em;font-size:8.5px}
+.brandrow .brand > span:last-child{white-space:nowrap;min-width:0}
+.es-seal{padding:3px 8px;border:1px solid rgba(168,52,62,.35);border-radius:6px;color:var(--brand);font-size:10.5px;font-weight:700;letter-spacing:.08em;background:rgba(255,248,240,.5)}
+:root[data-theme="dark"] .es-seal{border-color:rgba(240,160,140,.34);background:rgba(56,34,48,.5);color:#f3a28c}
+.es-side-note{font-size:11px;line-height:1.75;color:var(--ink-3);margin:0 2px}
+.es-side-note b{color:var(--ink-2)}
+.side__foot{line-height:1.7}
+
+/* ---------- pack re-skinned as an Andalusian abanico keepsake ---------- */
+html[data-theme-pack="flamenco-fan"] .packwrap{animation-duration:9s}
+html[data-theme-pack="flamenco-fan"] .pack__star{display:none}
+html[data-theme-pack="flamenco-fan"] .pack__foil{
+  background-image:
+    linear-gradient(98deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 10%,rgba(255,255,255,0) 26%,rgba(255,255,255,.12) 32%,rgba(255,255,255,0) 44%,rgba(0,0,0,0) 74%,rgba(0,0,0,.16) 93%,rgba(255,255,255,.22) 97%),
+    repeating-linear-gradient(45deg,rgba(255,241,210,.055) 0 2px,transparent 2px 9px),
+    linear-gradient(170deg,#e38258 0%,#b03a40 44%,#571b29 100%);
+  box-shadow:inset 2px 0 2px rgba(255,237,207,.42),inset -3px 0 3px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,231,196,.35);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.32)) drop-shadow(0 18px 22px rgba(74,24,26,.38)) drop-shadow(0 40px 60px rgba(74,24,26,.3));
+}
+html[data-theme-pack="flamenco-fan"] .pack__body{padding:16px 18px 64px}
+html[data-theme-pack="flamenco-fan"] .pack__word{display:flex;align-items:center;justify-content:center;letter-spacing:.10em;min-height:22px}
+html[data-theme-pack="flamenco-fan"] .pack__mon{
+  display:inline-grid;place-items:center;width:128px;height:128px;margin-top:4px;color:#fff2dc;
+  filter:drop-shadow(0 4px 10px rgba(70,19,25,.35));
+}
+html[data-theme-pack="flamenco-fan"] .pack__mon svg{width:100%;height:100%;overflow:visible}
+html[data-theme-pack="flamenco-fan"] .pack__mon .es-sun{fill:#ffd991;fill-opacity:.55;stroke:#fff1d8;stroke-opacity:.75}
+html[data-theme-pack="flamenco-fan"] .pack__title{font-family:var(--font-es);letter-spacing:.12em;margin-top:0;font-size:24px;text-shadow:0 1px 12px rgba(66,15,22,.35)}
+html[data-theme-pack="flamenco-fan"] .pack__meta{letter-spacing:.12em}
+html[data-theme-pack="flamenco-fan"] .pack::before{background:linear-gradient(90deg,rgba(255,225,174,0),rgba(255,225,174,.64) 18%,rgba(255,244,222,.94) 50%,rgba(255,225,174,.64) 82%,rgba(255,225,174,0))}
+html[data-theme-pack="flamenco-fan"] .pack__pull[data-state="ready"]{background:linear-gradient(135deg,#ffe1a6,#efbf73);color:#3f2116}
+
+/* ---------- Spanish typography and stable learning surfaces ---------- */
+html[data-theme-pack="flamenco-fan"] .wcard__word{font-family:var(--font-es);font-weight:800;letter-spacing:.01em;line-height:1.15}
+html[data-theme-pack="flamenco-fan"] .pcard{min-height:540px}
+html[data-theme-pack="flamenco-fan"] .wcard{min-height:268px}
+html[data-theme-pack="flamenco-fan"] .pcard__word,
+html[data-theme-pack="flamenco-fan"] .pword{font-family:var(--font-es);font-weight:800;letter-spacing:.02em}
+html[data-theme-pack="flamenco-fan"] .slot{width:42px;height:52px;font-family:var(--font-es);font-size:30px;font-weight:600;letter-spacing:0;line-height:1}
+html[data-theme-pack="flamenco-fan"] .spell-entry .slots{gap:8px;flex-wrap:wrap;align-content:flex-end;min-height:54px}
+html[data-theme-pack="flamenco-fan"] .slot.cur::before{background:var(--brand)}
+html[data-theme-pack="flamenco-fan"] .spell-entry.is-composing .slot{border-bottom-color:var(--gold);color:var(--paper-ink)}
+html[data-theme-pack="flamenco-fan"] .spell-entry.is-composing .slot.cur{animation:none}
+html[data-theme-pack="flamenco-fan"] .spell-entry.is-composing .slot.cur::before{background:var(--gold);animation:none}
+html[data-theme-pack="flamenco-fan"] .spellhint{color:var(--paper-ink-3)}
+html[data-theme-pack="flamenco-fan"] .spellhint.is-neutral{color:var(--gold-soft);font-weight:600}
+html[data-theme-pack="flamenco-fan"] .wsrc{font-size:11px;line-height:1.75;color:var(--ink-3);word-break:break-word}
+html[data-theme-pack="flamenco-fan"] .wrow__pos--missing{font:600 10.5px/1 var(--font-es);letter-spacing:.08em;color:var(--ink-4);opacity:.78}
+html[data-theme-pack="flamenco-fan"] .wrow__pos--missing::before{display:none}
+html[data-theme-pack="flamenco-fan"] .wrow__main b{font-family:var(--font-es);letter-spacing:.01em}
+html[data-theme-pack="flamenco-fan"] .wrow__mean{font-family:var(--font-zh-sans,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif)}
+html[data-theme-pack="flamenco-fan"] .sec--pending .syn{color:var(--ink-3)}
+html[data-theme-pack="flamenco-fan"] .sec--source{border-top:1px dashed var(--line-2);padding-top:10px}
+html[data-theme-pack="flamenco-fan"] .es-tile-chip{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px;transform:rotate(45deg);background:var(--es-tile);opacity:.7}
+
+/* ---------- accessibility helpers & narrow screens ---------- */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+html[data-theme-pack="flamenco-fan"] :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+html[data-theme-pack="flamenco-fan"] .wcard{overflow-wrap:anywhere}
+html[data-theme-pack="flamenco-fan"] .wpop{max-width:100%}
+@media (max-width:900px){
+  html[data-theme-pack="flamenco-fan"] .pcard{min-height:0}
+}
+@media (max-width:720px){
+  html[data-theme-pack="flamenco-fan"] .rail{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface-1));
+    box-shadow:0 -10px 30px -18px rgba(84,38,30,.45);
+  }
+  html[data-theme-pack="flamenco-fan"] .rail__item{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
+  html[data-theme-pack="flamenco-fan"] .rail__item[data-theme-icon]{flex:0 0 54px}
+  html[data-theme-pack="flamenco-fan"] .rail__item:not([data-theme-icon]) .rail__ico{display:none}
+  html[data-theme-pack="flamenco-fan"] .rail__ico[data-theme-icon]{width:34px;height:34px;flex:none}
+  html[data-theme-pack="flamenco-fan"] .rail__ico[data-theme-icon] svg{width:25px;height:25px}
+  html[data-theme-pack="flamenco-fan"] .rail__t{font-size:10px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html[data-theme-pack="flamenco-fan"] .rail__pick{flex:0 0 50px;margin:0;min-height:0;padding:3px 2px;justify-content:center}
+  html[data-theme-pack="flamenco-fan"] .rail__pick-ico{width:32px;height:32px}
+  html[data-theme-pack="flamenco-fan"] .rail__pick-t{display:none}
+  html[data-theme-pack="flamenco-fan"] .content{padding:18px 16px 90px;max-width:100%;overflow-x:hidden}
+  html[data-theme-pack="flamenco-fan"] .wcard{padding:18px 16px 18px;min-height:0}
+  html[data-theme-pack="flamenco-fan"] .packwrap{width:min(252px,calc(100vw - 82px));height:322px}
+  html[data-theme-pack="flamenco-fan"] .pack{width:100%;height:100%}
+  html[data-theme-pack="flamenco-fan"] .brand-emblem{width:30px;height:30px}
+  html[data-theme-pack="flamenco-fan"] .ds-experience__backdrop svg{width:auto;height:100%;min-width:100%;max-width:none;margin-left:-24%}
+  html[data-theme-pack="flamenco-fan"] .ds-experience__motif:nth-of-type(n+5){display:none}
+  html[data-theme-pack="flamenco-fan"] .wcard__word{font-size:clamp(30px,9vw,42px);overflow-wrap:anywhere}
+  html[data-theme-pack="flamenco-fan"] .pword{overflow-wrap:anywhere}
+  html[data-theme-pack="flamenco-fan"] .phonbar{flex-wrap:wrap}
+  html[data-theme-pack="flamenco-fan"] .bookgrid{grid-template-columns:1fr!important}
+  html[data-theme-pack="flamenco-fan"] .row2{grid-template-columns:1fr!important}
+  html[data-theme-pack="flamenco-fan"] table{display:block;max-width:100%;overflow-x:auto}
+}
+@media (max-width:420px){
+  html[data-theme-pack="flamenco-fan"] .slot{width:34px;height:46px;font-size:24px}
+  html[data-theme-pack="flamenco-fan"] .spell-entry .slots{gap:5px}
+  html[data-theme-pack="flamenco-fan"] .content{padding-left:12px;padding-right:12px}
+  html[data-theme-pack="flamenco-fan"] .rail__pick{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme-pack="flamenco-fan"] *,
+  html[data-theme-pack="flamenco-fan"] *::before,
+  html[data-theme-pack="flamenco-fan"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  html[data-theme-pack="flamenco-fan"] .packwrap,
+  html[data-theme-pack="flamenco-fan"] .pack__star,
+  html[data-theme-pack="flamenco-fan"] .slot.cur,
+  html[data-theme-pack="flamenco-fan"] .slot.cur::before{animation:none!important}
+  html[data-theme-pack="flamenco-fan"] .ds-experience__motif{display:none!important;animation:none!important}
+  html[data-theme-pack="flamenco-fan"] .ds-experience__backdrop{transition:none}
+}
+/* Active nav badge contrast against the shared generic badge rule */
+html[data-theme-pack="flamenco-fan"] .nav__item--active .b{color:rgba(255,248,238,.95);border-color:rgba(255,255,255,.45);background:transparent}
+html[data-theme-pack="flamenco-fan"] .nav__item--active{box-shadow:0 10px 20px -12px rgba(134,39,38,.6),0 1px 0 rgba(255,255,255,.3) inset}
+/* 窄屏顶栏：共享 word.css 会把 .top__r 强制换行，且 #sideOpen(固定定位) 与 #menuBtn/#backBtn 叠出重复菜单。仅在本语种主题作用域内收敛为单行单菜单按钮。 */
+@media (max-width:720px){
+  html[data-theme-pack="flamenco-fan"] .word-app .top{flex-wrap:nowrap;height:56px;min-height:56px;padding:8px 14px;row-gap:0;column-gap:8px}
+  html[data-theme-pack="flamenco-fan"] .word-app .top__r{flex:0 0 auto;margin-left:auto;flex-wrap:nowrap;gap:6px}
+  html[data-theme-pack="flamenco-fan"] .word-app .crumb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html[data-theme-pack="flamenco-fan"] .word-app.side-off #menuBtn,
+  html[data-theme-pack="flamenco-fan"] .word-app.side-off #backBtn{display:none}
+  html[data-theme-pack="flamenco-fan"] .word-app #sideOpen:not([hidden]){left:12px;top:12px}
+}
+/* 窄屏词表行：共享 word.css 的 5 列网格最小宽度约 582px，在 390 宽会被面板裁掉中文释义与学习状态。
+   在语种主题作用域内重排为「序号 词条+读音 词性 / 释义 状态」两行卡片，保留全部信息，不横向溢出。 */
+@media (max-width:720px){
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow,
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow--two{grid-template-columns:24px minmax(0,1fr) auto;gap:3px 8px;align-items:start;padding:9px 6px}
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow .wrow__idx{grid-column:1;grid-row:1;padding-top:3px}
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow .wrow__main{grid-column:2;grid-row:1;min-width:0}
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow .wrow__main b{flex-wrap:wrap;row-gap:3px}
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow .wrow__pos{grid-column:3;grid-row:1;justify-self:end;padding-top:3px;white-space:nowrap}
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow .wrow__mean{grid-column:2 / span 2;grid-row:2;min-width:0;white-space:normal;display:block;-webkit-line-clamp:unset;line-height:1.55;overflow-wrap:anywhere}
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow .wrow__state{grid-column:3;grid-row:2;align-self:end;text-align:right;white-space:nowrap;padding-top:2px}
+  html[data-theme-pack="flamenco-fan"] .word-app .wrow:hover{transform:none}
+}

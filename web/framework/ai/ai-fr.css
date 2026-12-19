@@ -1,0 +1,22 @@
+/*
+ * Français AI — thin-shell visual glue for the shared R3 runtime.
+ * Layout, credentials, language routing and storage live in ai-base.css / ai-app.js.
+ * This file only aligns French theme-pack chrome; it never defines settings or themes.
+ */
+html[data-lang="fr"] .brand small{display:block;margin-top:4px;font:600 10px/1.3 var(--font-mono,ui-monospace,monospace);letter-spacing:.08em;color:var(--ink-4)}
+html[data-lang="fr"] .breadcrumb,
+html[data-lang="fr"] .crumb{letter-spacing:.01em}
+html[data-lang="fr"] .side__foot{font-size:11.5px;line-height:1.75;color:var(--ink-4)}
+html[data-lang="fr"] .side__foot b{color:var(--ink-2)}
+html[data-lang="fr"] .top .badge{white-space:nowrap}
+html[data-lang="fr"][data-theme-pack="fleur-tricolore"] .pagehead h2{font-family:var(--font-fr);letter-spacing:.01em;text-wrap:balance}
+html[data-lang="fr"] .panel,
+html[data-lang="fr"] .card{border-radius:16px}
+@media (max-width:720px){
+  html[data-lang="fr"] .top .badge{max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+  html[data-lang="fr"] .side{max-width:min(310px,86vw)}
+  html[data-lang="fr"] #content{overscroll-behavior:contain}
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-lang="fr"] *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}

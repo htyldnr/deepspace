@@ -1,0 +1,853 @@
+{
+  "book": {
+    "id": "stage-b2",
+    "name": "CEFR B2 · 高阶沟通语法",
+    "kind": "stage",
+    "level": "B2",
+    "description": "CEFR B2 高阶沟通语法 12 讲：第三条件句与混合条件句、wish 与 if only、情态动词完成式、被动报道结构、分词从句、动名词复合结构与不定式完成式、倒装基础、强调句、虚拟语气、让步对比进阶、名词性从句，每讲配选择、填空、排序练习。原创学习草稿，待独立人工审校。",
+    "sort": 7
+  },
+  "topics": [
+    {
+      "slug": "b2-third-conditional",
+      "title": "第三条件句",
+      "kind": "grammar",
+      "category": "虚拟语气",
+      "level": "B2",
+      "summary": "表示与过去事实相反的假设，结构为 if + 过去完成时，主句 would/could/might + have done。",
+      "symbol": "",
+      "section": "Unit 1 · 虚拟条件",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "第三条件句用于谈论过去没有发生或不可能发生的情况，以及在这种情况下本会产生的不同结果，常含遗憾或责备的语气。\n• 结构：If + 主语 + had + 过去分词，主语 + would/could/might + have + 过去分词。\n• 与过去事实相反：If you had come earlier, you would have met him.（事实上你来晚了，没见到他。）\n• 主句情态动词的选择：would have done（本会……）；could have done（本能够……）；might have done（本可能……）。If we had left earlier, we could have caught the train.\n• 倒装形式：省略 if，把 had 提到主语前。Had I known the truth, I would have told you. = If I had known the truth, I would have told you.\n• 含蓄条件：Without your help, we wouldn't have finished the work on time. = If you hadn't helped us, we wouldn't have finished the work on time."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "用法", "例句"],
+            "rows": [
+              ["If + had done, would have done", "与过去事实相反的结果", "If I had studied harder, I would have passed the exam."],
+              ["If + had done, could have done", "本能够做而未做", "If you had told me earlier, I could have helped you."],
+              ["If + had done, might have done", "本可能发生而没发生", "If she had taken the medicine, she might have recovered sooner."],
+              ["Had + 主语 + done…", "省略 if 的倒装形式", "Had we taken a taxi, we wouldn't have been late."],
+              ["Without / But for + 名词", "含蓄条件（要不是……）", "But for your support, the project wouldn't have succeeded."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "If I had known your address, I would have written to you.", "zh": "要是我当时知道你的地址，我就给你写信了。"},
+              {"en": "She would have attended the meeting if she hadn't been ill.", "zh": "如果她当时没有生病，她就参加会议了。"},
+              {"en": "Had we set off ten minutes earlier, we could have avoided the traffic jam.", "zh": "要是我们早出发十分钟，就能避开堵车了。"},
+              {"en": "But for your timely help, we couldn't have completed the task.", "zh": "要不是你及时的帮助，我们不可能完成这项任务。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "第三条件句的 if 从句用过去完成时（had done），主句用 would/could/might + have done，两者都不能写成一般过去时或 would do。不要把 had done 误解为“更早的过去”；它在这里表示与过去事实相反的假设。正式文体中可省略 if，把 had 提到主语前构成倒装。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "If you had come earlier, you ___ him at the meeting.",
+          "options": ["would meet", "would have met", "met", "will meet"],
+          "answer": [1],
+          "analysis": "If 从句用 had come 表示与过去事实相反的假设，主句要用 would have + 过去分词，因此选 would have met。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "If she ___ (take) the medicine earlier, she might have recovered sooner.",
+          "options": [],
+          "answer": ["had taken"],
+          "analysis": "第三条件句的 if 从句表示与过去事实相反的假设，用过去完成时 had taken；主句 might have recovered 也是第三条件句的标志。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["won the game", "The team", "if", "practiced more", "would have", "they", "had"],
+          "answer": [1, 4, 0, 2, 5, 6, 3],
+          "analysis": "主句表示与过去事实相反的结果，用 would have won；if 从句用过去完成时 had practiced，表示“如果当时多练习的话”。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-mixed-conditionals",
+      "title": "混合条件句",
+      "kind": "grammar",
+      "category": "虚拟语气",
+      "level": "B2",
+      "summary": "当条件从句与主句所指时间不一致时，用混合条件句：过去条件导致现在结果，或现在状态影响过去结果。",
+      "symbol": "",
+      "section": "Unit 1 · 虚拟条件",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "有时条件从句和主句所指的时间并不一致：一个指过去，另一个指现在或将来，这时需要根据各自的时间选用相应的动词形式，称为混合条件句。\n• 过去条件 → 现在结果：If + had done, would + 动词原形。If I had taken your advice, I would be a manager now.（过去没听建议，导致现在不是经理。）\n• 现在状态 → 过去结果：If + 一般过去时，would have done。If I were more careful, I wouldn't have made so many mistakes yesterday.（我平时不够细心，所以昨天犯了错。）\n• 判断方法：分别看 if 从句和主句各自指的是什么时间，再选择对应形式，不必强求两边对称。\n• 常见时间标志：从句中的 last week, yesterday, then 指过去；主句中的 now, today, at present 指现在。"
+          },
+          {
+            "type": "table",
+            "head": ["类型", "if 从句", "主句", "例句"],
+            "rows": [
+              ["过去 → 现在", "had + 过去分词", "would/could/might + 动词原形", "If I had saved more money, I could buy a car now."],
+              ["现在 → 过去", "一般过去时（be 用 were）", "would/could/might + have + 过去分词", "If he were braver, he would have spoken up at the meeting."],
+              ["过去 → 现在（状态）", "had + 过去分词", "would + 动词原形", "If she hadn't missed the flight, she would be in Paris now."],
+              ["现在 → 过去（能力）", "一般过去时", "could have + 过去分词", "If I spoke French, I could have talked to him yesterday."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "If I had listened to your advice, I wouldn't be in trouble now.", "zh": "要是我当时听了你的建议，现在就不会有麻烦了。"},
+              {"en": "If she weren't so busy, she would have joined us last night.", "zh": "如果她不是这么忙，昨晚就和我们一起去了。"},
+              {"en": "If we hadn't missed the train, we would be relaxing on the beach now.", "zh": "要不是我们错过了火车，这会儿我们正在海滩上放松呢。"},
+              {"en": "If he were more careful, he wouldn't have broken the glass.", "zh": "如果他更细心一点，就不会把玻璃杯打碎了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "混合条件句的关键是“各自对号入座”：指过去的用过去完成时或 would have done，指现在的用一般过去时或 would + 动词原形。做虚拟语气题时不要只机械套用三种基本句型，要先看时间状语和语境判断动作发生在什么时间。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "If I had taken your advice, I ___ in such trouble now.",
+          "options": ["wouldn't be", "wouldn't have been", "won't be", "hadn't been"],
+          "answer": [0],
+          "analysis": "if 从句 had taken 指过去，主句 now 指现在，属于“过去条件 → 现在结果”的混合条件句，主句用 wouldn't be。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "If she weren't so busy, she ___ (join) us at the party last night.",
+          "options": [],
+          "answer": ["would have joined"],
+          "analysis": "if 从句 weren't so busy 描述现在的状态，主句 last night 指过去，属于“现在状态 → 过去结果”，主句用 would have joined。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["earlier", "If we", "left", "would be", "now", "at the airport", "we", "had"],
+          "answer": [1, 7, 2, 0, 6, 3, 5, 4],
+          "analysis": "if 从句 had left 指过去，主句 would be … now 指现在，属于混合条件句；从句用过去完成时，主句用 would + 动词原形。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-wish-if-only",
+      "title": "wish 与 if only",
+      "kind": "grammar",
+      "category": "虚拟语气",
+      "level": "B2",
+      "summary": "系统掌握 wish 与 if only 后接不同时态所表示的现在、过去和将来的愿望，以及 would rather 的虚拟用法。",
+      "symbol": "",
+      "section": "Unit 2 · 愿望与过去推测",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "wish 和 if only 都表示“但愿、要是……就好了”，后面从句要用虚拟语气。if only 比 wish 语气更强烈，常用于感叹。\n• 对现在的愿望（与现在事实相反）：wish/if only + 一般过去时（be 用 were）。I wish I were taller. / If only I knew the answer!\n• 对过去的遗憾（与过去事实相反）：wish/if only + 过去完成时（had done）。I wish I had accepted your offer. / If only she had listened to me!\n• 对将来的愿望（希望某事发生或某人改变）：wish/if only + would/could + 动词原形。I wish it would snow tomorrow. / If only he would stop interrupting me!\n• would rather（宁愿）：后接一般过去时表示现在或将来，后接过去完成时表示过去。I would rather you didn't smoke here. / I would rather I had studied medicine.\n• wish 后接 would 时，主语通常与主句主语不同；不能说 I wish I would be taller。"
+          },
+          {
+            "type": "table",
+            "head": ["愿望时间", "从句形式", "例句"],
+            "rows": [
+              ["现在（与现在相反）", "一般过去时 / were", "I wish I had a better memory."],
+              ["过去（遗憾）", "had + 过去分词", "If only I had taken your advice!"],
+              ["将来（希望改变）", "would/could + 动词原形", "I wish the train would arrive on time."],
+              ["对他人行为的抱怨", "wish + 宾语 + would + 动词原形", "I wish you would turn down the music."],
+              ["would rather + 从句（现在/将来）", "一般过去时", "I would rather you came tomorrow."],
+              ["would rather + 从句（过去）", "过去完成时", "I would rather she had told me the truth."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I wish I had a sister.", "zh": "我真希望自己有个姐姐或妹妹。"},
+              {"en": "If only I had studied English harder when I was young!", "zh": "要是我年轻时更努力学习英语就好了！"},
+              {"en": "I wish you wouldn't interrupt me when I'm speaking.", "zh": "我希望我说话时你别打断我。"},
+              {"en": "She would rather her son stayed at home tonight.", "zh": "她宁愿儿子今晚待在家里。"},
+              {"en": "I would rather I hadn't said those words.", "zh": "我真希望自己当时没有说那些话。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "wish 后的时态要“后退一步”：现在用过去时，过去用过去完成时，将来用 would + 动词原形。if only 的时态规则与 wish 完全相同，但语气更强烈，句末常用感叹号。wish 后接 would 时，would 表示愿望或抱怨，不是过去将来时。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "If only I ___ my umbrella with me yesterday!",
+          "options": ["take", "took", "had taken", "would take"],
+          "answer": [2],
+          "analysis": "yesterday 表明是对过去情况的遗憾，if only 后接过去完成时 had taken，表示“昨天要是带了伞就好了”。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "I wish I ___ (know) the answer, but I really don't know.",
+          "options": [],
+          "answer": ["knew"],
+          "analysis": "wish 后表示与现在事实相反的愿望，用一般过去时；know 的过去式是 knew。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["wish", "the rain", "I", "would", "stop", "soon"],
+          "answer": [2, 0, 1, 3, 4, 5],
+          "analysis": "wish 后接 would + 动词原形表示对将来的愿望，I wish the rain would stop soon 意为“我真希望雨能快点停”。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-modal-perfect-deduction",
+      "title": "情态动词 + have done：对过去的推测与遗憾",
+      "kind": "grammar",
+      "category": "情态动词",
+      "level": "B2",
+      "summary": "用 must/might/could/can't + have done 对过去进行推测，用 should/ought to have done、needn't have done 等表达遗憾、责备或“本不必做”。",
+      "symbol": "",
+      "section": "Unit 2 · 愿望与过去推测",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "“情态动词 + have + 过去分词”用来谈论过去发生的事情，可以表示推测，也可以表示遗憾、责备或未实现的义务。\n• 对过去的肯定推测：must have done（一定做过，语气最强）；may/might have done（可能做过）；could have done（可能做过，或本能够做而没做）。The ground is wet. It must have rained last night.\n• 对过去的否定推测：can't/couldn't have done（不可能做过）。He can't have finished the work in such a short time.\n• 对过去的疑问推测：Can/Could + 主语 + have done…? Where can he have gone?\n• should/ought to have done：本应该做而没做（含责备或遗憾）。You should have told me the truth.\n• shouldn't/oughtn't to have done：本不该做却做了。You shouldn't have said that to her.\n• needn't have done：本不必做却做了；didn't need to do：不必做，实际上也没做。\n• could have done：本能够做而没做；might have done：本可能做（含有不确定的遗憾）。"
+          },
+          {
+            "type": "table",
+            "head": ["结构", "含义", "例句"],
+            "rows": [
+              ["must have done", "一定做过（肯定推测）", "She must have forgotten the time."],
+              ["may/might have done", "可能做过（把握较小）", "He might have missed the bus."],
+              ["can't/couldn't have done", "不可能做过（否定推测）", "They can't have arrived so early."],
+              ["should/ought to have done", "本应该做而没做（责备/遗憾）", "You should have seen a doctor earlier."],
+              ["shouldn't have done", "本不该做却做了", "I shouldn't have eaten so much."],
+              ["needn't have done", "本不必做却做了", "You needn't have waited for me."],
+              ["could have done", "本能够做而没做", "We could have won the game easily."],
+              ["didn't need to do", "不必做，实际上也没做", "I didn't need to buy a ticket."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The road is wet. It must have rained last night.", "zh": "路面湿了，昨晚一定下过雨。"},
+              {"en": "She can't have left without saying goodbye.", "zh": "她不可能不告而别。"},
+              {"en": "You should have reviewed the notes before the exam.", "zh": "你本应该在考试前复习笔记的。"},
+              {"en": "We needn't have taken a taxi; the station is only five minutes' walk away.", "zh": "我们本不必打车的，车站离这儿只有五分钟的步行路程。"},
+              {"en": "He could have become a professional player, but he gave up.", "zh": "他本可以成为职业球员的，但他放弃了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "must have done 只用于肯定句，否定推测“不可能做过”用 can't/couldn't have done。should have done 表示“本应该做而没做”，常含有责备或后悔；shouldn't have done 表示“本不该做却做了”。needn't have done 强调“做了但本不必”，didn't need to do 强调“没必要，也就没做”。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "The road is wet. It ___ last night.",
+          "options": ["must rain", "must have rained", "should have rained", "can't have rained"],
+          "answer": [1],
+          "analysis": "路面湿是现在看得见的证据，对过去发生的事进行肯定推测用 must have done，所以选 must have rained。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "You ___ (should / tell) me the truth earlier. Why did you hide it from me?",
+          "options": [],
+          "answer": ["should have told"],
+          "analysis": "表示“本应该做而没做”，含有责备语气，用 should have + 过去分词；tell 的过去分词是 told。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["have", "She", "forgotten", "must", "the time"],
+          "answer": [1, 3, 0, 2, 4],
+          "analysis": "must have + 过去分词表示对过去的肯定推测“一定……”，结构为 She must have forgotten the time。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-passive-reporting",
+      "title": "被动报道与无人称结构",
+      "kind": "grammar",
+      "category": "被动语态",
+      "level": "B2",
+      "summary": "用 It is said/believed/reported that… 和 He is said/believed to do… 等结构客观地转述观点、传闻和报道。",
+      "symbol": "",
+      "section": "Unit 3 · 被动与分词结构",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "在新闻报道和学术写作中，常使用被动报道结构来客观地陈述观点或传闻，避免指出消息来源。\n• It is + 过去分词 + that 从句：It is said that he lives abroad. / It is reported that the factory has been closed. 常见动词：say, think, believe, report, know, expect, suppose, consider, claim, announce。\n• 主语 + is + 过去分词 + 动词不定式：He is said to live abroad.（= It is said that he lives abroad.）\n• 不定式的时态变化：如果 that 从句的动作与主句谓语同时或之后发生，用 to do；如果发生在之前，用 to have done。People believe that he stole the money. → He is believed to have stolen the money. / It is believed that he stole the money.\n• 如果 that 从句表示正在进行，可用 to be doing：He is thought to be working in Shanghai.\n• 常见搭配：It is said that…（据说）；It is reported that…（据报道）；It is believed that…（人们相信）；It is well known that…（众所周知）；It is expected that…（预计）。"
+          },
+          {
+            "type": "table",
+            "head": ["主动结构", "It 结构", "主语 + 被动结构"],
+            "rows": [
+              ["People say (that) he lives in Canada.", "It is said that he lives in Canada.", "He is said to live in Canada."],
+              ["People believe (that) she has moved abroad.", "It is believed that she has moved abroad.", "She is believed to have moved abroad."],
+              ["People know (that) he is a kind man.", "It is well known that he is a kind man.", "He is known to be a kind man."],
+              ["People report (that) the factory was closed last year.", "It is reported that the factory was closed last year.", "The factory is reported to have been closed last year."],
+              ["People expect (that) she will win the prize.", "It is expected that she will win the prize.", "She is expected to win the prize."],
+              ["People consider (that) the plan is practical.", "It is considered that the plan is practical.", "The plan is considered to be practical."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "It is said that this old bridge was built in the Ming Dynasty.", "zh": "据说这座古桥建于明朝。"},
+              {"en": "He is believed to have finished the project ahead of schedule.", "zh": "据信他已经提前完成了这个项目。"},
+              {"en": "It is reported that the new policy will take effect next month.", "zh": "据报道，新政策将于下个月生效。"},
+              {"en": "The president is expected to visit our city next week.", "zh": "预计总统将于下周访问我市。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "把 It is said that he lives… 转换为主语结构时，从句的主语提前，后面接 to do；如果从句动作先于主句，要用 to have done。常见错误是漏掉 be 动词或把 to 写成 that。注意被动报道结构只是客观转述，并不表示说话人本人对这些观点负责。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "The ancient temple ___ to have been built over a thousand years ago.",
+          "options": ["says", "is said", "said", "is saying"],
+          "answer": [1],
+          "analysis": "表示“据说”，寺庙是被人们谈论的对象，用被动结构 is said to have been built；to have been built 说明建造发生在很久以前。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "It ___ (say) that he is a famous writer.",
+          "options": [],
+          "answer": ["is said"],
+          "analysis": "“据说”用固定被动结构 It is said that…；it 是形式主语，谓语用单数 is said。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["is said", "He", "to", "abroad", "live"],
+          "answer": [1, 0, 2, 4, 3],
+          "analysis": "主语 + is said + to do 结构表示“据说某人……”，to live 是不定式，abroad 是副词“在国外”，放在 live 后作状语。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-reduced-relative-participles",
+      "title": "非限定关系从句与分词从句",
+      "kind": "grammar",
+      "category": "非谓语",
+      "level": "B2",
+      "summary": "掌握非限定性关系从句 which/who 的补充说明用法，以及现在分词和过去分词短语作定语、状语的简化结构。",
+      "symbol": "",
+      "section": "Unit 3 · 被动与分词结构",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "分词从句实际上是由关系从句或状语从句简化而来的，可以使句子更紧凑、书面。\n• 现在分词（-ing）作定语：表示主动、进行。The man standing by the door is my uncle.（= The man who is standing by the door…）\n• 过去分词（-ed）作定语：表示被动、完成。The book written by Lu Xun is worth reading.（= The book which was written by Lu Xun…）\n• 现在分词作状语：表示主语主动发出的动作，可表时间、原因、伴随、结果。Hearing the news, she jumped with joy.（= When she heard the news…）\n• 过去分词作状语：表示主语承受的动作或所处的状态。Seen from the hill, the city looks like a garden.（= When the city is seen from the hill…）\n• 完成式分词 having done：表示动作发生在主句谓语之前。Having finished his homework, he went out to play.\n• 非限定性关系从句：用 which 指代整个主句或前面的内容，用 who 补充说明人，用逗号隔开。He passed the exam, which surprised everyone. / My sister, who lives in Shanghai, came to visit us."
+          },
+          {
+            "type": "table",
+            "head": ["简化形式", "还原的从句", "例句"],
+            "rows": [
+              ["现在分词作定语（主动）", "who/which + is/are doing", "The girl singing on the stage is my sister."],
+              ["过去分词作定语（被动）", "which/that + is/was + 过去分词", "The bridge built in 1990 is still in use."],
+              ["现在分词作状语", "when/because + 主语 + 谓语（主动）", "Not knowing the answer, he kept silent."],
+              ["过去分词作状语", "when/because + 主语 + be + 过去分词", "Moved by the story, we all cried."],
+              ["Having done 作状语", "after + 主语 + had done", "Having finished the work, she went home."],
+              ["非限定性关系从句", "补充说明，用逗号隔开", "He was late again, which made his boss angry."],
+              ["非限定性关系从句（指人）", "who 补充说明", "Mr. Wang, who teaches us math, is very humorous."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The man standing at the gate is our new headmaster.", "zh": "站在门口的那个人是我们的新校长。"},
+              {"en": "The letter sent yesterday hasn't arrived yet.", "zh": "昨天寄出的那封信还没有到。"},
+              {"en": "Having lived in the city for years, he knows every street well.", "zh": "在这座城市住了多年，他对每条街道都很熟悉。"},
+              {"en": "Encouraged by the teacher, she decided to enter the speech contest.", "zh": "受到老师的鼓励，她决定参加演讲比赛。"},
+              {"en": "He didn't say hello to me, which I found rather strange.", "zh": "他没跟我打招呼，我觉得很奇怪。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "分词作状语时，其逻辑主语必须与主句主语一致。Seeing from the hill, the city looks like a garden 是错句，因为 the city 不能主动“看”，应该说 Seen from the hill…。现在分词表主动、进行，过去分词表被动、完成；判断时先看逻辑主语与动词的主被动关系。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "The bridge ___ in 1990 is still in use today.",
+          "options": ["building", "built", "was built", "to build"],
+          "answer": [1],
+          "analysis": "bridge 与 build 是被动关系，且动作已完成，用过去分词 built 作后置定语，相当于 which was built in 1990。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The city, ___ (see) from the top of the hill, looks beautiful.",
+          "options": [],
+          "answer": ["seen"],
+          "analysis": "the city 与 see 是被动关系，用过去分词 seen 作状语，表示“从山顶上看”。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["is", "The man", "our new headmaster", "standing", "at the gate"],
+          "answer": [1, 3, 4, 0, 2],
+          "analysis": "现在分词短语 standing at the gate 作后置定语修饰 The man，相当于 who is standing at the gate；主句谓语是 is，our new headmaster 作表语。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-gerund-complex-infinitive",
+      "title": "动名词复合结构与不定式完成式",
+      "kind": "grammar",
+      "category": "非谓语",
+      "level": "B2",
+      "summary": "掌握动名词的复合结构（物主代词/名词所有格 + doing）以及不定式的完成式（to have done）和被动式（to be done）的用法。",
+      "symbol": "",
+      "section": "Unit 4 · 非谓语与倒装",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "动名词和不定式都可以带自己的逻辑主语，也可以表示不同时间或语态，这使得非谓语结构能够表达更复杂的意思。\n• 动名词的复合结构：物主代词（my, your, his, her, our, their）或名词所有格 + 动名词，表示动作的执行者。Do you mind my opening the window? / His coming late made the teacher angry.\n• 口语中也可用人称代词宾格或名词普通格作逻辑主语：Do you mind me opening the window? / The teacher was angry about Tom coming late.\n• 动名词的被动式：being done。He hates being laughed at. / She remembers being taken to the zoo as a child.\n• 动名词的完成式：having done。She denied having seen the man before.\n• 不定式的完成式：to have done，表示不定式动作发生在谓语动作之前。He seems to have known the truth. / I am sorry to have kept you waiting.\n• 不定式的被动式：to be done；完成被动式：to have been done。The meeting is said to have been cancelled.\n• 常见接不定式完成式的结构：seem/appear to have done, be sorry/glad/surprised to have done, be said/believed to have done。"
+          },
+          {
+            "type": "table",
+            "head": ["结构", "形式", "含义", "例句"],
+            "rows": [
+              ["动名词复合结构", "物主代词/所有格 + doing", "动名词带逻辑主语", "Do you mind my smoking here?"],
+              ["动名词被动式", "being + 过去分词", "动名词动作是被动的", "She doesn't like being treated as a child."],
+              ["动名词完成式", "having + 过去分词", "动作先于谓语发生", "He denied having broken the window."],
+              ["不定式完成式", "to have + 过去分词", "不定式动作先于谓语发生", "She seems to have forgotten our appointment."],
+              ["不定式被动式", "to be + 过去分词", "不定式动作是被动的", "The problem remains to be solved."],
+              ["不定式完成被动式", "to have been + 过去分词", "被动且先于谓语发生", "The bridge is thought to have been built in 1900."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "Would you mind my turning on the TV?", "zh": "你介意我打开电视吗？"},
+              {"en": "His not passing the driving test disappointed his parents.", "zh": "他没能通过驾照考试，这让父母很失望。"},
+              {"en": "The little girl is afraid of being left alone at home.", "zh": "小女孩害怕被独自留在家里。"},
+              {"en": "He appears to have made a serious mistake.", "zh": "他似乎犯了一个严重的错误。"},
+              {"en": "I am glad to have met you here.", "zh": "很高兴在这里遇见你。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "动名词的否定形式是在 doing 前加 not：His not coming made us worried；复合结构中不能写成 His not come。不定式完成式 to have done 表示“在谓语动作之前已经发生”，别与表示目的的 to do 混淆。物主代词 + doing 是正式形式，口语中常用宾格 + doing。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "Do you mind ___ opening the window? It's a little hot in here.",
+          "options": ["I", "my", "me to", "mine"],
+          "answer": [1],
+          "analysis": "动名词复合结构作 mind 的宾语，逻辑主语用物主代词 my + 动名词 opening，是正式规范的形式；不能接 me to。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "He appears ___ (make) a serious mistake in the report.",
+          "options": [],
+          "answer": ["to have made"],
+          "analysis": "“犯错”发生在“似乎”之前，用不定式的完成式 to have made 表示动作先于谓语 appears 发生。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["being", "She", "laughed at", "hates", "in public"],
+          "answer": [1, 3, 0, 2, 4],
+          "analysis": "hate 后接动名词，且“被嘲笑”是被动关系，用动名词的被动式 being laughed at；in public 是地点状语“在公共场合”。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-inversion-basics",
+      "title": "倒装基础：no sooner / hardly / not only",
+      "kind": "grammar",
+      "category": "倒装",
+      "level": "B2",
+      "summary": "掌握否定意义词或短语置于句首时的部分倒装，以及 hardly...when、no sooner...than、not only...but also 的搭配与时态。",
+      "symbol": "",
+      "section": "Unit 4 · 非谓语与倒装",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "英语的基本语序是“主语 + 谓语”。当某些否定词、否定短语或 only + 状语置于句首以加强语气时，句子要采用部分倒装，即把助动词、情态动词或 be 动词提到主语前面。\n• hardly/scarcely…when… 和 no sooner…than… 表示“一……就……”。主句用过去完成时，从句用一般过去时；hardly/no sooner 置于句首时主句要倒装。Hardly had he sat down when the phone rang. / No sooner had she arrived than it began to rain.\n• not only…but also… 连接分句时，not only 置于句首，前一个分句倒装，后一个分句不倒装。Not only did he finish the work, but he also helped others.\n• never, seldom, rarely, little, hardly, nowhere, by no means, in no way, at no time 等否定词置于句首时，句子部分倒装。Never have I seen such a beautiful place. / Seldom does she go out at night.\n• only + 状语置于句首时倒装：Only then did I realize my mistake. / Only in this way can we solve the problem.\n• 注意：only 修饰主语时不倒装。Only he knows the truth."
+          },
+          {
+            "type": "table",
+            "head": ["句首结构", "含义", "倒装形式", "例句"],
+            "rows": [
+              ["Hardly had + 主语 + done… when…", "一……就……", "had 提前", "Hardly had I entered the room when the phone rang."],
+              ["No sooner had + 主语 + done… than…", "一……就……", "had 提前", "No sooner had they started than it began to rain."],
+              ["Not only + 助动词 + 主语…, but also…", "不仅……而且……", "前倒后不倒", "Not only did she sing, but she also danced."],
+              ["Never / Seldom / Little + 助动词 + 主语…", "从不/很少/几乎没有", "部分倒装", "Never have I heard such a story."],
+              ["Only + 状语 + 助动词 + 主语…", "只有……才……", "部分倒装", "Only by working hard can you succeed."],
+              ["Only + 主语 + 谓语", "只有……（主语）", "不倒装", "Only you can solve this problem."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "Hardly had we sat down when the film began.", "zh": "我们刚坐下，电影就开始了。"},
+              {"en": "No sooner had he got home than his mother asked him to buy some milk.", "zh": "他刚到家，妈妈就让他去买牛奶。"},
+              {"en": "Not only is she a good singer, but she is also a talented dancer.", "zh": "她不仅歌唱得好，而且舞也跳得很棒。"},
+              {"en": "Seldom do I eat fast food.", "zh": "我很少吃快餐。"},
+              {"en": "Only when we lose something do we realize how important it is.", "zh": "只有失去某样东西时，我们才意识到它有多重要。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "hardly…when… 与 no sooner…than… 的搭配不能混用：hardly/scarcely 配 when，no sooner 配 than。主句用过去完成时，从句用一般过去时；倒装时把 had 提到主语前，实义动词的过去分词仍留在主语后。not only 置于句首时只倒装前一个分句，but also 后面的分句保持正常语序。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "No sooner had she arrived home ___ it began to snow heavily.",
+          "options": ["when", "than", "then", "as"],
+          "answer": [1],
+          "analysis": "no sooner…than… 是固定搭配，意为“一……就……”；hardly 才与 when 搭配。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "Hardly ___ she sat down when the phone rang.",
+          "options": [],
+          "answer": ["had"],
+          "analysis": "hardly…when… 句型中主句用过去完成时，hardly 置于句首时把 had 提到主语 she 前，构成部分倒装；sat 是 sit 的过去分词。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["have", "Never", "such a film", "I", "seen", "before"],
+          "answer": [1, 0, 3, 4, 2, 5],
+          "analysis": "否定词 Never 置于句首，句子用部分倒装：助动词 have 提到主语 I 前，构成 Never have I seen…；such a film 作 seen 的宾语，before 放句末。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-cleft-sentences",
+      "title": "强调句：It is...that 与 What...is...",
+      "kind": "grammar",
+      "category": "强调句",
+      "level": "B2",
+      "summary": "用 It is/was + 被强调部分 + that/who 引导的强调句，以及 What…is… 主语从句结构来突出句子重点。",
+      "symbol": "",
+      "section": "Unit 5 · 强调与虚拟语气",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "强调句通过改变句子结构，把想要突出的成分放在醒目的位置。\n• It is/was + 被强调部分 + that/who + 其余部分。被强调部分指人时可用 who，也可用 that；其他情况一律用 that。判断方法：去掉 It is/was 和 that/who 后，句子仍然完整。\n  I met your brother in the park yesterday. → It was your brother that/who I met in the park yesterday.（强调宾语）\n  → It was in the park that I met your brother yesterday.（强调地点）\n  → It was yesterday that I met your brother in the park.（强调时间）\n• 强调句的一般疑问句：Is/Was it + 被强调部分 + that…? Was it yesterday that you met him?\n• 强调句的特殊疑问句：疑问词 + is/was it + that…? Who was it that broke the window?\n• not…until 的强调句：It was not until…that…。It was not until midnight that he came back.\n• What 引导的主语从句作强调：What I need is a good rest. / What surprised me most was his attitude."
+          },
+          {
+            "type": "table",
+            "head": ["类型", "结构", "例句"],
+            "rows": [
+              ["强调主语（人）", "It is/was + 人 + who/that + 谓语…", "It was my mother who taught me to be brave."],
+              ["强调宾语（物）", "It is/was + 宾语 + that + 主语 + 谓语…", "It was the blue dress that she bought."],
+              ["强调地点状语", "It is/was + 地点 + that + 其余部分", "It was in Shanghai that we first met."],
+              ["强调时间状语", "It is/was + 时间 + that + 其余部分", "It was last summer that he went abroad."],
+              ["强调句疑问句", "Is/Was it + 被强调部分 + that…?", "Was it Tom that broke the cup?"],
+              ["not…until 强调", "It was not until…that…", "It was not until 10 p.m. that the meeting ended."],
+              ["What 主语从句", "What…is/was…", "What he said made us all laugh."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "It was your encouragement that gave me the confidence to try again.", "zh": "正是你的鼓励给了我再次尝试的信心。"},
+              {"en": "It is honesty that matters most in a friendship.", "zh": "在友谊中，最重要的是诚实。"},
+              {"en": "It was in a small village that the famous writer was born.", "zh": "这位著名作家正是在一个小村庄出生的。"},
+              {"en": "What we should do now is wait for further information.", "zh": "我们现在应该做的是等待进一步的消息。"},
+              {"en": "It was not until she took off her glasses that I recognized her.", "zh": "直到她摘下眼镜，我才认出她来。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "判断是否为强调句，可以去掉 It is/was 和 that，看剩下的部分能否组成完整句子；如果不能，可能是主语从句或其他结构。被强调部分是时间或地点时，仍然用 that，不能用 when 或 where：It was in 2020 that…，而不是 It was in 2020 when…。not until 的强调句要用 It was not until…that…，主句不再倒装。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "It was in this small village ___ the famous writer was born.",
+          "options": ["where", "which", "that", "when"],
+          "answer": [2],
+          "analysis": "这是强调句，强调地点状语 in this small village，结构为 It was + 被强调部分 + that + 其余部分；被强调部分是状语时不能用 where 或 when。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "It was not ___ he came back that we had dinner together.",
+          "options": [],
+          "answer": ["until"],
+          "analysis": "not…until 的强调句结构为 It was not until…that…，表示“直到……才……”，因此填 until。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["that", "It", "gave me", "your encouragement", "confidence", "was"],
+          "answer": [1, 5, 3, 0, 2, 4],
+          "analysis": "强调句结构为 It was + 被强调部分 your encouragement + that + 其余部分 gave me confidence，强调正是“你的鼓励”给了我信心。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-subjunctive-suggest-demand",
+      "title": "虚拟语气：suggest / demand + that + (should) do",
+      "kind": "grammar",
+      "category": "虚拟语气",
+      "level": "B2",
+      "summary": "在 suggest, demand, insist, recommend, order, require, request, propose 等表示建议、要求、命令的动词后，that 从句用 (should) + 动词原形。",
+      "symbol": "",
+      "section": "Unit 5 · 强调与虚拟语气",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "表示建议、要求、命令、推荐的动词、名词和形容词后，that 从句常用虚拟语气，谓语形式为 (should) + 动词原形，在美式英语中 should 常省略。\n• 常见动词：suggest（建议）, advise（建议）, recommend（推荐）, propose（提议）, demand（要求）, require（需要、要求）, request（请求）, insist（坚持要求）, order（命令）, command（命令）。\n• 例句：The doctor suggested that he (should) stop smoking. / The workers demanded that their wages (should) be raised.\n• 被动形式：that + 主语 + (should) be + 过去分词。He insisted that the meeting (should) be put off.\n• 对应的名词：suggestion, advice, recommendation, proposal, demand, requirement, request, order, insistence 后的 that 从句或同位语从句同样用 (should) do。My suggestion is that we (should) start early.\n• 对应的形容词：It is important/necessary/essential/vital that… + (should) do。It is necessary that every student (should) hand in the homework on time.\n• 注意：suggest 表示“表明、暗示”时不用虚拟语气；insist 表示“坚持说、坚称”时也不用虚拟语气。His pale face suggested that he was ill. / He insisted that he was innocent."
+          },
+          {
+            "type": "table",
+            "head": ["类别", "常见词", "例句"],
+            "rows": [
+              ["动词", "suggest, advise, recommend, propose", "She suggested that we (should) go by bus."],
+              ["动词", "demand, require, request, insist, order", "The manager demanded that the report (should) be finished today."],
+              ["名词", "suggestion, advice, proposal, demand, order", "His suggestion that we (should) walk there was accepted."],
+              ["形容词", "important, necessary, essential, vital, strange", "It is important that everyone (should) be present on time."],
+              ["被动形式", "(should) be + 过去分词", "He insisted that the window (should) be repaired at once."],
+              ["不用虚拟语气", "suggest 表“表明”；insist 表“坚称”", "His smile suggested that he was satisfied."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The teacher suggested that we should read the novel in the original.", "zh": "老师建议我们读这本小说的原著。"},
+              {"en": "They demanded that the company should apologize to the customers.", "zh": "他们要求公司向顾客道歉。"},
+              {"en": "It is essential that every member should follow the rules.", "zh": "每个成员都遵守规则是至关重要的。"},
+              {"en": "Her only request was that we should keep the plan a secret.", "zh": "她唯一的要求是我们对这个计划保密。"},
+              {"en": "The doctor insisted that she stay in bed for another week.", "zh": "医生坚持要她再卧床一周。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "这类虚拟语气中，should 可以省略，但后面的动词必须用原形，不受主语人称和时态影响：He insisted that she stay…，而不是 stayed 或 stays。主句谓语即使是过去时 suggested/demanded，从句仍用 (should) do。注意 suggest 表示“表明”、insist 表示“坚称”时，从句用陈述语气。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "The doctor suggested that he ___ smoking immediately.",
+          "options": ["stops", "stopped", "stop", "has stopped"],
+          "answer": [2],
+          "analysis": "suggest 表示“建议”时，其后 that 从句用虚拟语气 (should) + 动词原形，should 可以省略，所以用 stop。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "It is necessary that every student ___ (hand) in the homework on time.",
+          "options": [],
+          "answer": ["hand"],
+          "analysis": "It is necessary that… 句型中的从句用虚拟语气 (should) + 动词原形，should 可省略，所以填动词原形 hand。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["that", "The teacher", "we", "read", "suggested", "the novel", "in English"],
+          "answer": [1, 4, 0, 2, 3, 5, 6],
+          "analysis": "suggest 表示“建议”时，其后 that 从句用 (should) + 动词原形，should 省略后为 we read；in English 是方式状语。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-concession-contrast",
+      "title": "让步与对比进阶",
+      "kind": "grammar",
+      "category": "连接词",
+      "level": "B2",
+      "summary": "深入辨析 although/though/even though/while/whereas/however/no matter how 等让步与对比结构，以及 despite/in spite of 与 the fact that 的搭配。",
+      "symbol": "",
+      "section": "Unit 6 · 让步对比与名词性从句",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "让步与对比是写作中常用的逻辑关系。B1 已学过 although 与 despite 的基本区别，这里进一步掌握更丰富的表达和易错点。\n• even though / even if：even though 引导事实性让步（尽管）；even if 引导假设性让步（即使）。Even though he was tired, he kept working. / Even if it rains tomorrow, we will still go hiking.\n• while / whereas：表示对比，连接两个并列分句，意为“而、然而”。While my brother loves sports, I prefer reading.\n• however / no matter how + 形容词/副词 + 主语 + 谓语：However difficult the task is, we must finish it on time. = No matter how difficult the task is…\n• whatever / whoever / whenever / wherever / whichever：引导让步状语从句，意为“无论……”。Whatever you say, I won't change my mind.\n• despite / in spite of + the fact that + 从句：Despite the fact that she was ill, she came to the meeting.\n• though 作副词放句末：The film was long. I enjoyed it, though.\n• 表转折的 however 是副词，后接逗号：The plan sounds good. However, it costs too much."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "用法", "例句"],
+            "rows": [
+              ["even though", "尽管（事实）", "Even though we lost the game, we were proud of our team."],
+              ["even if", "即使（假设）", "Even if you apologize, she may not forgive you."],
+              ["while / whereas", "对比（而、然而）", "Some people enjoy city life, while others prefer the countryside."],
+              ["however + adj./adv.", "无论多么……", "However hard the problem is, never give up."],
+              ["no matter + 疑问词", "无论……", "No matter where you go, I will always remember you."],
+              ["Whatever / Whoever / Whenever", "无论什么/谁/何时", "Whatever happens, stay calm."],
+              ["despite + the fact that", "尽管（后接句子）", "Despite the fact that the weather was bad, the trip was pleasant."],
+              ["however 作副词", "然而（后接逗号）", "It was a difficult decision. However, I don't regret it."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "Even though he had little experience, he did the job well.", "zh": "尽管他几乎没有经验，他还是把工作做得很好。"},
+              {"en": "While the elder brother is quiet, the younger one is quite talkative.", "zh": "哥哥很安静，而弟弟却很健谈。"},
+              {"en": "However busy she is, she always finds time to exercise.", "zh": "无论多忙，她总能抽出时间锻炼。"},
+              {"en": "Whatever you do, don't forget to call your parents.", "zh": "无论你做什么，别忘了给父母打电话。"},
+              {"en": "Despite the fact that he was injured, he finished the marathon.", "zh": "尽管受了伤，他还是跑完了马拉松。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "however 作副词表“然而”时，后面通常加逗号，不能像 but 一样直接连接两个分句；however 作“无论多么”时，后面紧跟形容词或副词，再隔开主谓：However tired he was, he kept going，不能说 However he was tired。no matter how 与 however 可以互换；表示“无论什么”时用 whatever 或 no matter what，表示“无论多么”时才用 however 或 no matter how。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ tired he was, he refused to stop and take a rest.",
+          "options": ["However", "Whatever", "Although", "Despite"],
+          "answer": [0],
+          "analysis": "空格后是形容词 tired，表示“无论多么累”，用 However + 形容词 + 主语 + 谓语结构；Although 后接句子，Despite 后接名词。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She still attended the meeting ___ the fact that she was ill. (填一个词)",
+          "options": [],
+          "answer": ["despite"],
+          "analysis": "空格后是 the fact that 引导的同位语从句，表示“尽管”，用介词 despite；in spite of 也表示“尽管”，但不符合“一个词”的要求。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["While", "is quiet", "my brother", "my sister", "is", "quite outgoing"],
+          "answer": [0, 2, 1, 3, 4, 5],
+          "analysis": "While 在此表示对比“而”，连接两个并列分句：my brother is quiet 与 my sister is quite outgoing；quite 修饰形容词 outgoing，放在其前。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b2-noun-clauses",
+      "title": "名词性从句",
+      "kind": "grammar",
+      "category": "从句",
+      "level": "B2",
+      "summary": "掌握主语从句、宾语从句、表语从句和同位语从句的连接词选择、语序以及 it 作形式主语的用法。",
+      "symbol": "",
+      "section": "Unit 6 · 让步对比与名词性从句",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "名词性从句在句中起名词的作用，可以作主语、宾语、表语和同位语。根据意义和成分选择连接词是学习的重点。\n• 连接词 that：从句意思完整，不缺成分，that 不作成分，通常可省略（主语从句、同位语从句中常保留）。He told me (that) he would come. / The news that our team won excited everyone.\n• 连接词 whether/if：表示“是否”，从句不缺成分但含有疑问意义。whether 可用于所有名词性从句；if 只能引导宾语从句，不能引导主语、表语、同位语从句，也不能直接与 or not 连用。Whether he will come is still unknown. / I don't know whether/if he will come.\n• 连接代词 what, who, whom, which, whose, whatever, whoever：在从句中充当主语、宾语、表语或定语。What he said is true. / I don't know who broke the window.\n• 连接副词 when, where, why, how：在从句中作状语。That's why I was late. / I wonder how he solved the problem.\n• 宾语从句要用陈述语序：Do you know where he lives?（不能说 where does he live）\n• it 作形式主语：It is important that we should protect the environment. / It is a pity that you missed the film."
+          },
+          {
+            "type": "table",
+            "head": ["从句类型", "连接词", "例句"],
+            "rows": [
+              ["主语从句", "that / whether / what / who…", "What he needs is more practice."],
+              ["主语从句（形式主语）", "It is + adj./n. + that…", "It is clear that he is telling the truth."],
+              ["宾语从句", "that / whether(if) / what / who…", "I don't know whether he will join us."],
+              ["表语从句", "that / whether / what / because…", "The reason is that he didn't catch the bus."],
+              ["同位语从句", "that / whether / how…（解释抽象名词）", "The news that the team had won spread quickly."],
+              ["同位语从句常见名词", "news, fact, idea, hope, belief, promise, suggestion", "The fact that he lied surprised us all."],
+              ["连接代词", "what / whoever / whatever", "Whoever breaks the rule will be punished."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "What she said at the meeting impressed everyone.", "zh": "她在会上说的话给每个人都留下了深刻印象。"},
+              {"en": "It is not clear whether the plan will succeed.", "zh": "这个计划能否成功还不清楚。"},
+              {"en": "The reason why he was late is that he missed the early bus.", "zh": "他迟到的原因是他没赶上早班车。"},
+              {"en": "The news that our team had won the match excited all of us.", "zh": "我们队赢得比赛的消息让我们所有人兴奋不已。"},
+              {"en": "I have no idea where he has gone.", "zh": "我不知道他去了哪里。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "名词性从句一律用陈述语序：主语 + 谓语，不能用疑问语序。that 在从句中不作成分、没有意义；what 在从句中要作主语、宾语或表语，不能省略。whether 与 if 表“是否”时，主语从句、表语从句、同位语从句以及介词后的宾语从句只能用 whether。同位语从句解释前面的抽象名词，that 不能省略。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ he will agree to the plan is still unknown.",
+          "options": ["That", "Whether", "What", "If"],
+          "answer": [1],
+          "analysis": "从句表示“他是否会同意这个计划”，意为“是否”，且位于句首作主语从句，只能用 whether，不能用 if；that 不表疑问，what 需要在从句中作成分。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The news ___ our team had won the game excited everyone.",
+          "options": [],
+          "answer": ["that"],
+          "analysis": "空格后是完整且不缺成分的句子，用 that 引导同位语从句，解释说明 the news 的具体内容；that 不作成分，一般不能省略。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["what", "he", "Do you know", "at the meeting", "said"],
+          "answer": [2, 0, 1, 4, 3],
+          "analysis": "Do you know 后接 what 引导的宾语从句，从句用陈述语序：what he said at the meeting；what 在从句中作 said 的宾语，at the meeting 是地点状语。",
+          "audio_text": ""
+        }
+      ]
+    }
+  ]
+}

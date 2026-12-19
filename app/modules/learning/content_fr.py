@@ -1,0 +1,193 @@
+# -*- coding: utf-8 -*-
+"""法语学习内容扩展：字母与变音符号、发音规则、核心词汇、短句、语法、文化与学习方法。"""
+
+CODE = "fr"
+
+ALPHABET_EXTRA = [
+    ("À", "a accent grave", "à Paris 在巴黎"), ("Â", "a accent circonflexe", "château 城堡"),
+    ("Ê", "e accent circonflexe", "être 是"), ("Ë", "e tréma", "Noël 圣诞节"),
+    ("Î", "i accent circonflexe", "île 岛屿"), ("Ï", "i tréma", "naïf 天真的"),
+    ("Ô", "o accent circonflexe", "hôtel 酒店"), ("Ù", "u accent grave", "où 哪里"),
+    ("Û", "u accent circonflexe", "sûr 确定的"), ("Ü", "u tréma", "aiguë 尖的（阴性）"),
+    ("Œ", "o e liés", "cœur 心"), ("Æ", "a e liés", "curriculum vitæ 履历"),
+]
+
+PRONUNCIATION = [
+    (
+        "鼻音 an / en / on / in",
+        "Nasal vowels",
+        "元音后接 n/m 时气流从鼻腔出：an/en 读 [ɑ̃]，on 读 [ɔ̃]，in 读 [ɛ̃]；后面的鼻音通常不单独发出来。",
+        "Vowels before n/m become nasal: an/en [ɑ̃], on [ɔ̃], in [ɛ̃].",
+        [("bonjour", "bonjour", "你好"), ("enfant", "enfant", "孩子"), ("pain", "pain", "面包")],
+    ),
+    (
+        "联诵 liaison",
+        "Liaison",
+        "前词末尾不发音的辅音遇到后词开头元音时会连读：vous avez、les amis、un hôtel。",
+        "A silent final consonant links to a following vowel: vous avez, les amis.",
+        [("vous avez", "vou-za-vé", "你们有"), ("les amis", "lé-za-mi", "朋友们"), ("un hôtel", "un-nô-tel", "一家酒店")],
+    ),
+    (
+        "词尾辅音通常不发音",
+        "Silent final consonants",
+        "petit、grand、beaucoup 的词尾 t/d/p 通常不读，但联诵或加阴性 e 时可能发音（petite、grande）。",
+        "Final t/d/p are usually silent but may surface in liaison or feminine forms.",
+        [("petit / petite", "pə-ti / pə-tit", "小的（阳/阴）"), ("grand / grande", "gran / grand", "大的（阳/阴）")],
+    ),
+    (
+        "é、è 与 e",
+        "é, è and e",
+        "é 读闭口 [e]（café），è 读开口 [ɛ]（père），不带符号的 e 在词中常弱读成 [ə]。",
+        "é is [e], è is [ɛ], and unstressed e is often [ə].",
+        [("café", "ka-fé", "咖啡"), ("père", "pèr", "父亲"), ("le", "lə", "这个（阳）")],
+    ),
+    (
+        "u 与 ou",
+        "u vs ou",
+        "u 要噘嘴发 [y]，ou 读 [u]；tout 与 tu 是不同音，练习时注意唇形。",
+        "u is rounded [y] while ou is [u]; tu and tout sound distinct.",
+        [("tu", "tu", "你"), ("tout", "tou", "全部"), ("lune", "lun", "月亮")],
+    ),
+    (
+        "半元音与音组",
+        "Glides & letter groups",
+        "ill 常读 [j]（fille），y 也读 [j]（yeux）；ch 读 [ʃ]，j 读 [ʒ]，gn 读 [ɲ]。",
+        "ill and y often give [j]; ch is [ʃ], j is [ʒ], gn is [ɲ].",
+        [("fille", "fiy", "女孩"), ("yeux", "yeu", "眼睛"), ("chocolat", "cho-ko-la", "巧克力")],
+    ),
+]
+
+VOCAB = [
+    ("基础与问候", "Basics & greetings", [
+        ("bonjour", "", "你好 / 早上好", "hello / good morning"),
+        ("bonsoir", "", "晚上好", "good evening"),
+        ("au revoir", "", "再见", "goodbye"),
+        ("merci", "", "谢谢", "thank you"),
+        ("pardon", "", "对不起 / 打扰", "sorry / excuse me"),
+        ("excusez-moi", "", "打扰一下", "excuse me"),
+        ("oui", "", "是", "yes"),
+        ("non", "", "不", "no"),
+        ("s'il vous plaît", "", "请（礼貌）", "please (formal)"),
+        ("enchanté(e)", "", "很高兴认识你", "nice to meet you"),
+        ("bienvenue", "", "欢迎", "welcome"),
+        ("d'accord", "", "好的", "okay"),
+    ]),
+    ("数字与时间", "Numbers & time", [
+        ("un", "m", "一", "one"),
+        ("deux", "", "二", "two"),
+        ("trois", "", "三", "three"),
+        ("quatre", "", "四", "four"),
+        ("cinq", "", "五", "five"),
+        ("six", "", "六", "six"),
+        ("sept", "", "七", "seven"),
+        ("huit", "", "八", "eight"),
+        ("neuf", "", "九", "nine"),
+        ("dix", "", "十", "ten"),
+        ("maintenant", "", "现在", "now"),
+        ("aujourd'hui", "", "今天", "today"),
+    ]),
+    ("饮食与点单", "Food & ordering", [
+        ("eau", "f", "水", "water"),
+        ("thé", "m", "茶", "tea"),
+        ("café", "m", "咖啡", "coffee"),
+        ("pain", "m", "面包", "bread"),
+        ("riz", "m", "米饭", "rice"),
+        ("poisson", "m", "鱼", "fish"),
+        ("viande", "f", "肉", "meat"),
+        ("légumes", "m pl", "蔬菜", "vegetables"),
+        ("fruits", "m pl", "水果", "fruit"),
+        ("menu", "m", "菜单", "menu"),
+        ("délicieux", "", "美味的", "delicious"),
+        ("addition", "f", "账单", "bill"),
+    ]),
+    ("出行与方向", "Travel & directions", [
+        ("gare", "f", "火车站", "train station"),
+        ("train", "m", "火车", "train"),
+        ("bus", "m", "公交车", "bus"),
+        ("taxi", "m", "出租车", "taxi"),
+        ("aéroport", "m", "机场", "airport"),
+        ("hôtel", "m", "酒店", "hotel"),
+        ("droite", "f", "右边", "right"),
+        ("gauche", "f", "左边", "left"),
+        ("tout droit", "", "一直走", "straight ahead"),
+        ("près", "", "近", "near"),
+        ("loin", "", "远", "far"),
+        ("où", "", "哪里", "where"),
+    ]),
+    ("购物与应急", "Shopping & emergency", [
+        ("combien", "", "多少", "how much"),
+        ("ceci", "", "这个", "this"),
+        ("cela", "", "那个", "that"),
+        ("argent", "m", "钱", "money"),
+        ("carte", "f", "卡", "card"),
+        ("magasin", "m", "商店", "shop"),
+        ("cher", "", "昂贵的", "expensive"),
+        ("pas cher", "", "便宜", "cheap"),
+        ("toilettes", "f pl", "洗手间", "restroom"),
+        ("au secours", "", "救命 / 帮帮忙", "help!"),
+        ("hôpital", "m", "医院", "hospital"),
+        ("pharmacie", "f", "药店", "pharmacy"),
+    ]),
+    ("常用动词与状态", "Verbs & states", [
+        ("manger", "", "吃", "to eat"),
+        ("boire", "", "喝", "to drink"),
+        ("aller", "", "去", "to go"),
+        ("venir", "", "来", "to come"),
+        ("regarder", "", "看", "to watch"),
+        ("écouter", "", "听", "to listen"),
+        ("parler", "", "说", "to speak"),
+        ("lire", "", "读", "to read"),
+        ("écrire", "", "写", "to write"),
+        ("acheter", "", "买", "to buy"),
+        ("aimer", "", "喜欢 / 爱", "to like / love"),
+        ("comprendre", "", "明白", "to understand"),
+    ]),
+]
+
+PHRASES_EXTRA = [
+    ("Comment allez-vous ?", "", "您好吗？", "How are you? (formal)", "用 vous 对陌生人和长辈。"),
+    ("Ça va bien, merci.", "", "我很好，谢谢。", "I'm fine, thank you.", "随意的问候回答。"),
+    ("Comment vous appelez-vous ?", "", "您叫什么名字？", "What is your name?", "s'appeler 自反动词。"),
+    ("Je m'appelle...", "", "我叫……", "My name is...", "介绍自己的名字。"),
+    ("Je viens de Chine.", "", "我来自中国。", "I come from China.", "venir de 表示来自。"),
+    ("Je parle un peu français.", "", "我会说一点法语。", "I speak a little French.", "un peu 一点。"),
+    ("Parlez-vous anglais ?", "", "您会说英语吗？", "Do you speak English?", "倒装疑问。"),
+    ("Pourriez-vous parler plus lentement ?", "", "您能说慢一点吗？", "Could you speak more slowly?", "pourriez-vous 更客气。"),
+    ("Pouvez-vous répéter ?", "", "您能重复一遍吗？", "Can you repeat that?", "请求重复。"),
+    ("Combien coûte ceci ?", "", "这个多少钱？", "How much is this?", "coûter 花费。"),
+    ("L'addition, s'il vous plaît.", "", "请结账。", "The bill, please.", "餐厅常用。"),
+    ("Qu'est-ce que vous recommandez ?", "", "您推荐什么？", "What do you recommend?", "est-ce que 疑问结构。"),
+    ("Où est la station de métro ?", "", "地铁站在哪里？", "Where is the metro station?", "où est... 问路。"),
+    ("Où sont les toilettes ?", "", "洗手间在哪里？", "Where is the restroom?", "复数用 sont。"),
+    ("Je voudrais un café, s'il vous plaît.", "", "我想要一杯咖啡。", "I would like a coffee, please.", "voudrais 是 vouloir 的条件式，更礼貌。"),
+    ("Puis-je avoir de l'eau ?", "", "可以给我水吗？", "May I have some water?", "puis-je 正式请求。"),
+    ("Je suis désolé(e).", "", "我很抱歉。", "I am sorry.", "阴阳性随说话者。"),
+    ("Ce n'est pas grave.", "", "没关系。", "It's not a problem.", "回应道歉。"),
+    ("Bon appétit !", "", "祝你好胃口！", "Enjoy your meal!", "吃饭前说。"),
+    ("Bienvenue !", "", "欢迎！", "Welcome!", "迎接客人。"),
+    ("À bientôt !", "", "回头见！", "See you soon!", "道别。"),
+    ("J'ai une réservation.", "", "我有预约。", "I have a reservation.", "j'ai 是 avoir 的第一人称。"),
+    ("C'est délicieux !", "", "很好吃！", "It's delicious!", "赞美食物。"),
+    ("Bon anniversaire !", "", "生日快乐！", "Happy birthday!", "祝福生日。"),
+]
+
+GRAMMAR_EXTRA = [
+    ("名词阴阳性与冠词", "Gender & articles", "名词分阴阳性：le livre（阳）、la table（阴）；复数用 les，不定冠词 un/une/des，形容词要配合性数。", "French nouns have gender; adjectives agree with le/la/les and un/une/des."),
+    ("主语代词与 être / avoir", "Subject pronouns & être/avoir", "je suis、tu es、il/elle est、nous sommes、vous êtes、ils/elles sont；j'ai、tu as、il a、nous avons。", "Learn être (to be) and avoir (to have) as the two core irregular verbs."),
+    ("第一组 -er 动词", "Regular -er verbs", "parler：je parle、tu parles、il parle、nous parlons、vous parlez、ils parlent；manger 的 nous 形式为 mangeons。", "Most -er verbs follow parler; manger keeps the e in nous mangeons."),
+    ("否定 ne...pas", "Negation", "动词变位夹在 ne...pas 之间：Je ne suis pas fatigué、Je n'aime pas le café（元音前 ne 省音为 n'）。", "Wrap the conjugated verb in ne...pas; ne becomes n' before a vowel."),
+    ("疑问：语调、est-ce que 与倒装", "Questions", "口语用升调，标准用 Est-ce que vous parlez anglais ?，正式用倒装 Parlez-vous anglais ?。", "Questions use rising intonation, est-ce que, or inversion."),
+    ("缩合冠词 à/de + le/les", "Contracted articles", "à + le = au，à + les = aux；de + le = du，de + les = des：au marché、du pain、des fruits。", "à/de contract with le/les into au/aux/du/des."),
+    ("最近将来 aller + 不定式", "Near future", "aller 变位 + 动词原形：Je vais voyager、Nous allons manger；否定 Je ne vais pas partir。", "Use aller + infinitive for near future plans."),
+]
+
+CULTURE_EXTRA = [
+    ("vous 与 tu 的礼貌", "Tu vs vous", "初次见面、对长辈或上级用 vous，朋友家人用 tu；不确定时先用 vous 更安全。", "Use vous with strangers and elders, tu with friends and family."),
+    ("餐前面包与慢食", "Bread & slow meals", "法国餐前面包常配黄油，正餐节奏慢；咖啡馆露台是社交文化的一部分，账单叫 addition。", "Bread and butter open meals, dining is unhurried, and café terraces are social hubs."),
+    ("节庆与假期", "Festivals & holidays", "7 月 14 日国庆、音乐节、圣诞长假期是常见话题；法国人很重视假期与生活节奏。", "Bastille Day, music festivals and long holidays are common conversation topics."),
+]
+
+METHOD_EXTRA = [
+    ("联诵与语调跟读", "Liaison & intonation", "听写短句时先标出联诵位置，再模仿语调，比逐词朗读更接近真实法语。", "Mark liaison spots and copy intonation instead of reading word by word."),
+    ("以词块记阴阳性", "Learn nouns with articles", "记单词时连同 le/la 一起记，例如 la table、le livre，避免临时猜性别。", "Memorize each noun together with its article."),
+]

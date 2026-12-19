@@ -1,0 +1,190 @@
+# -*- coding: utf-8 -*-
+"""韩语学习内容扩展：紧音/复合元音、发音规则、核心词汇、短句、语法、文化与学习方法。"""
+
+CODE = "ko"
+
+ALPHABET_EXTRA = [
+    ("ㄲ", "kk", "쌍기역 紧音 g/k"), ("ㄸ", "tt", "쌍디귿 紧音 d/t"), ("ㅃ", "pp", "쌍비읍 紧音 b/p"),
+    ("ㅆ", "ss", "쌍시옷 紧音 s"), ("ㅉ", "jj", "쌍지읒 紧音 j"),
+    ("ㅐ", "ae", "개 狗"), ("ㅒ", "yae", "얘기 故事"), ("ㅔ", "e", "네 是"),
+    ("ㅖ", "ye", "예 是/例子"), ("ㅘ", "wa", "와요 来"), ("ㅙ", "wae", "왜 为什么"),
+    ("ㅚ", "oe", "회사 公司"), ("ㅝ", "wo", "뭐 什么"), ("ㅞ", "we", "웨이터 服务员"),
+    ("ㅟ", "wi", "위 上面"), ("ㅢ", "ui", "의사 医生"),
+]
+
+PRONUNCIATION = [
+    (
+        "连音",
+        "Linking sounds",
+        "收音后面遇到元音会连到下一个音节：꽃이 → 꼬치，음악 → 으막，한국어 → 한구거。",
+        "A batchim links to a following vowel: kkoci, eumak, hangugeo.",
+        [("꽃이", "kkoci", "花（主格）"), ("음악", "eumak", "音乐"), ("한국어", "hangugeo", "韩语")],
+    ),
+    (
+        "七代表收音",
+        "Seven batchim sounds",
+        "收音虽多，但实际只发 ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅇ 七种代表音：옷 [옫]、꽃 [꼳]、밖 [박]。",
+        "Many batchim letters reduce to seven sounds: k, n, t, l, m, p, ng.",
+        [("옷", "ot", "衣服"), ("꽃", "kkot", "花"), ("밖", "bak", "外面")],
+    ),
+    (
+        "送气化",
+        "Aspiration",
+        "ㄱ/ㄷ/ㅂ/ㅈ 遇 ㅎ 会送气：좋고 → 조코，놓다 → 노타，입학 → 이팍。",
+        "Stops become aspirated before ㅎ: joko, nota, ipak.",
+        [("좋고", "joko", "好并且…"), ("놓다", "nota", "放"), ("입학", "ipak", "入学")],
+    ),
+    (
+        "紧音化",
+        "Tensification",
+        "部分收音后的松音变紧音：학교 → 학꾜，국수 → 국쑤，술집 → 술찝。",
+        "Plain consonants become tense after certain batchim: hakkyo, gukssu, suljjip.",
+        [("학교", "hakkyo", "学校"), ("국수", "gukssu", "面条"), ("술집", "suljjip", "酒馆")],
+    ),
+    (
+        "鼻音化与流音化",
+        "Nasalization & liquidization",
+        "ㄱ/ㅂ 在 ㄴ/ㅁ 前变 ㅇ/ㅁ：국물 → 궁물；ㄴ 与 ㄹ 相遇变 ll：신라 → 실라，종로 → 종노。",
+        "Stops nasalize before nasals; ㄴ and ㄹ often become ll: gungmul, silla, jongno.",
+        [("국물", "gungmul", "汤"), ("신라", "silla", "新罗"), ("종로", "jongno", "钟路")],
+    ),
+    (
+        "ㅐ与ㅔ",
+        "ㅐ vs ㅔ",
+        "现代韩语 ㅐ 与 ㅔ 发音趋近，主要靠拼写和词义区分：개（狗）vs 게（螃蟹）。",
+        "Modern Korean ㅐ and ㅔ sound close; rely on spelling and meaning.",
+        [("개", "gae", "狗"), ("게", "ge", "螃蟹"), ("네", "ne", "是 / 你的")],
+    ),
+]
+
+VOCAB = [
+    ("基础与问候", "Basics & greetings", [
+        ("안녕하세요", "annyeonghaseyo", "你好", "hello"),
+        ("안녕히 가세요", "annyeonghi gaseyo", "再见（走好）", "goodbye (to the one leaving)"),
+        ("안녕히 계세요", "annyeonghi gyeseyo", "再见（留步）", "goodbye (to the one staying)"),
+        ("감사합니다", "gamsahamnida", "谢谢", "thank you"),
+        ("죄송합니다", "joesonghamnida", "抱歉", "I'm sorry"),
+        ("미안해요", "mianhaeyo", "对不起（口语）", "sorry"),
+        ("네", "ne", "是", "yes"),
+        ("아니요", "aniyo", "不是", "no"),
+        ("실례합니다", "sillyehamnida", "打扰一下", "excuse me"),
+        ("처음 뵙겠습니다", "cheoeum boepgetseumnida", "初次见面", "nice to meet you"),
+        ("잘 부탁드립니다", "jal butakdeurimnida", "请多关照", "please take care of me"),
+        ("알겠습니다", "algesseumnida", "明白了", "understood"),
+    ]),
+    ("数字与时间", "Numbers & time", [
+        ("일", "il", "一", "one"),
+        ("이", "i", "二", "two"),
+        ("삼", "sam", "三", "three"),
+        ("사", "sa", "四", "four"),
+        ("오", "o", "五", "five"),
+        ("육", "yuk", "六", "six"),
+        ("칠", "chil", "七", "seven"),
+        ("팔", "pal", "八", "eight"),
+        ("구", "gu", "九", "nine"),
+        ("십", "sip", "十", "ten"),
+        ("지금", "jigeum", "现在", "now"),
+        ("오늘", "oneul", "今天", "today"),
+    ]),
+    ("饮食与点单", "Food & ordering", [
+        ("물", "mul", "水", "water"),
+        ("차", "cha", "茶", "tea"),
+        ("커피", "keopi", "咖啡", "coffee"),
+        ("밥", "bap", "饭", "rice / meal"),
+        ("빵", "ppang", "面包", "bread"),
+        ("고기", "gogi", "肉", "meat"),
+        ("생선", "saengseon", "鱼", "fish"),
+        ("야채", "yachae", "蔬菜", "vegetables"),
+        ("과일", "gwail", "水果", "fruit"),
+        ("메뉴", "menyu", "菜单", "menu"),
+        ("맛있어요", "masisseoyo", "好吃", "delicious"),
+        ("김치", "kimchi", "泡菜", "kimchi"),
+    ]),
+    ("出行与方向", "Travel & directions", [
+        ("역", "yeok", "车站", "station"),
+        ("지하철", "jihacheol", "地铁", "subway"),
+        ("버스", "beoseu", "公交车", "bus"),
+        ("택시", "taeksi", "出租车", "taxi"),
+        ("공항", "gonghang", "机场", "airport"),
+        ("호텔", "hotel", "酒店", "hotel"),
+        ("오른쪽", "oreunjjok", "右边", "right"),
+        ("왼쪽", "oenjjok", "左边", "left"),
+        ("곧장", "gotjang", "一直走", "straight ahead"),
+        ("가까워요", "gakkawoyo", "近", "close"),
+        ("멀어요", "meoreoyo", "远", "far"),
+        ("어디", "eodi", "哪里", "where"),
+    ]),
+    ("购物与应急", "Shopping & emergency", [
+        ("얼마예요", "eolmayeyo", "多少钱", "how much"),
+        ("이것", "igeot", "这个", "this"),
+        ("그것", "geugeot", "那个", "that"),
+        ("저것", "jeogeot", "那个（远）", "that over there"),
+        ("돈", "don", "钱", "money"),
+        ("카드", "kadeu", "卡", "card"),
+        ("가게", "gage", "店", "shop"),
+        ("비싸요", "bissayo", "贵", "expensive"),
+        ("싸요", "ssayo", "便宜", "cheap"),
+        ("화장실", "hwajangsil", "洗手间", "restroom"),
+        ("도와주세요", "dowajuseyo", "请帮帮我", "please help me"),
+        ("괜찮아요", "gwaenchanayo", "没关系", "it's okay"),
+    ]),
+    ("常用动词与状态", "Verbs & states", [
+        ("먹어요", "meogeoyo", "吃", "to eat"),
+        ("마셔요", "masyeoyo", "喝", "to drink"),
+        ("가요", "gayo", "去", "to go"),
+        ("와요", "wayo", "来", "to come"),
+        ("봐요", "bwayo", "看", "to see"),
+        ("들어요", "deureoyo", "听", "to listen"),
+        ("말해요", "malhaeyo", "说", "to speak"),
+        ("읽어요", "ilgeoyo", "读", "to read"),
+        ("써요", "sseoyo", "写", "to write"),
+        ("사요", "sayo", "买", "to buy"),
+        ("좋아해요", "joahaeyo", "喜欢", "to like"),
+        ("알아요", "arayo", "知道 / 明白", "to know"),
+    ]),
+]
+
+PHRASES_EXTRA = [
+    ("잘 지내세요?", "jal jinaeseyo?", "过得好吗？", "How are you?", "礼貌地问候近况。"),
+    ("오랜만이에요", "oraenmanieyo", "好久不见", "Long time no see.", "与朋友重逢。"),
+    ("이름이 뭐예요?", "ireumi mwoyeyo?", "你叫什么名字？", "What is your name?", "이름 + 이 表主语。"),
+    ("어디에서 왔어요?", "eodieseo wasseoyo?", "你从哪里来？", "Where are you from?", "에서 表示来源。"),
+    ("한국어를 조금 할 수 있어요", "hangugeoreul jogeum hal su isseoyo", "我会说一点韩语", "I speak a little Korean.", "를 是宾语助词。"),
+    ("천천히 말해 주세요", "cheoncheonhi malhae juseyo", "请说慢一点", "Please speak more slowly.", "请对方放慢。"),
+    ("다시 한 번 말해 주세요", "dasi han beon malhae juseyo", "请再说一遍", "Please say that again.", "请求重复。"),
+    ("이거 얼마예요?", "igeo eolmayeyo?", "这个多少钱？", "How much is this?", "이거 是 이것 的口语。"),
+    ("계산해 주세요", "gyesanhae juseyo", "请结账", "The bill, please.", "餐厅或商店结账。"),
+    ("추천해 주세요", "chucheonhae juseyo", "请推荐", "Please recommend something.", "点餐购物都可以。"),
+    ("물 좀 주세요", "mul jom juseyo", "请给我点水", "Some water, please.", "좀 让语气更客气。"),
+    ("화장실이 어디예요?", "hwajangsiri eodiyeyo?", "洗手间在哪里？", "Where is the restroom?", "이 是主格。"),
+    ("지하철역이 어디예요?", "jihacheollyeogi eodiyeyo?", "地铁站在哪里？", "Where is the subway station?", "注意连音。"),
+    ("사진 찍어 주세요", "sajin jjigeo juseyo", "请帮我拍照", "Please take a photo.", "찍다 拍照。"),
+    ("잘 먹겠습니다", "jal meokgetseumnida", "我开动了", "Enjoy your meal (before eating).", "饭前礼貌用语。"),
+    ("잘 먹었습니다", "jal meogeotseumnida", "吃好了 / 多谢款待", "Thank you for the meal.", "饭后礼貌用语。"),
+    ("또 올게요", "tto olgeyo", "我会再来", "I'll come again.", "离开店铺或朋友家时。"),
+    ("예약했어요", "yeyakhaesseoyo", "我预约了", "I have a reservation.", "过去时 았/었。"),
+    ("생일 축하해요", "saengil chukhahaeyo", "生日快乐", "Happy birthday.", "생일 生日。"),
+    ("안녕히 주무세요", "annyeonghi jumuseyo", "晚安", "Good night.", "睡前问候。"),
+    ("잠깐만요", "jamkkanmanyo", "稍等一下", "Just a moment.", "电话或当面请人等候。"),
+]
+
+GRAMMAR_EXTRA = [
+    ("은/는 与 이/가", "Topic vs subject", "은/는 提示主题、对比，이/가 标出主语：저는 학생이에요、비가 와요。", "은/는 marks topic/contrast while 이/가 marks the subject."),
+    ("을/를 与 에/에서", "Object and location particles", "을/를 标宾语，에 表方向/存在地点，에서 表动作发生地点：밥을 먹어요、학교에 가요、집에서 자요。", "을/를 marks objects, 에 destination/location, 에서 where an action happens."),
+    ("이에요/예요 与 입니다", "Copula", "名词后：元音结尾用 예요（학생이에요 除外），辅音结尾用 이에요；正式用 입니다。", "Use 예요 after vowels and 이에요 after consonants; 입니다 is formal."),
+    ("现在时 아요/어요/해요", "Present polite", "词干末元音 ㅏ/ㅗ 用 아요，其余用 어요，하다 变 해요：가요、먹어요、공부해요。", "Use -ayo after ㅏ/ㅗ, -eoyo otherwise, and haeyo for 하다 verbs."),
+    ("过去时 았/었어요", "Past polite", "词干加 았/었어요：갔어요、먹었어요、했어요；ㅏ/ㅗ 用 았。", "Add -asseoyo/-eosseoyo: gasseoyo, meogeosseoyo, haesseoyo."),
+    ("将来时 -(으)ㄹ 거예요", "Future", "动词词干 + (으)ㄹ 거예요：갈 거예요、먹을 거예요。", "Verb stem + (eu)l geoyeyo expresses future plans."),
+    ("否定 안 / 못 / -지 않다", "Negation", "안 表主观不做，못 表不能/做不到，-지 않다 更书面：안 가요、못 먹어요、좋지 않아요。", "안 is won't, 못 is can't, and -ji anta is a more formal negative."),
+]
+
+CULTURE_EXTRA = [
+    ("韩文日与世宗大王", "Hangul Day", "10 月 9 日是韩文日，纪念世宗大王创制训民正音；韩文设计科学，学习时先理解字母结构再拼读。", "Hangul Day on October 9 honors King Sejong and the scientific design of Hangul."),
+    ("餐桌礼仪与长幼", "Table manners & age", "长辈先动筷、倒酒需侧身、双手接物；与长辈说话用敬语，称呼哥哥/姐姐也要分清性别。", "Elders eat first, pour drinks turned sideways, receive with both hands, and use honorifics."),
+    ("K-pop、影视与称呼", "K-pop, drama & names", "韩剧和 K-pop 是很好的听力材料；常用称呼有 오빠/언니（女生叫）和 형/누나（男生叫）。", "Dramas and K-pop are great listening practice; Korean has distinct terms for older brothers and sisters."),
+]
+
+METHOD_EXTRA = [
+    ("先拼读再记词", "Read before memorizing", "韩语是表音文字，先练熟收音变化和连音，再记单词，听力提升最快。", "Hangul is phonetic; nail batchim and linking rules before learning vocabulary."),
+    ("影子跟读与字幕", "Shadowing & subtitles", "用短剧片段做影子跟读，先看韩文字幕，再看无字幕，最后跟读模仿语调。", "Shadow short drama clips: with Korean subtitles, then none, copying intonation."),
+]

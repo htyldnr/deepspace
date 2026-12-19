@@ -1,0 +1,3420 @@
+{
+  "book": {
+    "id": "ipa-uk",
+    "name": "国际音标（英式 48）",
+    "kind": "phonetic",
+    "level": "A1",
+    "description": "英式音标 48 音系统入门：20 个元音 + 28 个辅音，每个音标配发音要领、例词和辨音练习。",
+    "sort": 1
+  },
+  "topics": [
+    {
+      "slug": "ipa-i-short",
+      "title": "/ɪ/",
+      "kind": "phonetic",
+      "category": "短元音",
+      "level": "A1",
+      "summary": "短元音 /ɪ/：舌前部抬高、口型放松，发音短促。",
+      "symbol": "/ɪ/",
+      "section": "单元音 · 短元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "嘴角微微向两边展开，舌前部抬高，但比 /iː/ 更低、更放松。发音短促有力，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "sit /sɪt/",
+                "zh": "坐"
+              },
+              {
+                "en": "fish /fɪʃ/",
+                "zh": "鱼"
+              },
+              {
+                "en": "big /bɪɡ/",
+                "zh": "大的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ɪ/ 不是把 /iː/ 简单缩短，口型更松、舌位更低；注意 sit /sɪt/（坐）和 seat /siːt/（座位）的区别。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ɪ/？",
+          "options": [
+            "see",
+            "sit",
+            "bed",
+            "cup"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "sit /sɪt/ 含短元音 /ɪ/；see /siː/ 含 /iː/，bed /bed/ 含 /e/，cup /kʌp/ 含 /ʌ/。",
+          "audio_text": "sit"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词不含 /ɪ/？",
+          "options": [
+            "fish",
+            "big",
+            "tea",
+            "sit"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "fish /fɪʃ/、big /bɪɡ/、sit /sɪt/ 都含 /ɪ/；tea /tiː/ 含的是长元音 /iː/。",
+          "audio_text": "tea"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-e",
+      "title": "/e/",
+      "kind": "phonetic",
+      "category": "短元音",
+      "level": "A1",
+      "summary": "短元音 /e/：口型半开，舌尖抵下齿，发音短促。",
+      "symbol": "/e/",
+      "section": "单元音 · 短元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵下齿，舌前部略微抬起，嘴角向两边稍展开。开口度比 /ɪ/ 大、比 /æ/ 小，发音短促，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "bed /bed/",
+                "zh": "床"
+              },
+              {
+                "en": "pen /pen/",
+                "zh": "钢笔"
+              },
+              {
+                "en": "red /red/",
+                "zh": "红色的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/e/ 常被误发成 /æ/：bed /bed/ 口型较小，bad /bæd/ 下巴更往下、口型更大。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /e/？",
+          "options": [
+            "bed",
+            "bad",
+            "bird",
+            "bid"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "bed /bed/ 含 /e/；bad /bæd/ 是 /æ/，bird /bɜːd/ 是 /ɜː/，bid /bɪd/ 是 /ɪ/。",
+          "audio_text": "bed"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 pen /pen/ 元音相同的一项",
+          "options": [
+            "pan",
+            "pin",
+            "ten",
+            "ton"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "pen /pen/ 与 ten /ten/ 都含 /e/；pan /pæn/ 是 /æ/，pin /pɪn/ 是 /ɪ/，ton /tʌn/ 是 /ʌ/。",
+          "audio_text": "ten"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-ae",
+      "title": "/æ/",
+      "kind": "phonetic",
+      "category": "短元音",
+      "level": "A1",
+      "summary": "短元音 /æ/：嘴巴张大，舌前部压低，发音短促有力。",
+      "symbol": "/æ/",
+      "section": "单元音 · 短元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵下齿，舌前部压低，嘴巴张大（上下齿之间约能放下两根手指），嘴角向两边拉。发音短促有力，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "cat /kæt/",
+                "zh": "猫"
+              },
+              {
+                "en": "apple /ˈæpl/",
+                "zh": "苹果"
+              },
+              {
+                "en": "bag /bæɡ/",
+                "zh": "包"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "不要用中文“爱”的音代替 /æ/；发 /æ/ 时下巴明显下降，注意 bad /bæd/ 与 bed /bed/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /æ/？",
+          "options": [
+            "cat",
+            "cut",
+            "cart",
+            "coat"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "cat /kæt/ 含 /æ/；cut /kʌt/ 是 /ʌ/，cart /kɑːt/ 是 /ɑː/，coat /kəʊt/ 是 /əʊ/。",
+          "audio_text": "cat"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 bag /bæɡ/ 元音相同的一项",
+          "options": [
+            "bug",
+            "beg",
+            "bat",
+            "box"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "bag /bæɡ/ 与 bat /bæt/ 都含 /æ/；bug /bʌɡ/ 是 /ʌ/，beg /beɡ/ 是 /e/，box /bɒks/ 是 /ɒ/。",
+          "audio_text": "bat"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-u-hut",
+      "title": "/ʌ/",
+      "kind": "phonetic",
+      "category": "短元音",
+      "level": "A1",
+      "summary": "短元音 /ʌ/：嘴巴微张、舌身放松，舌中部稍抬起。",
+      "symbol": "/ʌ/",
+      "section": "单元音 · 短元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "嘴巴微张，双唇自然放松，舌身平放、舌中部稍抬起。发音短促，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "cup /kʌp/",
+                "zh": "杯子"
+              },
+              {
+                "en": "bus /bʌs/",
+                "zh": "公共汽车"
+              },
+              {
+                "en": "sun /sʌn/",
+                "zh": "太阳"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ʌ/ 不是 /ɑː/ 的短音：cup /kʌp/ 口型小、舌位居中，car /kɑː/ 口腔打开、舌位低；也不要和 /æ/ 混淆。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ʌ/？",
+          "options": [
+            "cup",
+            "cap",
+            "cop",
+            "keep"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "cup /kʌp/ 含 /ʌ/；cap /kæp/ 是 /æ/，cop /kɒp/ 是 /ɒ/，keep /kiːp/ 是 /iː/。",
+          "audio_text": "cup"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 bus /bʌs/ 元音相同的一项",
+          "options": [
+            "boss",
+            "base",
+            "buzz",
+            "bike"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "bus /bʌs/ 与 buzz /bʌz/ 都含 /ʌ/；boss /bɒs/ 是 /ɒ/，base /beɪs/ 是 /eɪ/，bike /baɪk/ 是 /aɪ/。",
+          "audio_text": "buzz"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-o-short",
+      "title": "/ɒ/",
+      "kind": "phonetic",
+      "category": "短元音",
+      "level": "A1",
+      "summary": "短元音 /ɒ/：嘴巴张大、双唇稍收圆，舌后部抬起。",
+      "symbol": "/ɒ/",
+      "section": "单元音 · 短元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "嘴巴张大，双唇稍收圆，舌身压低后缩、舌后部略微抬起。发音短促，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "hot /hɒt/",
+                "zh": "热的"
+              },
+              {
+                "en": "dog /dɒɡ/",
+                "zh": "狗"
+              },
+              {
+                "en": "box /bɒks/",
+                "zh": "盒子"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "英式 /ɒ/ 嘴唇圆、舌位低，不要发成长音 /ɔː/：hot /hɒt/ 短，horse /hɔːs/ 长。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ɒ/？",
+          "options": [
+            "hot",
+            "hat",
+            "hut",
+            "hurt"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "hot /hɒt/ 含 /ɒ/；hat /hæt/ 是 /æ/，hut /hʌt/ 是 /ʌ/，hurt /hɜːt/ 是 /ɜː/。",
+          "audio_text": "hot"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 box /bɒks/ 元音相同的一项",
+          "options": [
+            "bags",
+            "bus",
+            "clock",
+            "back"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "box /bɒks/ 与 clock /klɒk/ 都含 /ɒ/；bags /bæɡz/ 是 /æ/，bus /bʌs/ 是 /ʌ/，back /bæk/ 是 /æ/。",
+          "audio_text": "clock"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-u-short",
+      "title": "/ʊ/",
+      "kind": "phonetic",
+      "category": "短元音",
+      "level": "A1",
+      "summary": "短元音 /ʊ/：双唇收圆、口型放松，发音短促。",
+      "symbol": "/ʊ/",
+      "section": "单元音 · 短元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "双唇收圆、稍向前突出，舌后部抬起，但比 /uː/ 更低、更放松。发音短促，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "book /bʊk/",
+                "zh": "书"
+              },
+              {
+                "en": "good /ɡʊd/",
+                "zh": "好的"
+              },
+              {
+                "en": "foot /fʊt/",
+                "zh": "脚"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ʊ/ 与 /uː/ 的区别在时长和紧张度：book /bʊk/（书）短，shoe /ʃuː/（鞋）长。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ʊ/？",
+          "options": [
+            "book",
+            "boot",
+            "boat",
+            "bat"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "book /bʊk/ 含 /ʊ/；boot /buːt/ 是 /uː/，boat /bəʊt/ 是 /əʊ/，bat /bæt/ 是 /æ/。",
+          "audio_text": "book"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 foot /fʊt/ 元音相同的一项",
+          "options": [
+            "food",
+            "four",
+            "good",
+            "fool"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "foot /fʊt/ 与 good /ɡʊd/ 都含 /ʊ/；food /fuːd/、fool /fuːl/ 是 /uː/，four /fɔː/ 是 /ɔː/。",
+          "audio_text": "good"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-schwa",
+      "title": "/ə/",
+      "kind": "phonetic",
+      "category": "短元音",
+      "level": "A1",
+      "summary": "短元音 /ə/：最放松的弱读音，出现在非重读音节。",
+      "symbol": "/ə/",
+      "section": "单元音 · 短元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "嘴巴微张，双唇和舌头都完全放松，舌中部稍稍抬起。发音轻而短，是英语中最常见的弱读音，只出现在非重读音节。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "about /əˈbaʊt/",
+                "zh": "关于"
+              },
+              {
+                "en": "banana /bəˈnɑːnə/",
+                "zh": "香蕉"
+              },
+              {
+                "en": "teacher /ˈtiːtʃə/",
+                "zh": "老师"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ə/ 永远不重读：about 的重音在第二音节 /baʊt/，第一个音节轻读成 /ə/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ə/？",
+          "options": [
+            "about",
+            "apple",
+            "egg",
+            "ant"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "about /əˈbaʊt/ 第一个音节弱读为 /ə/；apple /ˈæpl/、egg /eɡ/、ant /ænt/ 都不含 /ə/。",
+          "audio_text": "about"
+        },
+        {
+          "type": "choice",
+          "prompt": "哪个单词含两个 /ə/？",
+          "options": [
+            "banana",
+            "teacher",
+            "about",
+            "panda"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "banana /bəˈnɑːnə/ 第一、第三音节都是 /ə/；teacher /ˈtiːtʃə/、about /əˈbaʊt/、panda /ˈpændə/ 都只含一个 /ə/。",
+          "audio_text": "banana"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-i-long",
+      "title": "/iː/",
+      "kind": "phonetic",
+      "category": "长元音",
+      "level": "A1",
+      "summary": "长元音 /iː/：嘴角展开、舌前部抬高，声音拉长。",
+      "symbol": "/iː/",
+      "section": "单元音 · 长元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "嘴角向两边展开，像微笑；舌尖抵下齿，舌前部尽量抬高。声音拉长，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "see /siː/",
+                "zh": "看见"
+              },
+              {
+                "en": "tea /tiː/",
+                "zh": "茶"
+              },
+              {
+                "en": "green /ɡriːn/",
+                "zh": "绿色的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/iː/ 是长音，/ɪ/ 是短音；发 /iː/ 时嘴角更展、舌位更高、时间更长，如 sheep /ʃiːp/ 与 ship /ʃɪp/ 意思不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /iː/？",
+          "options": [
+            "sit",
+            "see",
+            "bed",
+            "cup"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "see /siː/ 含长元音 /iː/；sit /sɪt/ 是 /ɪ/，bed /bed/ 是 /e/，cup /kʌp/ 是 /ʌ/。",
+          "audio_text": "see"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 sheep /ʃiːp/ 元音相同的一项",
+          "options": [
+            "ship",
+            "tea",
+            "sit",
+            "bed"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "sheep /ʃiːp/ 与 tea /tiː/ 都含 /iː/；ship /ʃɪp/、sit /sɪt/ 是 /ɪ/，bed /bed/ 是 /e/。",
+          "audio_text": "tea"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-ah",
+      "title": "/ɑː/",
+      "kind": "phonetic",
+      "category": "长元音",
+      "level": "A1",
+      "summary": "长元音 /ɑː/：嘴巴张大、舌位压低，声音拉长。",
+      "symbol": "/ɑː/",
+      "section": "单元音 · 长元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "嘴巴张大，舌头压低后缩，舌尖不抵下齿，舌后部略抬。声音拉长，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "car /kɑː/",
+                "zh": "汽车"
+              },
+              {
+                "en": "father /ˈfɑːðə/",
+                "zh": "父亲"
+              },
+              {
+                "en": "park /pɑːk/",
+                "zh": "公园"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ɑː/ 是长音、口型大；/ʌ/ 口型小、舌位居中，cut /kʌt/ 与 cart /kɑːt/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ɑː/？",
+          "options": [
+            "cat",
+            "car",
+            "cup",
+            "cut"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "car /kɑː/ 含长元音 /ɑː/；cat /kæt/ 是 /æ/，cup /kʌp/、cut /kʌt/ 是 /ʌ/。",
+          "audio_text": "car"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 park /pɑːk/ 元音相同的一项",
+          "options": [
+            "pack",
+            "pick",
+            "part",
+            "pot"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "park /pɑːk/ 与 part /pɑːt/ 都含 /ɑː/；pack /pæk/ 是 /æ/，pick /pɪk/ 是 /ɪ/，pot /pɒt/ 是 /ɒ/。",
+          "audio_text": "part"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-or",
+      "title": "/ɔː/",
+      "kind": "phonetic",
+      "category": "长元音",
+      "level": "A1",
+      "summary": "长元音 /ɔː/：双唇收圆突出，舌后部抬起，声音拉长。",
+      "symbol": "/ɔː/",
+      "section": "单元音 · 长元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "双唇收圆并稍向前突出，舌后部抬起，开口度比 /ɒ/ 略小。发音拉长，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "horse /hɔːs/",
+                "zh": "马"
+              },
+              {
+                "en": "door /dɔː/",
+                "zh": "门"
+              },
+              {
+                "en": "ball /bɔːl/",
+                "zh": "球"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "英式发 /ɔː/ 时不卷舌；注意 horse /hɔːs/ 与 hot /hɒt/ 的长短与口型区别。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ɔː/？",
+          "options": [
+            "hot",
+            "horse",
+            "house",
+            "hat"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "horse /hɔːs/ 含长元音 /ɔː/；hot /hɒt/ 是短音 /ɒ/，house /haʊs/ 是 /aʊ/，hat /hæt/ 是 /æ/。",
+          "audio_text": "horse"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 door /dɔː/ 元音相同的一项",
+          "options": [
+            "dog",
+            "ball",
+            "box",
+            "bus"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "door /dɔː/ 与 ball /bɔːl/ 都含 /ɔː/；dog /dɒɡ/、box /bɒks/ 是 /ɒ/，bus /bʌs/ 是 /ʌ/。",
+          "audio_text": "ball"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-u-long",
+      "title": "/uː/",
+      "kind": "phonetic",
+      "category": "长元音",
+      "level": "A1",
+      "summary": "长元音 /uː/：双唇用力收圆突出，舌后部抬高，声音拉长。",
+      "symbol": "/uː/",
+      "section": "单元音 · 长元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "双唇收圆并用力向前突出，舌后部尽量抬高。声音拉长，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "shoe /ʃuː/",
+                "zh": "鞋"
+              },
+              {
+                "en": "food /fuːd/",
+                "zh": "食物"
+              },
+              {
+                "en": "blue /bluː/",
+                "zh": "蓝色的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/uː/ 圆唇、长音；/ʊ/ 口型较松、短音，book /bʊk/ 与 food /fuːd/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /uː/？",
+          "options": [
+            "book",
+            "shoe",
+            "box",
+            "bed"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "shoe /ʃuː/ 含 /uː/；book /bʊk/ 是 /ʊ/，box /bɒks/ 是 /ɒ/，bed /bed/ 是 /e/。",
+          "audio_text": "shoe"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 food /fuːd/ 元音相同的一项",
+          "options": [
+            "foot",
+            "good",
+            "blue",
+            "book"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "food /fuːd/ 与 blue /bluː/ 都含 /uː/；foot /fʊt/、good /ɡʊd/、book /bʊk/ 是 /ʊ/。",
+          "audio_text": "blue"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-er",
+      "title": "/ɜː/",
+      "kind": "phonetic",
+      "category": "长元音",
+      "level": "A1",
+      "summary": "长元音 /ɜː/：口型自然、舌中部抬起，声音拉长，英式不卷舌。",
+      "symbol": "/ɜː/",
+      "section": "单元音 · 长元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "嘴巴微张，双唇自然展开，舌中部抬起，舌尖稍离下齿。发音拉长，声带振动，英式不卷舌。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "bird /bɜːd/",
+                "zh": "鸟"
+              },
+              {
+                "en": "girl /ɡɜːl/",
+                "zh": "女孩"
+              },
+              {
+                "en": "nurse /nɜːs/",
+                "zh": "护士"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ɜː/ 是长音、舌位居中，不要与轻而短的 /ə/ 混淆；bird /bɜːd/ 与 bed /bed/ 也不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ɜː/？",
+          "options": [
+            "bed",
+            "bird",
+            "bad",
+            "bread"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "bird /bɜːd/ 含 /ɜː/；bed /bed/、bread /bred/ 是 /e/，bad /bæd/ 是 /æ/。",
+          "audio_text": "bird"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 nurse /nɜːs/ 元音相同的一项",
+          "options": [
+            "nose",
+            "near",
+            "girl",
+            "north"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "nurse /nɜːs/ 与 girl /ɡɜːl/ 都含 /ɜː/；nose /nəʊz/ 是 /əʊ/，near /nɪə/ 是 /ɪə/，north /nɔːθ/ 是 /ɔː/。",
+          "audio_text": "girl"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-ei",
+      "title": "/eɪ/",
+      "kind": "phonetic",
+      "category": "双元音",
+      "level": "A1",
+      "summary": "双元音 /eɪ/：从 /e/ 滑向 /ɪ/，前重后轻。",
+      "symbol": "/eɪ/",
+      "section": "双元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "从 /e/ 滑向 /ɪ/：先发饱满的 /e/，口型随后收小、舌位抬高。前重后轻，读成一个音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "cake /keɪk/",
+                "zh": "蛋糕"
+              },
+              {
+                "en": "name /neɪm/",
+                "zh": "名字"
+              },
+              {
+                "en": "day /deɪ/",
+                "zh": "天"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/eɪ/ 是滑动音，不要读成拖长的“诶”或拆成两个音节；face /feɪs/ 与 man /mæn/ 区别明显。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /eɪ/？",
+          "options": [
+            "name",
+            "nine",
+            "now",
+            "no"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "name /neɪm/ 含 /eɪ/；nine /naɪn/ 是 /aɪ/，now /naʊ/ 是 /aʊ/，no /nəʊ/ 是 /əʊ/。",
+          "audio_text": "name"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 cake /keɪk/ 元音相同的一项",
+          "options": [
+            "kite",
+            "cat",
+            "day",
+            "cow"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "cake /keɪk/ 与 day /deɪ/ 都含 /eɪ/；kite /kaɪt/ 是 /aɪ/，cat /kæt/ 是 /æ/，cow /kaʊ/ 是 /aʊ/。",
+          "audio_text": "day"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-ai",
+      "title": "/aɪ/",
+      "kind": "phonetic",
+      "category": "双元音",
+      "level": "A1",
+      "summary": "双元音 /aɪ/：从 /a/ 滑向 /ɪ/，前重后轻。",
+      "symbol": "/aɪ/",
+      "section": "双元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "从 /a/ 滑向 /ɪ/：嘴巴先张大，再逐渐收小、舌前部抬高。前重后轻，读成一个音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "bike /baɪk/",
+                "zh": "自行车"
+              },
+              {
+                "en": "five /faɪv/",
+                "zh": "五"
+              },
+              {
+                "en": "night /naɪt/",
+                "zh": "夜晚"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/aɪ/ 的起点开口大；注意 fine /faɪn/ 与 fan /fæn/、fine 与 phone /fəʊn/ 的区别。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /aɪ/？",
+          "options": [
+            "bike",
+            "book",
+            "back",
+            "bake"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "bike /baɪk/ 含 /aɪ/；book /bʊk/ 是 /ʊ/，back /bæk/ 是 /æ/，bake /beɪk/ 是 /eɪ/。",
+          "audio_text": "bike"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 night /naɪt/ 元音相同的一项",
+          "options": [
+            "net",
+            "kite",
+            "not",
+            "boat"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "night /naɪt/ 与 kite /kaɪt/ 都含 /aɪ/；net /net/ 是 /e/，not /nɒt/ 是 /ɒ/，boat /bəʊt/ 是 /əʊ/。",
+          "audio_text": "kite"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-oi",
+      "title": "/ɔɪ/",
+      "kind": "phonetic",
+      "category": "双元音",
+      "level": "A1",
+      "summary": "双元音 /ɔɪ/：从 /ɔ/ 滑向 /ɪ/，前重后轻。",
+      "symbol": "/ɔɪ/",
+      "section": "双元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "从 /ɔ/ 滑向 /ɪ/：双唇先收圆，随后嘴角展开、舌位抬高。前重后轻，读成一个音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "boy /bɔɪ/",
+                "zh": "男孩"
+              },
+              {
+                "en": "toy /tɔɪ/",
+                "zh": "玩具"
+              },
+              {
+                "en": "coin /kɔɪn/",
+                "zh": "硬币"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "由圆唇滑动到展唇，不要发成 /aɪ/ 或 /eɪ/；boy /bɔɪ/ 与 buy /baɪ/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ɔɪ/？",
+          "options": [
+            "boy",
+            "buy",
+            "bay",
+            "bow"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "boy /bɔɪ/ 含 /ɔɪ/；buy /baɪ/ 是 /aɪ/，bay /beɪ/ 是 /eɪ/，bow 读 /bəʊ/ 或 /baʊ/ 都不含 /ɔɪ/。",
+          "audio_text": "boy"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 toy /tɔɪ/ 元音相同的一项",
+          "options": [
+            "tie",
+            "tea",
+            "coin",
+            "cow"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "toy /tɔɪ/ 与 coin /kɔɪn/ 都含 /ɔɪ/；tie /taɪ/ 是 /aɪ/，tea /tiː/ 是 /iː/，cow /kaʊ/ 是 /aʊ/。",
+          "audio_text": "coin"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-au",
+      "title": "/aʊ/",
+      "kind": "phonetic",
+      "category": "双元音",
+      "level": "A1",
+      "summary": "双元音 /aʊ/：从 /a/ 滑向 /ʊ/，前重后轻。",
+      "symbol": "/aʊ/",
+      "section": "双元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "从 /a/ 滑向 /ʊ/：嘴巴先张大，随后双唇收圆。前重后轻，读成一个音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "now /naʊ/",
+                "zh": "现在"
+              },
+              {
+                "en": "house /haʊs/",
+                "zh": "房子"
+              },
+              {
+                "en": "flower /ˈflaʊə/",
+                "zh": "花"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/aʊ/ 不要发成 /ɔː/ 或 /əʊ/；house /haʊs/ 与 horse /hɔːs/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /aʊ/？",
+          "options": [
+            "now",
+            "no",
+            "new",
+            "know"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "now /naʊ/ 含 /aʊ/；no /nəʊ/、know /nəʊ/ 是 /əʊ/，new /njuː/ 含 /j/ 和 /uː/。",
+          "audio_text": "now"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 house /haʊs/ 元音相同的一项",
+          "options": [
+            "horse",
+            "mouse",
+            "nose",
+            "nurse"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "house /haʊs/ 与 mouse /maʊs/ 都含 /aʊ/；horse /hɔːs/ 是 /ɔː/，nose /nəʊz/ 是 /əʊ/，nurse /nɜːs/ 是 /ɜː/。",
+          "audio_text": "mouse"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-oh",
+      "title": "/əʊ/",
+      "kind": "phonetic",
+      "category": "双元音",
+      "level": "A1",
+      "summary": "双元音 /əʊ/：从 /ə/ 滑向 /ʊ/，前重后轻。",
+      "symbol": "/əʊ/",
+      "section": "双元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "从 /ə/ 滑向 /ʊ/：嘴巴从半开、放松逐渐收圆变小。前重后轻，读成一个音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "go /ɡəʊ/",
+                "zh": "去"
+              },
+              {
+                "en": "home /həʊm/",
+                "zh": "家"
+              },
+              {
+                "en": "boat /bəʊt/",
+                "zh": "小船"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "英式 /əʊ/ 的起点是 /ə/，不要读成中文“欧”；注意 go /ɡəʊ/ 与 now /naʊ/ 的区别。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /əʊ/？",
+          "options": [
+            "go",
+            "now",
+            "how",
+            "cow"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "go /ɡəʊ/ 含 /əʊ/；now /naʊ/、how /haʊ/、cow /kaʊ/ 都是 /aʊ/。",
+          "audio_text": "go"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 boat /bəʊt/ 元音相同的一项",
+          "options": [
+            "bought",
+            "boot",
+            "home",
+            "hot"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "boat /bəʊt/ 与 home /həʊm/ 都含 /əʊ/；bought /bɔːt/ 是 /ɔː/，boot /buːt/ 是 /uː/，hot /hɒt/ 是 /ɒ/。",
+          "audio_text": "home"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-ear",
+      "title": "/ɪə/",
+      "kind": "phonetic",
+      "category": "双元音",
+      "level": "A1",
+      "summary": "双元音 /ɪə/：从 /ɪ/ 滑向 /ə/，前重后轻。",
+      "symbol": "/ɪə/",
+      "section": "双元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "从 /ɪ/ 滑向 /ə/：先发短促的 /ɪ/，随后放松滑向含糊的 /ə/。前重后轻，英式不卷舌。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "ear /ɪə/",
+                "zh": "耳朵"
+              },
+              {
+                "en": "near /nɪə/",
+                "zh": "在……附近"
+              },
+              {
+                "en": "here /hɪə/",
+                "zh": "这里"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ɪə/ 从 /ɪ/ 开始，不是 /eə/；ear /ɪə/ 与 air /eə/ 不同，英式不卷舌。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ɪə/？",
+          "options": [
+            "ear",
+            "air",
+            "are",
+            "or"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "ear /ɪə/ 含 /ɪə/；air /eə/ 是 /eə/，are /ɑː/，or /ɔː/。",
+          "audio_text": "ear"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 near /nɪə/ 元音相同的一项",
+          "options": [
+            "hair",
+            "here",
+            "her",
+            "hi"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "near /nɪə/ 与 here /hɪə/ 都含 /ɪə/；hair /heə/ 是 /eə/，her /hɜː/ 是 /ɜː/，hi /haɪ/ 是 /aɪ/。",
+          "audio_text": "here"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-air",
+      "title": "/eə/",
+      "kind": "phonetic",
+      "category": "双元音",
+      "level": "A1",
+      "summary": "双元音 /eə/：从 /e/ 滑向 /ə/，前重后轻。",
+      "symbol": "/eə/",
+      "section": "双元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "从 /e/ 滑向 /ə/：先发清晰的 /e/，再放松滑向 /ə/。前重后轻，英式不卷舌。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "hair /heə/",
+                "zh": "头发"
+              },
+              {
+                "en": "chair /tʃeə/",
+                "zh": "椅子"
+              },
+              {
+                "en": "bear /beə/",
+                "zh": "熊"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/eə/ 起点是 /e/，注意与 /ɪə/ 区分：bear /beə/ 与 beer /bɪə/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /eə/？",
+          "options": [
+            "hear",
+            "hair",
+            "here",
+            "high"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "hair /heə/ 含 /eə/；hear /hɪə/、here /hɪə/ 是 /ɪə/，high /haɪ/ 是 /aɪ/。",
+          "audio_text": "hair"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 chair /tʃeə/ 元音相同的一项",
+          "options": [
+            "cheer",
+            "bear",
+            "beer",
+            "bar"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "chair /tʃeə/ 与 bear /beə/ 都含 /eə/；cheer /tʃɪə/、beer /bɪə/ 是 /ɪə/，bar /bɑː/ 是 /ɑː/。",
+          "audio_text": "bear"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-ure",
+      "title": "/ʊə/",
+      "kind": "phonetic",
+      "category": "双元音",
+      "level": "A1",
+      "summary": "双元音 /ʊə/：从 /ʊ/ 滑向 /ə/，前重后轻。",
+      "symbol": "/ʊə/",
+      "section": "双元音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "从 /ʊ/ 滑向 /ə/：双唇先收圆，随后放松滑向 /ə/。前重后轻，英式不卷舌。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "tour /tʊə/",
+                "zh": "旅行"
+              },
+              {
+                "en": "poor /pʊə/",
+                "zh": "贫穷的"
+              },
+              {
+                "en": "sure /ʃʊə/",
+                "zh": "确定的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "现代英式英语中 /ʊə/ 常被 /ɔː/ 取代（tour 也可读 /tɔː/），但考试要认识 /ʊə/；注意 poor /pʊə/ 与 paw /pɔː/ 的区别。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ʊə/？",
+          "options": [
+            "tour",
+            "tower",
+            "tie",
+            "toy"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "tour /tʊə/ 含 /ʊə/；tower /ˈtaʊə/ 是 /aʊ/ 加 /ə/，tie /taɪ/ 是 /aɪ/，toy /tɔɪ/ 是 /ɔɪ/。",
+          "audio_text": "tour"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 poor /pʊə/ 元音相同的一项",
+          "options": [
+            "pour",
+            "sure",
+            "pair",
+            "power"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "poor /pʊə/ 与 sure /ʃʊə/ 都含 /ʊə/；pour /pɔː/ 是 /ɔː/，pair /peə/ 是 /eə/，power /ˈpaʊə/ 含 /aʊ/。",
+          "audio_text": "sure"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-p",
+      "title": "/p/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /p/：双唇紧闭后突然放开，送气、声带不振动。",
+      "symbol": "/p/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "双唇紧闭，憋住气，然后突然放开，气流冲出。/p/ 是清辅音，声带不振动，送气明显。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "pen /pen/",
+                "zh": "钢笔"
+              },
+              {
+                "en": "pig /pɪɡ/",
+                "zh": "猪"
+              },
+              {
+                "en": "apple /ˈæpl/",
+                "zh": "苹果"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/p/ 送气，/b/ 不送气且声带振动；/p/ 在 /s/ 后不送气（如 sport），听起来接近 /b/，但与 pen 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /p/？",
+          "options": [
+            "pen",
+            "Ben",
+            "ten",
+            "hen"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "pen /pen/ 含清辅音 /p/；Ben /ben/ 是 /b/，ten /ten/ 是 /t/，hen /hen/ 是 /h/。",
+          "audio_text": "pen"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词含两个 /p/ 音？",
+          "options": [
+            "paper",
+            "pen",
+            "apple",
+            "pig"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "paper /ˈpeɪpə/ 有两个 /p/；pen、pig 只有一个 /p/，apple 虽写两个 p，实际只读一个 /p/。",
+          "audio_text": "paper"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-b",
+      "title": "/b/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /b/：双唇紧闭后突然放开，声带振动。",
+      "symbol": "/b/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "双唇紧闭，然后突然放开，气流冲出。/b/ 是浊辅音，声带振动，送气较弱。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "bag /bæɡ/",
+                "zh": "包"
+              },
+              {
+                "en": "book /bʊk/",
+                "zh": "书"
+              },
+              {
+                "en": "big /bɪɡ/",
+                "zh": "大的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/b/ 与 /p/ 口型相同，区别在声带是否振动：发 /b/ 时摸喉咙有振动，如 boy /bɔɪ/ 与 pay /peɪ/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /b/？",
+          "options": [
+            "bag",
+            "pig",
+            "pan",
+            "fan"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "bag /bæɡ/ 含浊辅音 /b/；pig /pɪɡ/、pan /pæn/ 是 /p/，fan /fæn/ 是 /f/。",
+          "audio_text": "bag"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出 /b/ 与 /p/ 对比正确的一组",
+          "options": [
+            "book — cook",
+            "ball — call",
+            "bear — pear",
+            "big — dig"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "bear /beə/ 与 pear /peə/ 只差 /b/ 和 /p/；book-cook、ball-call 是 /b/ 与 /k/，big-dig 是 /b/ 与 /d/。",
+          "audio_text": "bear"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-t",
+      "title": "/t/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /t/：舌尖抵上齿龈后突然放开，声带不振动。",
+      "symbol": "/t/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵住上齿龈，憋住气，然后突然放开，气流冲出。/t/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "ten /ten/",
+                "zh": "十"
+              },
+              {
+                "en": "tea /tiː/",
+                "zh": "茶"
+              },
+              {
+                "en": "cat /kæt/",
+                "zh": "猫"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "词尾 /t/ 要轻而短促，不要加中文“特”的元音；/t/ 与 /d/ 的区别在声带振动，如 time /taɪm/ 与 dime /daɪm/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /t/？",
+          "options": [
+            "ten",
+            "den",
+            "hen",
+            "pen"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "ten /ten/ 含清辅音 /t/；den /den/ 是 /d/，hen /hen/ 是 /h/，pen /pen/ 是 /p/。",
+          "audio_text": "ten"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪组单词只差 /t/ 与 /d/？",
+          "options": [
+            "ten — pen",
+            "time — dime",
+            "tea — pea",
+            "cat — cap"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "time /taɪm/ 与 dime /daɪm/ 只把 /t/ 换成 /d/；ten-pen、tea-pea、cat-cap 差的都是 /t/ 与 /p/。",
+          "audio_text": "dime"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-d",
+      "title": "/d/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /d/：舌尖抵上齿龈后突然放开，声带振动。",
+      "symbol": "/d/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵住上齿龈，然后放开。/d/ 是浊辅音，声带振动，气流较弱。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "dog /dɒɡ/",
+                "zh": "狗"
+              },
+              {
+                "en": "day /deɪ/",
+                "zh": "天"
+              },
+              {
+                "en": "dad /dæd/",
+                "zh": "爸爸"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/d/ 与 /t/ 的区别是声带振动；词尾的 /d/ 不要拖音，如 bed /bed/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /d/？",
+          "options": [
+            "dog",
+            "lock",
+            "hot",
+            "cat"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "dog /dɒɡ/ 含浊辅音 /d/；lock /lɒk/ 是 /l/ 加 /k/，hot /hɒt/、cat /kæt/ 含 /t/。",
+          "audio_text": "dog"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词含两个 /d/？",
+          "options": [
+            "dad",
+            "day",
+            "dog",
+            "bed"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "dad /dæd/ 词首和词尾各有一个 /d/；day、dog、bed 都只有一个 /d/。",
+          "audio_text": "dad"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-k",
+      "title": "/k/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /k/：舌后部抵住软腭后突然放开，声带不振动。",
+      "symbol": "/k/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌后部抬起抵住软腭，憋住气后突然放开。/k/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "key /kiː/",
+                "zh": "钥匙"
+              },
+              {
+                "en": "cat /kæt/",
+                "zh": "猫"
+              },
+              {
+                "en": "book /bʊk/",
+                "zh": "书"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "字母 c 在 a/o/u 前读 /k/，在 e/i/y 前常读 /s/；/k/ 与 /g/ 的区别在声带振动，如 coat /kəʊt/ 与 goat /ɡəʊt/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /k/？",
+          "options": [
+            "cat",
+            "hat",
+            "bat",
+            "mat"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "cat /kæt/ 含清辅音 /k/；hat /hæt/ 是 /h/，bat /bæt/ 是 /b/，mat /mæt/ 是 /m/。",
+          "audio_text": "cat"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出 /k/ 与 /g/ 对比正确的一组",
+          "options": [
+            "cat — fat",
+            "coat — goat",
+            "key — tea",
+            "book — look"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "coat /kəʊt/ 与 goat /ɡəʊt/ 只差 /k/ 和 /g/；cat-fat 差 /k/ 与 /f/，key-tea 差 /k/ 与 /t/，book-look 差 /b/ 与 /l/。",
+          "audio_text": "coat"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-g",
+      "title": "/g/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /g/：舌后部抵住软腭后突然放开，声带振动。",
+      "symbol": "/g/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌后部抵住软腭，然后放开。/g/ 是浊辅音，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "go /ɡəʊ/",
+                "zh": "去"
+              },
+              {
+                "en": "girl /ɡɜːl/",
+                "zh": "女孩"
+              },
+              {
+                "en": "bag /bæɡ/",
+                "zh": "包"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "字母 g 多读 /g/，但在 e/i/y 前有时读 /dʒ/，如 girl /ɡɜːl/ 与 giraffe /dʒəˈrɑːf/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /g/？",
+          "options": [
+            "go",
+            "so",
+            "no",
+            "do"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "go /ɡəʊ/ 含浊辅音 /g/；so /səʊ/ 是 /s/，no /nəʊ/ 是 /n/，do /duː/ 是 /d/。",
+          "audio_text": "go"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词中的 g 不发 /g/？",
+          "options": [
+            "bag",
+            "dog",
+            "girl",
+            "giraffe"
+          ],
+          "answer": [
+            3
+          ],
+          "analysis": "giraffe /dʒəˈrɑːf/ 中的 g 读 /dʒ/；bag /bæɡ/、dog /dɒɡ/、girl /ɡɜːl/ 中的 g 都读 /g/。",
+          "audio_text": "giraffe"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-f",
+      "title": "/f/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /f/：下唇轻触上齿，气流从唇齿缝隙挤出，声带不振动。",
+      "symbol": "/f/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "下唇轻触上齿，气流从唇齿间的缝隙挤出。/f/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "fish /fɪʃ/",
+                "zh": "鱼"
+              },
+              {
+                "en": "five /faɪv/",
+                "zh": "五"
+              },
+              {
+                "en": "coffee /ˈkɒfi/",
+                "zh": "咖啡"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/f/ 不振动声带，/v/ 振动声带；注意 fan /fæn/ 与 van /væn/，不要读成中文“夫”。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /f/？",
+          "options": [
+            "fish",
+            "wish",
+            "dish",
+            "this"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "fish /fɪʃ/ 含清辅音 /f/；wish /wɪʃ/ 是 /w/，dish /dɪʃ/ 是 /d/，this /ðɪs/ 是 /ð/。",
+          "audio_text": "fish"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出 /f/ 与 /v/ 对比正确的一组",
+          "options": [
+            "fan — van",
+            "fish — wish",
+            "five — fire",
+            "fat — hat"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "fan /fæn/ 与 van /væn/ 只差 /f/ 和 /v/；fish-wish 差 /f/ 与 /w/，fat-hat 差 /f/ 与 /h/，five-fire 元音和结尾都不同。",
+          "audio_text": "van"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-v",
+      "title": "/v/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /v/：下唇轻触上齿，气流从唇齿缝隙挤出，声带振动。",
+      "symbol": "/v/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "下唇轻触上齿，气流从缝隙冲出。/v/ 是浊辅音，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "van /væn/",
+                "zh": "面包车"
+              },
+              {
+                "en": "very /ˈveri/",
+                "zh": "非常"
+              },
+              {
+                "en": "love /lʌv/",
+                "zh": "爱"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/v/ 要振动声带、上齿轻咬下唇；不要与 /w/ 混淆，如 vine /vaɪn/ 与 wine /waɪn/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /v/？",
+          "options": [
+            "van",
+            "fan",
+            "pan",
+            "man"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "van /væn/ 含浊辅音 /v/；fan /fæn/ 是 /f/，pan /pæn/ 是 /p/，man /mæn/ 是 /m/。",
+          "audio_text": "van"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 very 首音相同的一项",
+          "options": [
+            "wet",
+            "vet",
+            "bet",
+            "get"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "very /ˈveri/ 首音是 /v/，vet /vet/ 也以 /v/ 开头；wet /w/，bet /b/，get /ɡ/。",
+          "audio_text": "vet"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-th",
+      "title": "/θ/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /θ/：舌尖轻抵上齿背，气流从齿间挤出，声带不振动。",
+      "symbol": "/θ/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖轻抵上齿背（可稍稍伸出上下齿之间），气流从舌尖与上齿间的缝隙挤出。/θ/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "thin /θɪn/",
+                "zh": "瘦的"
+              },
+              {
+                "en": "three /θriː/",
+                "zh": "三"
+              },
+              {
+                "en": "thank /θæŋk/",
+                "zh": "感谢"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "舌尖要伸出一点在上下齿之间，别读成 /s/ 或 /t/；thin /θɪn/ 与 sin /sɪn/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /θ/？",
+          "options": [
+            "thin",
+            "sin",
+            "tin",
+            "fin"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "thin /θɪn/ 含清辅音 /θ/；sin /sɪn/ 是 /s/，tin /tɪn/ 是 /t/，fin /fɪn/ 是 /f/。",
+          "audio_text": "thin"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 three 首音相同的一项",
+          "options": [
+            "tree",
+            "sea",
+            "think",
+            "free"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "three /θriː/ 与 think /θɪŋk/ 都以 /θ/ 开头；tree /t/，sea /s/，free /f/。",
+          "audio_text": "think"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-thee",
+      "title": "/ð/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /ð/：舌尖轻抵上齿背，气流从齿间挤出，声带振动。",
+      "symbol": "/ð/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖轻抵上齿背，气流从缝隙中挤出。/ð/ 是浊辅音，声带振动，口型与 /θ/ 相同。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "this /ðɪs/",
+                "zh": "这个"
+              },
+              {
+                "en": "that /ðæt/",
+                "zh": "那个"
+              },
+              {
+                "en": "mother /ˈmʌðə/",
+                "zh": "母亲"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ð/ 是 this、that、the 的开头音，要咬舌并振动声带；不要读成 /d/ 或 /z/，如 they /ðeɪ/ 与 day /deɪ/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ð/？",
+          "options": [
+            "this",
+            "think",
+            "sister",
+            "zoo"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "this /ðɪs/ 含浊辅音 /ð/；think /θɪŋk/ 是 /θ/，sister /ˈsɪstə/ 是 /s/，zoo /zuː/ 是 /z/。",
+          "audio_text": "this"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 mother 中字母 th 发音相同的一项",
+          "options": [
+            "three",
+            "father",
+            "think",
+            "thank"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "mother /ˈmʌðə/ 与 father /ˈfɑːðə/ 中的 th 都读 /ð/；three、think、thank 中的 th 都读 /θ/。",
+          "audio_text": "father"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-s",
+      "title": "/s/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /s/：舌尖接近上齿龈，气流从窄缝挤出，声带不振动。",
+      "symbol": "/s/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖接近上齿龈，气流从窄缝中挤出，发出咝咝声。/s/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "sun /sʌn/",
+                "zh": "太阳"
+              },
+              {
+                "en": "see /siː/",
+                "zh": "看见"
+              },
+              {
+                "en": "bus /bʌs/",
+                "zh": "公共汽车"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/s/ 与 /ʃ/ 不同：/s/ 舌位较前、嘴形较扁，/ʃ/ 舌位靠后、双唇略收圆；sea /siː/ 与 she /ʃiː/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /s/？",
+          "options": [
+            "sun",
+            "fun",
+            "run",
+            "gun"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "sun /sʌn/ 含清辅音 /s/；fun /fʌn/ 是 /f/，run /rʌn/ 是 /r/，gun /ɡʌn/ 是 /ɡ/。",
+          "audio_text": "sun"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 see /siː/ 首音相同的一项",
+          "options": [
+            "she",
+            "tree",
+            "city",
+            "tea"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "see 首音是 /s/，city /ˈsɪti/ 也以 /s/ 开头；she /ʃ/，tree /t/，tea /t/。",
+          "audio_text": "city"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-z",
+      "title": "/z/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /z/：舌尖接近上齿龈，气流从窄缝挤出，声带振动。",
+      "symbol": "/z/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖接近上齿龈，气流从窄缝中挤出。/z/ 是浊辅音，声带振动，是 /s/ 的浊音对应。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "zoo /zuː/",
+                "zh": "动物园"
+              },
+              {
+                "en": "zero /ˈzɪərəʊ/",
+                "zh": "零"
+              },
+              {
+                "en": "nose /nəʊz/",
+                "zh": "鼻子"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "词尾的 s 常读 /z/，如 dogs /dɒɡz/；不要读成 /s/，zoo /zuː/ 与 sue /suː/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /z/？",
+          "options": [
+            "zoo",
+            "so",
+            "shoe",
+            "go"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "zoo /zuː/ 含浊辅音 /z/；so /səʊ/ 是 /s/，shoe /ʃuː/ 是 /ʃ/，go /ɡəʊ/ 是 /g/。",
+          "audio_text": "zoo"
+        },
+        {
+          "type": "choice",
+          "prompt": "哪个单词词尾的 s 读 /z/？",
+          "options": [
+            "cats",
+            "books",
+            "dogs",
+            "cups"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "dogs /dɒɡz/ 词尾 s 在浊辅音后读 /z/；cats /kæts/、books /bʊks/、cups /kʌps/ 词尾 s 在清辅音后读 /s/。",
+          "audio_text": "dogs"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-shee",
+      "title": "/ʃ/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /ʃ/：舌前部靠近硬腭、双唇略收圆，声带不振动。",
+      "symbol": "/ʃ/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖后缩，舌前部靠近硬腭，双唇略收圆，气流从缝隙挤出。/ʃ/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "she /ʃiː/",
+                "zh": "她"
+              },
+              {
+                "en": "ship /ʃɪp/",
+                "zh": "船"
+              },
+              {
+                "en": "fish /fɪʃ/",
+                "zh": "鱼"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "字母组合 sh 读 /ʃ/，字母 s 在 u 前也可能读 /ʃ/（sugar）；注意 she /ʃiː/ 与 see /siː/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ʃ/？",
+          "options": [
+            "she",
+            "see",
+            "three",
+            "tree"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "she /ʃiː/ 含清辅音 /ʃ/；see /s/，three /θ/，tree /t/。",
+          "audio_text": "she"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词含有 /ʃ/？",
+          "options": [
+            "sugar",
+            "sun",
+            "bus",
+            "nose"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "sugar /ˈʃʊɡə/ 中的 s 读 /ʃ/；sun /s/、bus /s/、nose /z/。",
+          "audio_text": "sugar"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-zhee",
+      "title": "/ʒ/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /ʒ/：舌前部靠近硬腭、双唇略收圆，声带振动。",
+      "symbol": "/ʒ/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌前部靠近硬腭，双唇略收圆，气流从缝隙挤出。/ʒ/ 是浊辅音，声带振动，是 /ʃ/ 的浊音对应。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "vision /ˈvɪʒn/",
+                "zh": "视力"
+              },
+              {
+                "en": "pleasure /ˈpleʒə/",
+                "zh": "快乐"
+              },
+              {
+                "en": "television /ˈtelɪvɪʒn/",
+                "zh": "电视"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ʒ/ 多出现在词中，常由 -sion 或 s 在 u 前发出；不要读成 /dʒ/，如 vision /ˈvɪʒn/ 与 village /ˈvɪlɪdʒ/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ʒ/？",
+          "options": [
+            "vision",
+            "village",
+            "fish",
+            "she"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "vision /ˈvɪʒn/ 含浊辅音 /ʒ/；village /ˈvɪlɪdʒ/ 含 /dʒ/ 而非 /ʒ/，fish /ʃ/，she /ʃ/。",
+          "audio_text": "vision"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 pleasure 中字母 s 发音相同的一项",
+          "options": [
+            "television",
+            "sun",
+            "sugar",
+            "ship"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "pleasure /ˈpleʒə/ 与 television /ˈtelɪvɪʒn/ 中的 s 都读 /ʒ/；sun /s/，sugar /ʃ/，ship /ʃ/。",
+          "audio_text": "television"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-h",
+      "title": "/h/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /h/：气流从声门轻轻通过，声带不振动。",
+      "symbol": "/h/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "嘴巴张开，气流从声门轻轻通过，发出轻微摩擦。/h/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "hat /hæt/",
+                "zh": "帽子"
+              },
+              {
+                "en": "home /həʊm/",
+                "zh": "家"
+              },
+              {
+                "en": "happy /ˈhæpi/",
+                "zh": "快乐的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "字母 h 有时不发音，如 hour /ˈaʊə/；不要漏读词首的 /h/，hat /hæt/ 与 at /æt/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /h/？",
+          "options": [
+            "hat",
+            "cat",
+            "bat",
+            "mat"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "hat /hæt/ 含清辅音 /h/；cat /kæt/ 是 /k/，bat /bæt/ 是 /b/，mat /mæt/ 是 /m/。",
+          "audio_text": "hat"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词中的 h 不发音？",
+          "options": [
+            "hot",
+            "home",
+            "hour",
+            "hand"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "hour /ˈaʊə/ 中的 h 不发音；hot /hɒt/、home /həʊm/、hand /hænd/ 中的 h 都读 /h/。",
+          "audio_text": "hour"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-tch",
+      "title": "/tʃ/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音 /tʃ/：舌前部抵硬腭后突然放开，声带不振动。",
+      "symbol": "/tʃ/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵上齿龈后部，双唇略收圆，先憋住气流再放开。/tʃ/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "chair /tʃeə/",
+                "zh": "椅子"
+              },
+              {
+                "en": "cheese /tʃiːz/",
+                "zh": "奶酪"
+              },
+              {
+                "en": "teacher /ˈtiːtʃə/",
+                "zh": "老师"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "字母组合 ch、tch 常读 /tʃ/；不要拆成 /t/ + /ʃ/，chair /tʃeə/ 是一个整体音。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /tʃ/？",
+          "options": [
+            "chair",
+            "share",
+            "care",
+            "hair"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "chair /tʃeə/ 含清辅音 /tʃ/；share /ʃeə/ 是 /ʃ/，care /keə/ 是 /k/，hair /heə/ 是 /h/。",
+          "audio_text": "chair"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 cheese 开头音相同的一项",
+          "options": [
+            "sheep",
+            "cheap",
+            "jeep",
+            "keep"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "cheese /tʃiːz/ 与 cheap /tʃiːp/ 都以 /tʃ/ 开头；sheep /ʃ/，jeep /dʒ/，keep /k/。",
+          "audio_text": "cheap"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-j",
+      "title": "/dʒ/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /dʒ/：舌前部抵硬腭后突然放开，声带振动。",
+      "symbol": "/dʒ/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵上齿龈后部，双唇略收圆，先憋住气流再放开。/dʒ/ 是浊辅音，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "job /dʒɒb/",
+                "zh": "工作"
+              },
+              {
+                "en": "juice /dʒuːs/",
+                "zh": "果汁"
+              },
+              {
+                "en": "bridge /brɪdʒ/",
+                "zh": "桥"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "字母 j、g 在 e/i/y 前常读 /dʒ/；/dʒ/ 是浊辅音，不要和 /tʃ/ 混淆，如 jeep /dʒiːp/ 与 cheap /tʃiːp/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /dʒ/？",
+          "options": [
+            "job",
+            "shop",
+            "hot",
+            "go"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "job /dʒɒb/ 含浊辅音 /dʒ/；shop /ʃ/，hot /h/，go /ɡ/。",
+          "audio_text": "job"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词含有的 /dʒ/ 与 juice 相同？",
+          "options": [
+            "go",
+            "girl",
+            "orange",
+            "get"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "orange /ˈɒrɪndʒ/ 词尾的 ge 读 /dʒ/，与 juice /dʒuːs/ 一致；go、girl、get 中的 g 都读 /ɡ/。",
+          "audio_text": "orange"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-m",
+      "title": "/m/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "鼻辅音 /m/：双唇紧闭，气流从鼻腔通过，声带振动。",
+      "symbol": "/m/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "双唇紧闭，气流从鼻腔通过，声带振动。/m/ 是鼻辅音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "man /mæn/",
+                "zh": "男人"
+              },
+              {
+                "en": "milk /mɪlk/",
+                "zh": "牛奶"
+              },
+              {
+                "en": "mum /mʌm/",
+                "zh": "妈妈"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "词尾的 /m/ 要闭紧双唇，不要发成 /n/；如 mum /mʌm/ 与 nun /nʌn/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /m/？",
+          "options": [
+            "man",
+            "can",
+            "fan",
+            "pan"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "man /mæn/ 含鼻辅音 /m/；can /k/，fan /f/，pan /p/。",
+          "audio_text": "man"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词含两个 /m/？",
+          "options": [
+            "mum",
+            "man",
+            "milk",
+            "make"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "mum /mʌm/ 词首词尾各一个 /m/；man、milk、make 都只有一个 /m/。",
+          "audio_text": "mum"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-n",
+      "title": "/n/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "鼻辅音 /n/：舌尖抵上齿龈，气流从鼻腔通过，声带振动。",
+      "symbol": "/n/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵住上齿龈，气流从鼻腔通过，声带振动。/n/ 是鼻辅音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "no /nəʊ/",
+                "zh": "不"
+              },
+              {
+                "en": "nose /nəʊz/",
+                "zh": "鼻子"
+              },
+              {
+                "en": "sun /sʌn/",
+                "zh": "太阳"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "词尾 /n/ 的舌位在上齿龈；/ŋ/ 的舌根抬起，如 thin /θɪn/ 与 thing /θɪŋ/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /n/？",
+          "options": [
+            "no",
+            "go",
+            "so",
+            "low"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "no /nəʊ/ 含鼻辅音 /n/；go /ɡ/，so /s/，low /l/。",
+          "audio_text": "no"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 nose 开头音相同的一项",
+          "options": [
+            "rose",
+            "those",
+            "night",
+            "light"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "nose /nəʊz/ 与 night /naɪt/ 都以 /n/ 开头；rose /r/，those /ð/，light /l/。",
+          "audio_text": "night"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-ng",
+      "title": "/ŋ/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "鼻辅音 /ŋ/：舌后部抵软腭，气流从鼻腔通过，声带振动。",
+      "symbol": "/ŋ/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌后部抬起抵住软腭，气流从鼻腔通过，声带振动。/ŋ/ 是鼻辅音，常出现在词尾 -ng 中。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "sing /sɪŋ/",
+                "zh": "唱歌"
+              },
+              {
+                "en": "king /kɪŋ/",
+                "zh": "国王"
+              },
+              {
+                "en": "morning /ˈmɔːnɪŋ/",
+                "zh": "早晨"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ŋ/ 不要读成 /n/ + /ɡ/：sing /sɪŋ/ 的结尾没有 /ɡ/ 音；注意 thin /θɪn/ 与 thing /θɪŋ/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ŋ/？",
+          "options": [
+            "sing",
+            "sin",
+            "sit",
+            "six"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "sing /sɪŋ/ 词尾是 /ŋ/；sin /sɪn/ 是 /n/，sit /sɪt/ 是 /t/，six /sɪks/ 是 /ks/。",
+          "audio_text": "sing"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 king 结尾音相同的一项",
+          "options": [
+            "keen",
+            "ring",
+            "rain",
+            "run"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "king /kɪŋ/ 与 ring /rɪŋ/ 都以 /ŋ/ 结尾；keen /kiːn/、rain /reɪn/、run /rʌn/ 都以 /n/ 结尾。",
+          "audio_text": "ring"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-l",
+      "title": "/l/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /l/：舌尖抵上齿龈，气流从舌侧通过，声带振动。",
+      "symbol": "/l/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵住上齿龈，气流从舌头两侧通过，声带振动。/l/ 是浊辅音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "leg /leɡ/",
+                "zh": "腿"
+              },
+              {
+                "en": "love /lʌv/",
+                "zh": "爱"
+              },
+              {
+                "en": "ball /bɔːl/",
+                "zh": "球"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "词首的 /l/ 舌前部抬起，词尾的 /l/ 舌后部也略抬高；注意与 /r/、/n/ 区分，如 light /laɪt/ 与 night /naɪt/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /l/？",
+          "options": [
+            "leg",
+            "egg",
+            "bag",
+            "bed"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "leg /leɡ/ 含浊辅音 /l/；egg /eɡ/、bag /bæɡ/、bed /bed/ 都不含 /l/。",
+          "audio_text": "leg"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 light 开头音相同的一项",
+          "options": [
+            "night",
+            "right",
+            "love",
+            "white"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "light /laɪt/ 与 love /lʌv/ 都以 /l/ 开头；night /n/，right /r/，white /w/。",
+          "audio_text": "love"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-r",
+      "title": "/r/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /r/：舌尖向上齿龈后部卷起但不接触，声带振动，英式不卷舌。",
+      "symbol": "/r/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖向上齿龈后部卷起，靠近但不接触，双唇略向前突出。/r/ 是浊辅音，声带振动，英式不发出卷舌的儿化音。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "red /red/",
+                "zh": "红色的"
+              },
+              {
+                "en": "run /rʌn/",
+                "zh": "跑"
+              },
+              {
+                "en": "right /raɪt/",
+                "zh": "对的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "英式 /r/ 只在元音前发音，词尾 r 不发音（car /kɑː/）；不要和 /l/ 混淆，如 right /raɪt/ 与 light /laɪt/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /r/？",
+          "options": [
+            "red",
+            "bed",
+            "led",
+            "fed"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "red /red/ 含浊辅音 /r/；bed /b/，led /l/，fed /f/。",
+          "audio_text": "red"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词词尾的 r 不发音？",
+          "options": [
+            "red",
+            "run",
+            "car",
+            "right"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "car /kɑː/ 中词尾的 r 不发音（英式）；red、run、right 中的 r 位于元音前，读 /r/。",
+          "audio_text": "car"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-y",
+      "title": "/j/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /j/：舌前部抬向硬腭、双唇展开，声带振动。",
+      "symbol": "/j/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌前部抬向硬腭，双唇展开，气流通过。/j/ 是浊辅音，声带振动，像快速发“耶”的开头。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "yes /jes/",
+                "zh": "是的"
+              },
+              {
+                "en": "yellow /ˈjeləʊ/",
+                "zh": "黄色的"
+              },
+              {
+                "en": "you /juː/",
+                "zh": "你"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "字母 y 在词首常读 /j/；不要与 /dʒ/ 或元音 /iː/ 混淆，yes /jes/ 与 jet /dʒet/ 不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /j/？",
+          "options": [
+            "yes",
+            "jet",
+            "get",
+            "let"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "yes /jes/ 含浊辅音 /j/；jet /dʒ/，get /ɡ/，let /l/。",
+          "audio_text": "yes"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 yellow 开头音相同的一项",
+          "options": [
+            "yes",
+            "jet",
+            "sell",
+            "tell"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "yellow /ˈjeləʊ/ 与 yes /jes/ 都以 /j/ 开头；jet /dʒ/，sell /s/，tell /t/。",
+          "audio_text": "yes"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-w",
+      "title": "/w/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音 /w/：双唇收圆突出并迅速滑向后接元音，声带振动。",
+      "symbol": "/w/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "双唇收圆并向前突出，舌后部向软腭抬起，然后迅速滑向后面的元音。/w/ 是浊辅音，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "we /wiː/",
+                "zh": "我们"
+              },
+              {
+                "en": "water /ˈwɔːtə/",
+                "zh": "水"
+              },
+              {
+                "en": "window /ˈwɪndəʊ/",
+                "zh": "窗户"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/w/ 要圆唇，不要与 /v/ 混淆，如 wine /waɪn/ 与 vine /vaɪn/；who 中的 w 不发音。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /w/？",
+          "options": [
+            "we",
+            "see",
+            "be",
+            "me"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "we /wiː/ 含浊辅音 /w/；see /s/，be /b/，me /m/。",
+          "audio_text": "we"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 water 开头音相同的一项",
+          "options": [
+            "very",
+            "window",
+            "river",
+            "five"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "water /ˈwɔːtə/ 与 window /ˈwɪndəʊ/ 都以 /w/ 开头；very /v/，river 中间是 /v/，five 词尾是 /v/。",
+          "audio_text": "window"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-tr",
+      "title": "/tr/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音组合 /tr/：由 /t/ 迅速滑向 /r/，声带不振动。",
+      "symbol": "/tr/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖先抵上齿龈后部，双唇略收圆，然后迅速滑向 /r/。/tr/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "tree /triː/",
+                "zh": "树"
+              },
+              {
+                "en": "train /treɪn/",
+                "zh": "火车"
+              },
+              {
+                "en": "try /traɪ/",
+                "zh": "尝试"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/tr/ 是由 /t/ 滑向 /r/ 的组合，不要拆成两个音节；注意与 /tʃ/ 区别，tree /triː/ 开头不是 /tʃ/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /tr/？",
+          "options": [
+            "tree",
+            "three",
+            "tea",
+            "free"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "tree /triː/ 含 /tr/；three /θriː/ 以 /θ/ 开头，tea /tiː/ 只有 /t/，free /friː/ 以 /f/ 开头。",
+          "audio_text": "tree"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 train 开头音相同的一项",
+          "options": [
+            "rain",
+            "try",
+            "chain",
+            "drain"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "train /treɪn/ 与 try /traɪ/ 都以 /tr/ 开头；rain /r/，chain /tʃ/，drain /dr/。",
+          "audio_text": "try"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-dr",
+      "title": "/dr/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音组合 /dr/：由 /d/ 迅速滑向 /r/，声带振动。",
+      "symbol": "/dr/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖先抵上齿龈后部，然后迅速滑向 /r/。/dr/ 是浊辅音，声带振动，口型与 /tr/ 相同。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "drive /draɪv/",
+                "zh": "驾驶"
+              },
+              {
+                "en": "dress /dres/",
+                "zh": "连衣裙"
+              },
+              {
+                "en": "drink /drɪŋk/",
+                "zh": "喝"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/dr/ 与 /tr/ 的区别在声带振动；注意 dress /dres/ 开头是 /dr/，不要读成 /dʒ/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /dr/？",
+          "options": [
+            "drive",
+            "try",
+            "tree",
+            "dive"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "drive /draɪv/ 含浊辅音 /dr/；try /tr/，tree /tr/，dive /daɪv/ 只有 /d/ 没有 /r/。",
+          "audio_text": "drive"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 dress 开头音相同的一项",
+          "options": [
+            "tree",
+            "drink",
+            "jam",
+            "trip"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "dress /dres/ 与 drink /drɪŋk/ 都以 /dr/ 开头；tree /tr/，jam /dʒ/，trip /tr/。",
+          "audio_text": "drink"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-ts",
+      "title": "/ts/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "清辅音组合 /ts/：由 /t/ 迅速滑向 /s/，声带不振动。",
+      "symbol": "/ts/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵住上齿龈，先憋住气流再放开，滑向 /s/。/ts/ 是清辅音，声带不振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "cats /kæts/",
+                "zh": "猫（复数）"
+              },
+              {
+                "en": "gets /ɡets/",
+                "zh": "得到（第三人称单数）"
+              },
+              {
+                "en": "its /ɪts/",
+                "zh": "它的"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/ts/ 常出现在复数或第三人称单数词尾；不要读成中文“次”的完整音节，要短促，如 cats /kæts/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /ts/？",
+          "options": [
+            "cats",
+            "cars",
+            "cards",
+            "calls"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "cats /kæts/ 词尾的 ts 读 /ts/；cars /kɑːz/ 词尾读 /z/，cards /kɑːdz/ 读 /dz/，calls /kɔːlz/ 读 /z/。",
+          "audio_text": "cats"
+        },
+        {
+          "type": "choice",
+          "prompt": "下列哪个单词词尾读 /ts/？",
+          "options": [
+            "beds",
+            "hats",
+            "dogs",
+            "cars"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "hats /hæts/ 词尾 ts 读 /ts/；beds /bedz/ 读 /dz/，dogs /dɒɡz/、cars /kɑːz/ 读 /z/。",
+          "audio_text": "hats"
+        }
+      ]
+    },
+    {
+      "slug": "ipa-dz",
+      "title": "/dz/",
+      "kind": "phonetic",
+      "category": "辅音",
+      "level": "A1",
+      "summary": "浊辅音组合 /dz/：由 /d/ 迅速滑向 /z/，声带振动。",
+      "symbol": "/dz/",
+      "section": "辅音",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "舌尖抵住上齿龈，先憋住气流再放开，滑向 /z/。/dz/ 是浊辅音，声带振动。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "beds /bedz/",
+                "zh": "床（复数）"
+              },
+              {
+                "en": "birds /bɜːdz/",
+                "zh": "鸟（复数）"
+              },
+              {
+                "en": "friends /frendz/",
+                "zh": "朋友（复数）"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "/dz/ 常出现在浊辅音后的复数词尾；与 /ts/ 的区别在声带振动，如 beds /bedz/ 与 bats /bæts/。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "哪个单词含有 /dz/？",
+          "options": [
+            "beds",
+            "bets",
+            "bells",
+            "bees"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "beds /bedz/ 词尾读 /dz/；bets /bets/ 读 /ts/，bells /belz/、bees /biːz/ 读 /z/。",
+          "audio_text": "beds"
+        },
+        {
+          "type": "choice",
+          "prompt": "选出与 birds 词尾发音相同的一项",
+          "options": [
+            "cats",
+            "cards",
+            "cups",
+            "books"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "birds /bɜːdz/ 与 cards /kɑːdz/ 词尾都读 /dz/；cats /ts/，cups /ps/，books /ks/。",
+          "audio_text": "cards"
+        }
+      ]
+    }
+  ]
+}

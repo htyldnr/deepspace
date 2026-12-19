@@ -1,0 +1,382 @@
+/*
+ * Theme pack: 丹青与花窗 (dancheong-changho).
+ * Activated by the shared runtime's data-theme-pack attribute, never by a
+ * language branch in page logic. The palace art sits behind the app and is inert.
+ * Palette: hanji paper, celadon jade, dancheong vermilion and warm brass.
+ */
+html[data-theme-pack="dancheong-changho"]{
+  --font-ko:"Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif;
+  --font-ko-serif:"Batang","바탕","Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","NanumMyeongjo","Malgun Gothic",serif;
+  /* Chinese UI text is the majority here; target-language material opts in
+     to --font-ko / --font-ko-serif on its own elements. */
+  --font:var(--font-zh-sans,"Segoe UI Variable Display","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif);
+  --ko-petal:#d27366;
+  --ko-jade:#2f8580;
+  --ko-verm:#c14e43;
+  --ko-backdrop-opacity:.94;
+  --ko-page-bg:
+    radial-gradient(46% 38% at 92% 2%,rgba(213,162,74,.22),transparent 70%),
+    radial-gradient(42% 36% at 3% 96%,rgba(63,133,129,.18),transparent 72%),
+    repeating-linear-gradient(112deg,rgba(73,60,42,.022) 0 1px,transparent 1px 10px),
+    linear-gradient(178deg,#f6eedd 0%,#fdf8ec 48%,#eef1e6 100%);
+  --bg:#f3ecdc; --bg-2:#fdf8ec;
+  --ink:#222c2b; --ink-2:#344541; --ink-3:#536b64; --ink-4:#657d76;
+  --brand:#1f716d; --brand-lift:#2e928c; --gold:#93651a; --gold-soft:#7d5518;
+  --line:rgba(43,83,78,.14); --line-2:rgba(43,83,78,.24); --line-3:rgba(43,83,78,.40);
+  --surface-1:rgba(253,249,240,.76); --surface-2:rgba(255,252,245,.94); --surface-3:rgba(47,133,128,.13);
+  --gold-wash:rgba(201,154,63,.20); --focus-ring:0 0 0 3px rgba(47,133,128,.30);
+  --paper:#fffaf0; --paper-2:#f7f0df; --paper-ink:#222c2b; --paper-ink-2:#344541; --paper-ink-3:#536b64; --paper-ink-4:#657d76;
+  --paper-line:#d8cdb2; --paper-edge:#bfb091; --stamp:#b33f36; --danger:#a53b30; --ok:#1f7159;
+  --ok-bg:#e3f3eb; --ok-bd:#86c6ad; --ok-ink:#174e3c; --bad-bg:#fbe5dd; --bad-bd:#e0a091; --bad-ink:#761f16;
+  --pos-noun:#a03c34; --pos-verb:#1e6c65; --pos-adj:#8e611b;
+  --foil-1:#e59a6a; --foil-2:#207670; --foil-3:#173f42; --seal:#a63a30;
+  --opening-bg:#102629;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.9) inset,0 20px 44px -28px rgba(28,63,59,.36),0 4px 10px -6px rgba(28,63,59,.14);
+  --shadow-float:0 30px 60px -30px rgba(20,52,50,.44),0 10px 22px -14px rgba(20,52,50,.27);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.8) inset,0 6px 12px -8px rgba(22,64,60,.4);
+  --sky-glow:none; --dot-art:none;
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"]{
+  --ko-petal:#e6a092;
+  --ko-jade:#79cfc5;
+  --ko-verm:#eb7f6d;
+  --ko-backdrop-opacity:.84;
+  --ko-page-bg:
+    radial-gradient(48% 40% at 88% 0%,rgba(201,148,63,.17),transparent 70%),
+    radial-gradient(42% 38% at 4% 98%,rgba(47,133,128,.24),transparent 72%),
+    repeating-linear-gradient(112deg,rgba(226,239,224,.02) 0 1px,transparent 1px 11px),
+    linear-gradient(178deg,#0e191b 0%,#14272a 52%,#0d1719 100%);
+  --bg:#0e191b; --bg-2:#14272a;
+  --ink:#eef4e9; --ink-2:#d2e0d7; --ink-3:#a9bfb6; --ink-4:#91aaa1;
+  --brand:#6ec9be; --brand-lift:#91ddd3; --gold:#e6bc74; --gold-soft:#f0cf94;
+  --line:rgba(210,232,220,.14); --line-2:rgba(210,232,220,.24); --line-3:rgba(210,232,220,.40);
+  --surface-1:rgba(18,37,40,.68); --surface-2:rgba(23,46,49,.89); --surface-3:rgba(110,201,190,.17);
+  --gold-wash:rgba(230,188,116,.16); --focus-ring:0 0 0 3px rgba(145,221,211,.32);
+  --paper:#152c2f; --paper-2:#102326; --paper-ink:#eef4e9; --paper-ink-2:#d2e0d7; --paper-ink-3:#a9bfb6; --paper-ink-4:#91aaa1;
+  --paper-line:rgba(195,225,212,.25); --paper-edge:rgba(195,225,212,.42); --stamp:#f0c078; --danger:#ff9d8c; --ok:#6bd6b5;
+  --ok-bg:rgba(107,214,181,.13); --ok-bd:rgba(107,214,181,.44); --ok-ink:#c2f5e2; --bad-bg:rgba(249,130,112,.15); --bad-bd:rgba(249,130,112,.48); --bad-ink:#ffd2c8;
+  --pos-noun:#f4a08e; --pos-verb:#79d5c9; --pos-adj:#e9c27c;
+  --foil-1:#f2a67d; --foil-2:#23857e; --foil-3:#132f33; --seal:#a8403a;
+  --opening-bg:#0a171a;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 54px -28px rgba(0,0,0,.86),0 6px 16px -10px rgba(0,0,0,.64);
+  --shadow-float:0 34px 70px -30px rgba(0,0,0,.92),0 10px 24px -14px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px -8px rgba(0,0,0,.8);
+  --sky-glow:none; --dot-art:none;
+}
+
+/* ---------- inert experience layer ---------- */
+html[data-theme-pack="dancheong-changho"] body{background:var(--ko-page-bg);background-attachment:fixed}
+html[data-theme-pack="dancheong-changho"] .ds-experience{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;contain:strict;
+}
+html[data-theme-pack="dancheong-changho"] .ds-experience__backdrop{position:absolute;inset:0;opacity:var(--ko-backdrop-opacity,.92);transition:opacity .35s ease}
+html[data-theme-pack="dancheong-changho"] .ds-experience__backdrop svg{display:block;width:100%;height:100%}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .ds-experience__backdrop{filter:saturate(.92) brightness(.78)}
+html[data-theme-pack="dancheong-changho"] .ds-experience__motif{
+  position:absolute;left:var(--x,50%);top:0;display:block;width:var(--s,12px);height:var(--s,12px);
+  color:var(--ko-petal,#d27366);opacity:.42;will-change:transform;
+  animation:ko-mugunghwa-drift var(--dur,26s) linear var(--d,0s) infinite;
+}
+html[data-theme-pack="dancheong-changho"] .ds-experience__motif svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes ko-mugunghwa-drift{
+  0%{transform:translate3d(0,-12vh,0) rotate(0deg)}
+  30%{transform:translate3d(4vw,30vh,0) rotate(110deg)}
+  68%{transform:translate3d(-3vw,74vh,0) rotate(230deg)}
+  100%{transform:translate3d(3vw,114vh,0) rotate(360deg)}
+}
+html[data-theme-pack="dancheong-changho"] .app{z-index:2;background:transparent}
+html[data-theme-pack="dancheong-changho"] .rail,
+html[data-theme-pack="dancheong-changho"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(255,255,255,0) 76%)}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .rail,
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(10,22,24,.26) 78%)}
+html[data-theme-pack="dancheong-changho"] .top{background:var(--surface-1)}
+html[data-theme-pack="dancheong-changho"] .content{background:transparent}
+html[data-theme-pack="dancheong-changho"] .side::before{background:radial-gradient(80% 100% at 20% 0%,rgba(47,133,128,.15),transparent 70%)}
+html[data-theme-pack="dancheong-changho"] .rail__pick-ico,
+html[data-theme-pack="dancheong-changho"] .rail__item--active .rail__ico{box-shadow:0 10px 18px -10px rgba(18,74,71,.78)}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .nav__item--active,
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .rail__item--active .rail__ico,
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .rail__pick-ico{color:#0c2021}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .nav__item--active .b{color:#0c2021;border-color:rgba(12,32,33,.3)}
+html[data-theme-pack="dancheong-changho"] .book--on{border-color:rgba(47,133,128,.5);background:linear-gradient(160deg,rgba(47,133,128,.14),var(--surface-1))}
+html[data-theme-pack="dancheong-changho"] .mcard__ic{box-shadow:0 6px 12px -10px rgba(18,74,71,.8)}
+html[data-theme-pack="dancheong-changho"] .nav__item--active{box-shadow:0 10px 20px -12px rgba(22,86,82,.6),0 1px 0 rgba(255,255,255,.3) inset}
+html[data-theme-pack="dancheong-changho"] .nav__item--active .b{color:rgba(255,250,238,.95);border-color:rgba(255,255,255,.45);background:transparent}
+
+/* ---------- dancheong iconography ---------- */
+.ko-motif{width:100%;height:100%;display:block;overflow:visible}
+.ko-motif .ko-tae-red{stroke:var(--ko-verm,#c14e43);fill:var(--ko-verm,#c14e43);fill-opacity:.22}
+.ko-motif .ko-tae-jade{stroke:var(--ko-jade,#2f8580);fill:var(--ko-jade,#2f8580);fill-opacity:.2}
+.ko-motif .ko-tae-gold{stroke:var(--gold,#93651a);fill:var(--gold,#93651a);fill-opacity:.3}
+.rail__ico[data-theme-icon]{color:inherit}
+.rail__ico[data-theme-icon] svg{width:27px;height:27px;stroke-width:1.3}
+.rail__ico[data-theme-icon] .ko-motif .ko-tae-red,
+.rail__ico[data-theme-icon] .ko-motif .ko-tae-jade,
+.rail__ico[data-theme-icon] .ko-motif .ko-tae-gold{fill:currentColor;fill-opacity:.2;stroke:currentColor}
+.rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#2d8a84,#195a5c);color:#fff9ea}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#76d1c6,#2b8a86);color:#0c2021}
+.rail__pick-ico[data-theme-icon]{background:linear-gradient(150deg,#23807c,#17565a);color:#fff9ea}
+.rail__pick-ico[data-theme-icon] svg{width:23px;height:23px}
+.brand-emblem{
+  display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;
+  color:#1e6e6c;border:1px solid rgba(30,110,108,.3);background:linear-gradient(150deg,rgba(255,251,240,.95),rgba(230,239,227,.8));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 16px -12px rgba(18,70,68,.55);
+}
+.brand-emblem svg{width:25px;height:25px}
+:root[data-theme="dark"] .brand-emblem{color:#83d8cd;border-color:rgba(131,216,205,.3);background:linear-gradient(150deg,rgba(24,58,60,.92),rgba(14,36,40,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 16px -12px rgba(0,0,0,.8)}
+.brandrow .brand{display:flex;align-items:center;gap:10px}
+.brandrow .brand > span:last-child{display:flex;flex-direction:column}
+.brandrow .brand small{white-space:nowrap;letter-spacing:.06em;font-size:8.5px}
+.brandrow .brand > span:last-child{white-space:nowrap;min-width:0}
+.ko-seal{padding:3px 8px;border:1px solid rgba(171,62,52,.35);border-radius:6px;color:var(--brand);font-size:10.5px;font-weight:700;letter-spacing:.08em;background:rgba(255,250,240,.5)}
+:root[data-theme="dark"] .ko-seal{border-color:rgba(235,127,109,.34);background:rgba(29,55,57,.5);color:#f0a594}
+.ko-side-note{font-size:11px;line-height:1.75;color:var(--ink-3);margin:0 2px}
+.ko-side-note b{color:var(--ink-2)}
+.side__foot{line-height:1.7}
+
+/* ---------- pack re-skinned as a celadon norigae card ---------- */
+html[data-theme-pack="dancheong-changho"] .packwrap{animation-duration:9.5s}
+html[data-theme-pack="dancheong-changho"] .pack__star{display:none}
+html[data-theme-pack="dancheong-changho"] .pack__foil{
+  background-image:
+    linear-gradient(98deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,0) 11%,rgba(255,255,255,0) 28%,rgba(255,255,255,.11) 33%,rgba(255,255,255,0) 45%,rgba(0,0,0,0) 74%,rgba(0,0,0,.17) 93%,rgba(255,255,255,.2) 97%),
+    repeating-linear-gradient(-45deg,rgba(255,239,205,.05) 0 2px,transparent 2px 10px),
+    linear-gradient(168deg,#3b9a93 0%,#1f6c6b 46%,#133b40 100%);
+  box-shadow:inset 2px 0 2px rgba(232,246,228,.38),inset -3px 0 3px rgba(0,0,0,.28),inset 0 2px 2px rgba(232,246,228,.32);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.32)) drop-shadow(0 18px 22px rgba(12,45,46,.4)) drop-shadow(0 40px 60px rgba(12,45,46,.3));
+}
+html[data-theme-pack="dancheong-changho"] .pack__body{padding:16px 18px 64px}
+html[data-theme-pack="dancheong-changho"] .pack__word{display:flex;align-items:center;justify-content:center;letter-spacing:.12em;min-height:22px;font-family:var(--font-ko)}
+html[data-theme-pack="dancheong-changho"] .pack__mon{
+  display:inline-grid;place-items:center;width:132px;height:132px;margin-top:4px;color:#fff3d8;
+  filter:drop-shadow(0 4px 10px rgba(10,38,40,.4));
+}
+html[data-theme-pack="dancheong-changho"] .pack__mon svg{width:100%;height:100%;overflow:visible}
+html[data-theme-pack="dancheong-changho"] .pack__mon .ko-tae-red{stroke:#ffe1b8;fill:#e58a6c;fill-opacity:.55}
+html[data-theme-pack="dancheong-changho"] .pack__mon .ko-tae-jade{stroke:#ffe1b8;fill:#0f4448;fill-opacity:.35}
+html[data-theme-pack="dancheong-changho"] .pack__mon .ko-tae-gold{stroke:#ffe3a9;fill:#ffd88b;fill-opacity:.65}
+html[data-theme-pack="dancheong-changho"] .pack__title{font-family:var(--font-ko);letter-spacing:.15em;margin-top:0;font-size:23px;text-shadow:0 1px 12px rgba(8,36,38,.4)}
+html[data-theme-pack="dancheong-changho"] .pack__meta{letter-spacing:.14em}
+html[data-theme-pack="dancheong-changho"] .pack::before{background:linear-gradient(90deg,rgba(255,224,163,0),rgba(255,224,163,.62) 18%,rgba(255,244,220,.95) 50%,rgba(255,224,163,.62) 82%,rgba(255,224,163,0))}
+html[data-theme-pack="dancheong-changho"] .pack__pull[data-state="ready"]{background:linear-gradient(135deg,#ffe1a6,#efbf73);color:#3a2413}
+
+/* ---------- Korean typography and stable learning surfaces ---------- */
+html[data-theme-pack="dancheong-changho"] .wcard__word{font-family:var(--font-ko);font-weight:800;letter-spacing:.02em;line-height:1.2}
+html[data-theme-pack="dancheong-changho"] .pcard{min-height:540px}
+html[data-theme-pack="dancheong-changho"] .wcard{min-height:268px}
+html[data-theme-pack="dancheong-changho"] .pcard__word,
+html[data-theme-pack="dancheong-changho"] .pword{font-family:var(--font-ko);font-weight:800;letter-spacing:.03em}
+html[data-theme-pack="dancheong-changho"] .slot{width:42px;height:52px;font-family:var(--font-ko);font-size:28px;font-weight:700;letter-spacing:0;line-height:1}
+html[data-theme-pack="dancheong-changho"] .spell-entry .slots{gap:8px;flex-wrap:wrap;align-content:flex-end;min-height:54px}
+html[data-theme-pack="dancheong-changho"] .slot.cur::before{background:var(--brand)}
+html[data-theme-pack="dancheong-changho"] .spell-entry.is-composing .slot{border-bottom-color:var(--gold);color:var(--paper-ink)}
+html[data-theme-pack="dancheong-changho"] .spell-entry.is-composing .slot.cur{animation:none}
+html[data-theme-pack="dancheong-changho"] .spell-entry.is-composing .slot.cur::before{background:var(--gold);animation:none}
+html[data-theme-pack="dancheong-changho"] .spellhint{color:var(--paper-ink-3)}
+html[data-theme-pack="dancheong-changho"] .spellhint.is-neutral{color:var(--gold-soft);font-weight:600}
+html[data-theme-pack="dancheong-changho"] .wsrc{font-size:11px;line-height:1.75;color:var(--ink-3);word-break:break-word}
+html[data-theme-pack="dancheong-changho"] .wrow__pos--missing{font:600 10.5px/1 var(--font-ko);letter-spacing:.06em;color:var(--ink-4);opacity:.82}
+html[data-theme-pack="dancheong-changho"] .wrow__pos--missing::before{display:none}
+html[data-theme-pack="dancheong-changho"] .wrow__main b{font-family:var(--font-ko);letter-spacing:.01em}
+html[data-theme-pack="dancheong-changho"] .wrow__mean{font-family:var(--font-zh-sans,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif)}
+/* Korean POS labels are short; give the meaning column the spare room on desktop.
+   Scope this to real desktop widths so it cannot out-rank the stacked mobile grid. */
+@media (min-width:721px){
+  html[data-theme-pack="dancheong-changho"] .wbody:not(.words--two) .wrow{grid-template-columns:32px minmax(140px,1.05fr) 96px minmax(130px,1.4fr) 62px}
+}
+html[data-theme-pack="dancheong-changho"] .wrow__pos{line-height:1.45}
+html[data-theme-pack="dancheong-changho"] .sec--pending .syn{color:var(--ink-3)}
+html[data-theme-pack="dancheong-changho"] .sec--source{border-top:1px dashed var(--line-2);padding-top:10px}
+
+/* ---------- calm interaction surfaces ----------
+   The shared word/grammar/reading page repaints its whole `.page` on every
+   state change and originally replays the fadein/scale keyframes each time.
+   A click therefore shrank and bounced the entire study surface. This theme
+   keeps the page and its controls still: state changes snap or fade colour,
+   never translate/scale the page, rows, navigation or buttons. */
+html[data-theme-pack="dancheong-changho"] .page{
+  animation:none!important;
+  transform:none!important;
+}
+html[data-theme-pack="dancheong-changho"] .wrow,
+html[data-theme-pack="dancheong-changho"] .wrow:hover,
+html[data-theme-pack="dancheong-changho"] .wrow:active,
+html[data-theme-pack="dancheong-changho"] .nav__item,
+html[data-theme-pack="dancheong-changho"] .nav__item:hover,
+html[data-theme-pack="dancheong-changho"] .nav__item:active,
+html[data-theme-pack="dancheong-changho"] .rail__item,
+html[data-theme-pack="dancheong-changho"] .rail__item:hover,
+html[data-theme-pack="dancheong-changho"] .rail__item:active,
+html[data-theme-pack="dancheong-changho"] .rail__pick,
+html[data-theme-pack="dancheong-changho"] .rail__pick:hover,
+html[data-theme-pack="dancheong-changho"] .rail__pick:active,
+html[data-theme-pack="dancheong-changho"] .srow,
+html[data-theme-pack="dancheong-changho"] .srow:hover,
+html[data-theme-pack="dancheong-changho"] .btn,
+html[data-theme-pack="dancheong-changho"] .btn:hover,
+html[data-theme-pack="dancheong-changho"] .btn:active,
+html[data-theme-pack="dancheong-changho"] .iconbtn,
+html[data-theme-pack="dancheong-changho"] .iconbtn:hover,
+html[data-theme-pack="dancheong-changho"] .iconbtn:active,
+html[data-theme-pack="dancheong-changho"] .tab,
+html[data-theme-pack="dancheong-changho"] .tab:hover,
+html[data-theme-pack="dancheong-changho"] .opt,
+html[data-theme-pack="dancheong-changho"] .opt:hover,
+html[data-theme-pack="dancheong-changho"] .opt:active:not(:disabled),
+html[data-theme-pack="dancheong-changho"] .dss-pe:active,
+html[data-theme-pack="dancheong-changho"] .dss-bk:active,
+html[data-theme-pack="dancheong-changho"] .dss-pick-btn:active{
+  transform:none!important;
+}
+
+/* The selected destination stays saturated while hovered/focused. The default
+   shared hover painted a pale surface over the active gradient, which made
+   the current language/module look as if it had been deselected. */
+html[data-theme-pack="dancheong-changho"] .nav__item--active,
+html[data-theme-pack="dancheong-changho"] .nav__item--active:hover,
+html[data-theme-pack="dancheong-changho"] .nav__item--active:focus-visible{
+  background:linear-gradient(135deg,var(--brand),var(--brand-lift))!important;
+  color:#fffaf0!important;
+  border-color:transparent!important;
+  transition:none!important;
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .nav__item--active,
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .nav__item--active:hover,
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .nav__item--active:focus-visible{
+  color:#0c2021!important;
+}
+html[data-theme-pack="dancheong-changho"] .rail__item--active,
+html[data-theme-pack="dancheong-changho"] .rail__item--active:hover,
+html[data-theme-pack="dancheong-changho"] .rail__item--active:focus-visible{
+  background:linear-gradient(160deg,var(--surface-2),var(--surface-1))!important;
+  border-color:var(--line-2)!important;
+  color:var(--ink)!important;
+  box-shadow:var(--shadow-panel)!important;
+  transition:none!important;
+}
+
+/* ---------- one speaker glyph, no extra circular chrome ----------
+   Shared audio controls wrap the same speaker SVG in bordered round bubbles;
+   on Korean this read as several nested rings next to the pronunciation.
+   Keep one small glyph and a comfortable invisible target, with functional
+   colour feedback on hover/focus only. */
+html[data-theme-pack="dancheong-changho"] span.spk{
+  width:auto!important;
+  height:auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  opacity:.86;
+}
+html[data-theme-pack="dancheong-changho"] .phon .spk,
+html[data-theme-pack="dancheong-changho"] .ph .spk{
+  width:auto!important;
+  height:auto!important;
+}
+html[data-theme-pack="dancheong-changho"] button.speak,
+html[data-theme-pack="dancheong-changho"] button.speak:hover,
+html[data-theme-pack="dancheong-changho"] button.speak:focus-visible{
+  border:0!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--ink-3);
+  transform:none!important;
+}
+html[data-theme-pack="dancheong-changho"] button.speak:hover,
+html[data-theme-pack="dancheong-changho"] button.speak:focus-visible{
+  color:var(--brand);
+}
+html[data-theme-pack="dancheong-changho"] button.spk,
+html[data-theme-pack="dancheong-changho"] button.spk:hover,
+html[data-theme-pack="dancheong-changho"] button.spk:focus-visible{
+  width:34px!important;
+  height:34px!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--brand);
+  transform:none!important;
+}
+html[data-theme-pack="dancheong-changho"] .ph:hover,
+html[data-theme-pack="dancheong-changho"] .ph:focus-visible{
+  background:transparent!important;
+  border-color:transparent!important;
+  color:var(--brand);
+}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:900px){
+  html[data-theme-pack="dancheong-changho"] .pcard{min-height:0}
+}
+@media (max-width:720px){
+  /* Shared word-page has two openers; the top-bar one is the single visible control. */
+  html[data-theme-pack="dancheong-changho"] #sideOpen{display:none!important}
+  /* Keep the theme control on the same row as the breadcrumb instead of wrapping. */
+  html[data-theme-pack="dancheong-changho"] .word-app .top{flex-wrap:nowrap;height:56px;min-height:56px;padding:8px 12px;gap:6px}
+  html[data-theme-pack="dancheong-changho"] .word-app .top__r{flex:0 0 auto;width:auto;margin-left:auto;flex-wrap:nowrap}
+  /* Shared pages.css pins the settings FAB at right:54px on narrow screens; leave its gutter free. */
+  html[data-theme-pack="dancheong-changho"] .word-app .crumb{flex:1 1 auto;min-width:0;margin-right:42px}
+
+  /* Stack the shared word row so word, Korean POS note and meaning never clip. */
+  html[data-theme-pack="dancheong-changho"] .wbody,
+  html[data-theme-pack="dancheong-changho"] .wbody.words--two{display:block}
+  html[data-theme-pack="dancheong-changho"] .wbody .wrow,
+  html[data-theme-pack="dancheong-changho"] .wbody .wrow--two{
+    grid-template-columns:24px minmax(0,1fr);
+    grid-template-areas:"idx main" "idx pos" "idx mean";
+    column-gap:8px;row-gap:2px;align-items:center;padding:10px 6px 11px;
+  }
+  html[data-theme-pack="dancheong-changho"] .wbody .wrow:hover{transform:none}
+  html[data-theme-pack="dancheong-changho"] .wrow__idx{grid-area:idx;align-self:center;text-align:center}
+  html[data-theme-pack="dancheong-changho"] .wrow__main{grid-area:main;padding-right:50px;gap:3px}
+  html[data-theme-pack="dancheong-changho"] .wrow__main b{font-size:17px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+  /* Keep the audio target on the romanisation itself; the rest of the row opens the entry. */
+  html[data-theme-pack="dancheong-changho"] .wrow__main .phon{align-self:flex-start;min-height:32px}
+  html[data-theme-pack="dancheong-changho"] .wrow__state{grid-area:main;align-self:start;justify-self:end;margin-top:3px;white-space:nowrap}
+  html[data-theme-pack="dancheong-changho"] .wrow__pos{grid-area:pos;width:auto;white-space:nowrap;font-size:11px;line-height:1.5;gap:5px}
+  html[data-theme-pack="dancheong-changho"] .wrow__pos::before{height:11px}
+  html[data-theme-pack="dancheong-changho"] .wrow__mean{grid-area:mean;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;-webkit-line-clamp:unset;display:block;font-size:13px;line-height:1.55}
+
+  html[data-theme-pack="dancheong-changho"] .rail{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface-1));
+    box-shadow:0 -10px 30px -18px rgba(16,58,56,.45);
+  }
+  html[data-theme-pack="dancheong-changho"] .rail__item{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
+  html[data-theme-pack="dancheong-changho"] .rail__item[data-theme-icon]{flex:0 0 54px}
+  html[data-theme-pack="dancheong-changho"] .rail__item:not([data-theme-icon]) .rail__ico{display:none}
+  html[data-theme-pack="dancheong-changho"] .rail__ico[data-theme-icon]{width:34px;height:34px;flex:none}
+  html[data-theme-pack="dancheong-changho"] .rail__ico[data-theme-icon] svg{width:25px;height:25px}
+  html[data-theme-pack="dancheong-changho"] .rail__t{font-size:10px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html[data-theme-pack="dancheong-changho"] .rail__pick{flex:0 0 50px;margin:0;min-height:0;padding:3px 2px;justify-content:center}
+  html[data-theme-pack="dancheong-changho"] .rail__pick-ico{width:32px;height:32px}
+  html[data-theme-pack="dancheong-changho"] .rail__pick-t{display:none}
+  html[data-theme-pack="dancheong-changho"] .content{padding:18px 16px 90px}
+  html[data-theme-pack="dancheong-changho"] .wcard{padding:18px 18px 18px;min-height:0}
+  html[data-theme-pack="dancheong-changho"] .packwrap{width:min(252px,calc(100vw - 82px));height:322px}
+  html[data-theme-pack="dancheong-changho"] .pack{width:100%;height:100%}
+  html[data-theme-pack="dancheong-changho"] .brand-emblem{width:30px;height:30px}
+  html[data-theme-pack="dancheong-changho"] .ds-experience__backdrop svg{width:auto;height:100%;min-width:100%;max-width:none;margin-left:-28%}
+  html[data-theme-pack="dancheong-changho"] .ds-experience__motif:nth-of-type(n+5){display:none}
+}
+@media (max-width:420px){
+  html[data-theme-pack="dancheong-changho"] .slot{width:36px;height:48px;font-size:24px}
+  html[data-theme-pack="dancheong-changho"] .spell-entry .slots{gap:5px}
+  html[data-theme-pack="dancheong-changho"] .content{padding-left:12px;padding-right:12px}
+  html[data-theme-pack="dancheong-changho"] .rail__pick{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme-pack="dancheong-changho"] *,
+  html[data-theme-pack="dancheong-changho"] *::before,
+  html[data-theme-pack="dancheong-changho"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  html[data-theme-pack="dancheong-changho"] .packwrap,
+  html[data-theme-pack="dancheong-changho"] .pack__star,
+  html[data-theme-pack="dancheong-changho"] .slot.cur,
+  html[data-theme-pack="dancheong-changho"] .slot.cur::before{animation:none!important}
+  html[data-theme-pack="dancheong-changho"] .ds-experience__motif{display:none!important;animation:none!important}
+  html[data-theme-pack="dancheong-changho"] .ds-experience__backdrop{transition:none}
+}

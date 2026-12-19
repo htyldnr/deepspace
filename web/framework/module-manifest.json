@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "edition": "4.2-parallel-development",
+  "updated": "2026-12-18",
+  "description": "DeepSpace 前端的模块与语种能力契约（最终开发版）。它是迁移与验收清单，不是运行时加载器；只有 status 为 verified 的条目才可作为完整已实现能力引用。共享按语义，不要求全部代码公用。 4.2 增补第17章多窗口并行开发、路径归属与历史错题；模块状态仍需以真实代码/测试/主窗口验收为准。",
+  "canonicalSpec": "docs/frontend-framework-guide.md",
+  "parallelDevelopment": {
+    "status": "documented-and-scope-guard-tested",
+    "specSection": "17",
+    "contract": "web/framework/ownership.json",
+    "scopeGuard": "scripts/framework/check_parallel_scope.mjs",
+    "handbook": "docs/parallel-development.md",
+    "promptTemplate": "docs/prompts/开发新语种-通用提示词.md",
+    "handoffTemplate": "docs/handoffs/language-integration-request.template.md",
+    "rule": "同一时刻同一文件只有一个写入者：语种窗口只写本语种 owned 路径；共享层、后端、全局设置、语言注册和清单只由主窗口集成并串行回归。",
+    "qa": "node scripts/framework/check_parallel_scope.mjs --self-test && node scripts/framework/check_parallel_scope.mjs --lang ko --files web/framework/languages/ko.js web/ko-word.html"
+  },
+  "ownershipModel": {
+    "policy": "先区分同语义公共能力、模块业务、语言规则、内容数据；过度共享与复制页面同样禁止。",
+    "sharedPlatform": [
+      "router/lifecycle",
+      "errorModel",
+      "httpClient",
+      "themeMechanism",
+      "settingsStorage",
+      "i18nMechanism",
+      "toast/dialog/focus",
+      "voiceTransport",
+      "ledgerContract",
+      "testHarness"
+    ],
+    "sharedDomain": [
+      "wordEngineAlgorithms",
+      "grammarSessionAndJudgingForChoiceFillOrder",
+      "readingInteractionCore",
+      "asyncTaskGuards"
+    ],
+    "moduleOwned": [
+      "grammarBlocksAndContentViews",
+      "aiTeacherEvaluationAndWorkshop",
+      "genericAiChatAttachmentsSearchAndModelConfig",
+      "calendarViews",
+      "modulePromptsAndOutputSchemas",
+      "domainTablesAndServices"
+    ],
+    "languageOwned": [
+      "tokenize",
+      "sentenceSplit",
+      "normalizeForCompare",
+      "morphology",
+      "phonetics",
+      "fontStackAndDirection",
+      "imePolicy",
+      "ttsLocales",
+      "sttCapability",
+      "evaluationRubricHooks",
+      "accentAndMotifResources"
+    ],
+    "contentOwned": [
+      "wordLists",
+      "curriculumAndLessonMapping",
+      "examplesAndAudio",
+      "grammarExplanations",
+      "exercises",
+      "translations",
+      "provenanceLicenseReviewStatus"
+    ],
+    "localeOwned": [
+      "uiMessages",
+      "pluralAndDateFormatting",
+      "accessibleLabels"
+    ],
+    "explicitlyNotForcedShared": [
+      "genericAiChatWithTeacherFlow",
+      "calendarWidgetsWithChatBubbles",
+      "languageSpecificMorphologyRules",
+      "contentInCode",
+      "everyModuleInOnePageController"
+    ],
+    "abstractWhen": "同语义、同状态机、至少两个消费者需要同一变更同时生效；否则保留模块私有或用小型可注册策略。"
+  },
+  "experienceLayer": {
+    "specSection": "16",
+    "scope": "UI-only art direction and theme-icon system documented; runtime implementation is not implied",
+    "status": "shared-runtime-implemented-ja-theme-browser-tested",
+    "scopeNote": "共享体验层运行时（背景/主题图标/粒子/庆祝/减弱动效）已接入；日语樱与鸟居主题包已做浏览器验证，Logo 动效仍未实现、后续单独立项。",
+    "explicitlyDeferred": [
+      "logoMotion"
+    ],
+    "direction": "彩蛋 UI 可以更大胆：主题图标可直接采用文化母题造型（如日语用清晰鸟居轮廓替代单调通用图标），并统一到导航、插画、庆祝与背景；不是只换主色或撒粒子。",
+    "layers": [
+      "background",
+      "themeIcons",
+      "motion"
+    ],
+    "shared": [
+      "experienceRuntime",
+      "semanticIconResolver",
+      "particlePoolAndLimits",
+      "motionPreference",
+      "lifecycleCleanup",
+      "acceptanceHooks"
+    ],
+    "languageOwned": [
+      "artDirection",
+      "semanticIconAssets",
+      "particleShapesAndPalette",
+      "motionRhythm"
+    ],
+    "mustKeep": [
+      "reducedMotionSupportsStaticThemeIcons",
+      "decorativeLayersPointerEventsNoneAndAriaHidden",
+      "noLayoutShiftOrContentOcclusion",
+      "functionalSymbolsRecognizableAndAccessible",
+      "semanticIconsHaveFallback"
+    ],
+    "legacyReferenceAssets": [
+      "web/ds-bg-eggs.js",
+      "web/ds-ui-eggs.js",
+      "web/ds-eggs.css"
+    ],
+    "currentRebuildGap": [
+      "logo motion remains deferred by scope",
+      "theme icon artwork is Japanese-owned resource; other languages need their own reviewed motif assets"
+    ]
+  },
+  "locales": [
+    {
+      "code": "zh-CN",
+      "status": "reference"
+    },
+    {
+      "code": "en",
+      "status": "planned-runtime"
+    },
+    {
+      "code": "ja",
+      "status": "runtime-partial"
+    },
+    {
+      "code": "ko",
+      "status": "planned-runtime"
+    },
+    {
+      "code": "fr",
+      "status": "planned-runtime"
+    },
+    {
+      "code": "de",
+      "status": "planned-runtime"
+    },
+    {
+      "code": "es",
+      "status": "planned-runtime"
+    }
+  ],
+  "languages": {
+    "en": {
+      "nativeName": "English",
+      "status": "reference-partial",
+      "locale": "en-US",
+      "direction": "ltr",
+      "sharedPicker": {
+        "status": "registered",
+        "modules": ["word", "grammar", "ai", "chat", "calendar"],
+        "wordFallback": "CET-4 / CET-6 / 考研 / 高考 / IELTS / TOEFL / GRE / 中考（页面加载后由 bootstrap 覆盖真实书单）",
+        "note": "英语入口与既有功能保留；共享选择器只新增/重排入口，不改英语书单内容。"
+      },
+      "tts": "available",
+      "stt": "partial-en-only",
+      "notes": "单词页已抽为部分框架模块但业务仍内嵌英语假设；其余模块 legacy-only。"
+    },
+    "ja": {
+      "nativeName": "日本語",
+      "status": "partial",
+      "locale": "ja-JP",
+      "direction": "ltr",
+      "sharedPicker": {
+        "status": "registered",
+        "modules": ["word", "grammar", "reading", "ai"],
+        "books": {
+          "word": ["ja-starter", "ja-foundation", "ja-practical", "ja-all", "ja-n5-core", "ja-n4-core", "ja-n3-core", "ja-n2-core", "ja-n1-core"],
+          "grammar": ["ja-starter", "ja-foundation", "ja-practical", "ja-all", "ja-grammar-n5", "ja-grammar-n4", "ja-grammar-reading"],
+          "reading": ["ja-starter", "ja-foundation", "ja-practical", "ja-all"]
+        },
+        "extensions": {
+          "word": ["ja-theme-basic", "ja-theme-life"],
+          "grammar": ["ja-grammar-talk"]
+        },
+        "readingExtension": true,
+        "note": "教材只列 kind=book；主题词包与会话语法在独立「拓展」区，不删除内容；阅读入口默认隐藏，由拓展区添加/移除。"
+      },
+      "tts": "word/grammar/reading audio requests routed to ja-JP; synthesized file response verified, human listening not verified",
+      "stt": "not-implemented",
+      "ime": "required",
+      "notes": "单词、语法、阅读已接入共享框架与 LanguageAdapter，并在隔离浏览器 QA 中通过浅/深色与桌面/390 窄屏、零 console error、无页面横向溢出。候选内容未做母语或专业审校，不标 verified；AI 教师/聊天/学习日历未迁移；听力真听与真实系统日语 IME 人工验证待补。"
+    },
+    "ko": {
+      "nativeName": "한국어",
+      "status": "legacy-ko-page-only",
+      "locale": "ko-KR",
+      "direction": "ltr",
+      "sharedPicker": {
+        "status": "registered",
+        "modules": ["word", "grammar", "reading", "ai"],
+        "books": {
+          "word": ["ko-starter", "ko-foundation", "ko-practical"],
+          "grammar": ["ko-starter", "ko-foundation", "ko-practical"],
+          "reading": ["ko-starter", "ko-foundation", "ko-practical"]
+        },
+        "extensions": {
+          "word": ["ko-all"],
+          "grammar": ["ko-all"],
+          "reading": ["ko-all"]
+        },
+        "readingExtension": true,
+        "note": "韩语已由共享选择器登记，入口 /static/ko-word.html、/static/ko-grammar.html、/static/ko-reading.html、/static/ko-ai.html；ko-all 为三册合集，word/grammar/reading 均仅列拓展区；阅读默认隐藏。AI 薄壳已登记并显示韩语；真实生成与语种透传待 AI R5 验收，不虚报已通过。"
+      },
+      "tts": "service-voices-exist-not-verified-per-module",
+      "stt": "not-implemented",
+      "ime": "required",
+      "notes": "存在历史独立 ko 页面脚本；不处于本轮新框架，不列为完成。"
+    },
+    "fr": {
+      "nativeName": "Français",
+      "status": "legacy-data-only",
+      "locale": "fr-FR",
+      "direction": "ltr",
+      "sharedPicker": {
+        "status": "registered",
+        "modules": ["word", "grammar", "reading", "ai"],
+        "books": {
+          "word": ["fr-starter", "fr-foundation", "fr-practical"],
+          "grammar": ["fr-starter", "fr-foundation", "fr-practical"],
+          "reading": ["fr-starter", "fr-foundation", "fr-practical"]
+        },
+        "extensions": {
+          "word": ["fr-all"],
+          "grammar": ["fr-all"],
+          "reading": ["fr-all"]
+        },
+        "readingExtension": true,
+        "note": "法语已有共享入口 /static/fr-word.html、/static/fr-grammar.html、/static/fr-reading.html、/static/fr-ai.html；fr-all 为三册合集，word/grammar/reading 均只列拓展区，不删除内容；阅读为可选拓展。AI 薄壳已登记并显示法语；真实生成与语种透传待 AI R5 验收，模块最终状态以各语种回归报告为准。"
+      },
+      "tts": "service-voices-exist-not-verified-per-module",
+      "stt": "not-implemented",
+      "notes": "词库/旧页不等于新框架模块完成。"
+    },
+    "de": {
+      "nativeName": "Deutsch",
+      "status": "legacy-data-only",
+      "locale": "de-DE",
+      "direction": "ltr",
+      "sharedPicker": {
+        "status": "registered",
+        "modules": ["word"],
+        "books": {
+          "word": ["de-a1", "de-alltag"]
+        },
+        "extensions": {
+          "word": ["de-aufbau", "de-all"]
+        },
+        "readingExtension": false,
+        "note": "德语共享入口 /static/de-word.html；仅单词模块可用，选择器不提供德语语法/阅读/AI 入口；de-aufbau、de-all 属拓展区不列为教材。"
+      },
+      "tts": "service-voices-exist-not-verified-per-module",
+      "stt": "not-implemented",
+      "notes": "词库/旧页不等于新框架模块完成。"
+    },
+    "es": {
+      "nativeName": "Español",
+      "status": "legacy-data-only",
+      "locale": "es-ES",
+      "direction": "ltr",
+      "sharedPicker": {
+        "status": "registered",
+        "modules": ["word", "grammar", "reading"],
+        "books": {
+          "word": ["es-starter", "es-foundation", "es-practical"],
+          "grammar": ["es-starter", "es-foundation", "es-practical"],
+          "reading": ["es-starter", "es-foundation", "es-practical"]
+        },
+        "extensions": {
+          "word": ["es-all"],
+          "grammar": ["es-all"],
+          "reading": ["es-all"]
+        },
+        "readingExtension": true,
+        "note": "西语已登记共享选择器 /static/es-word.html、/static/es-grammar.html、/static/es-reading.html；es-all 为三册合集，word/grammar/reading 均只列拓展区；阅读默认隐藏并按需添加；AI 未实现，不回退英语。模块最终状态以各语种回归报告为准。"
+      },
+      "tts": "service-voices-exist-not-verified-per-module",
+      "stt": "not-implemented",
+      "notes": "词库/旧页不等于新框架模块完成。"
+    }
+  },
+  "sharedRuntimeTargets": {
+    "kernel": {
+      "status": "partial",
+      "current": "web/framework/core/deepspace-core.js"
+    },
+    "theme": {
+      "status": "partial",
+      "current": "web/framework/theme/tokens.css + web/ds-shared.js"
+    },
+    "settings": {
+      "status": "partial",
+      "current": "web/ds-shared.js"
+    },
+    "i18n": {
+      "status": "missing",
+      "current": null,
+      "required": [
+        "web/ds-i18n.js",
+        "web/locales/*.js"
+      ]
+    },
+    "router": {
+      "status": "partial",
+      "current": "web/framework/core/deepspace-core.js"
+    },
+    "wordEngine": {
+      "status": "partial",
+      "current": "web/framework/pages/word-page.js",
+      "requiredExtraction": "继续抽出剩余 word-page 页面内联逻辑；当前通过语言适配器接入日语，英语同运行时回归通过"
+    },
+    "grammarCore": {
+      "status": "partial",
+      "current": "web/framework/core/learning-engines.js"
+    },
+    "readingCore": {
+      "status": "partial",
+      "current": "web/framework/core/learning-engines.js"
+    },
+    "aiGateway": {
+      "status": "missing",
+      "current": "两条后端调用/配置均独立存在"
+    },
+    "voiceService": {
+      "status": "partial",
+      "current": "web/ds-shared.js (DSVoice)"
+    },
+    "activityLedger": {
+      "status": "partial",
+      "current": "app/modules/study/service.py 只聚合部分模块"
+    }
+  },
+  "modulePackageContract": {
+    "status": "target-not-runtime",
+    "requiredExports": [
+      "manifest",
+      "controller"
+    ],
+    "manifestFields": [
+      "id",
+      "version",
+      "titleKey",
+      "requiredCapabilities",
+      "supportedExerciseTypes",
+      "views",
+      "routes",
+      "storageNamespace"
+    ],
+    "rules": [
+      "模块包不得读取 localStorage 主题/设置；统一通过共享服务",
+      "不得含界面中文/英语硬编码；界面走 locale，学习内容走 language adapter",
+      "不得复制整页 HTML；入口使用共享薄壳",
+      "模块必须提供确定性英语 fixture 回归与无网络/无麦克风 mock 测试",
+      "能力不足时必须禁用并解释，不得静默回退错误语言或伪造结果"
+    ]
+  },
+  "modules": {
+    "word": {
+      "status": "partial",
+      "specSection": "1-8 + 15",
+      "entry": "web/word-module.html",
+      "currentImplementation": "web/framework/pages/word-page.js",
+      "requiredCapabilities": [
+        "letters",
+        "romanization",
+        "pronunciation",
+        "exampleSentence",
+        "morphology",
+        "dictionarySenses",
+        "typingNormalization",
+        "bookCourseFocus",
+        "tts",
+        "stt-or-text-input",
+        "curriculum"
+      ],
+      "views": [
+        "list",
+        "group",
+        "phrases",
+        "today-pack",
+        "today-study",
+        "today-translate",
+        "today-spell",
+        "review",
+        "random",
+        "free",
+        "recent",
+        "learned",
+        "detail",
+        "course-focus"
+      ],
+      "localeStatus": "界面中文 + 日语候选内容经 LanguageAdapter；完整 i18n 运行时仍缺失",
+      "implementationStatus": "英语 CET-4 主路径保留且通过共享运行时回归；日语 4 本词书 453/506/4183/5142 词可加载，入门书完整流程与其余词书词表/详情已做隔离浏览器 QA。整体模块未达 verified：内容未审校、部分页面逻辑仍内嵌、其他语种未接入。",
+      "japanese": {
+        "status": "partial",
+        "entry": "web/ja-word.html",
+        "adapter": "web/framework/languages/ja.js",
+        "theme": "web/framework/theme/ja-sakura-torii.css",
+        "qa": [
+          ".ja-dev/qa-ja-flow.mjs (92 checks, starter book full flows)",
+          ".ja-dev/qa-ja-word-visual.mjs (20 checks, dark/narrow)",
+          ".ja-dev/qa-ja-books.mjs (13 checks, other books list/detail)",
+          ".ja-dev/qa-en-smoke.mjs (13 checks, English shared-runtime regression)"
+        ],
+        "screenshots": ".ja-dev/shots/",
+        "remainingRisk": "候选内容与 CC BY-SA 4.0 署名/相同方式共享义务须独立审校；真实操作系统日语 IME 与人工听音待验证"
+      }
+    },
+    "grammar-phonetic": {
+      "status": "legacy-only",
+      "specSection": "13",
+      "entry": "web/grammar-module.html",
+      "requiredCapabilities": [
+        "blockRenderer",
+        "exerciseTypes",
+        "typingNormalization",
+        "phonetics",
+        "tts",
+        "curriculum"
+      ],
+      "views": [
+        "shelf",
+        "book",
+        "today",
+        "review",
+        "wrong",
+        "free",
+        "practice"
+      ],
+      "sessionKinds": [
+        "learn",
+        "review",
+        "wrong",
+        "free"
+      ],
+      "exerciseTypes": [
+        "choice",
+        "fill",
+        "order"
+      ],
+      "localeStatus": "英语 legacy 页面中文硬编码；日语候选界面与内容走框架",
+      "implementationStatus": "英语仍为 legacy-only；日语语法已通过共享 learning-engines.js + pages/grammar-page.js 接入（partial），不据此把英语或其他语种标为已迁移。",
+      "japanese": {
+        "status": "partial",
+        "entry": "web/ja-grammar.html",
+        "content": "4 本语法书：12/12/12/36 个候选知识点（共 36 个）",
+        "qa": ".ja-dev/qa-ja-extra.mjs grammar (12 checks)",
+        "remainingRisk": "讲解、例句与题目为开放许可候选资料，未经独立审校；未覆盖 1280/1902 全宽截图与全量回归"
+      }
+    },
+    "ai-teacher": {
+      "status": "legacy-only",
+      "specSection": "14.1-14.3 + 14.6",
+      "entry": "web/ai-module.html?view=chat",
+      "requiredCapabilities": [
+        "targetLanguageOutput",
+        "evaluationRubric",
+        "romanization-or-phonetics",
+        "scriptRoles",
+        "tts",
+        "stt-or-text-input",
+        "wordContext",
+        "curriculum"
+      ],
+      "views": [
+        "chat",
+        "workshop"
+      ],
+      "modes": [
+        "free",
+        "roleplay",
+        "script"
+      ],
+      "localeStatus": "zh-CN hardcoded in legacy page",
+      "implementationStatus": "共享教师模块未建； English-only prompts/Vosk，word_source 未持久化"
+    },
+    "generic-ai-chat": {
+      "status": "legacy-only",
+      "specSection": "14.1 + 14.5",
+      "entry": "web/ai-chat.html",
+      "independentFromTeacher": true,
+      "requiredCapabilities": [
+        "openai-compatible-model",
+        "safe-markdown",
+        "attachments",
+        "web-search",
+        "voice"
+      ],
+      "localeStatus": "zh-CN hardcoded in legacy page",
+      "implementationStatus": "独立产品可运行；不因共享模型/外观重构而抹掉附件/联网/会话能力"
+    },
+    "ai-reading": {
+      "status": "legacy-only-spec-defined",
+      "specSection": "10",
+      "entry": "web/ai-module.html?view=read",
+      "requiredCapabilities": [
+        "readingGeneration",
+        "tokenization",
+        "dictionarySenses",
+        "morphology",
+        "phonetics",
+        "sentenceSelection",
+        "chainedTts",
+        "explanationGrounding",
+        "comprehension"
+      ],
+      "localeStatus": "英语 legacy 页面中文硬编码；日语候选界面与内容走框架",
+      "implementationStatus": "英语仍为 legacy-only；日语阅读已通过共享 learning-engines.js + pages/reading-page.js 接入（partial），共享 readingCore 尚未独立成完整包。",
+      "japanese": {
+        "status": "partial",
+        "entry": "web/ja-reading.html",
+        "content": "4 本阅读书：6/6/6/18 篇候选短文；自动规则提示明确标注未人工校验",
+        "qa": ".ja-dev/qa-ja-extra.mjs reading (17 checks)",
+        "remainingRisk": "词语卡片仍按原始文本片段匹配，部分原文片段（如 わたしは）未命中词条并显示未收录；规则提示不是逐词语法标注；内容未经独立审校"
+      }
+    },
+    "calendar": {
+      "status": "legacy-only",
+      "specSection": "12.6",
+      "entry": "web/study-calendar.html",
+      "localeStatus": "zh-CN hardcoded in legacy page",
+      "implementationStatus": "英语日历可运行；无多语/时区/统一账本"
+    },
+    "shared-shell-settings": {
+      "status": "partial",
+      "specSection": "12.1-12.5",
+      "entry": "web/word-module.html + web/ds-shared.js",
+      "localeStatus": "zh-CN hardcoded",
+      "implementationStatus": "共享外观/语音运行时存在；壳未通用、i18n 运行时缺失、隐藏设置分区未产品化"
+    }
+  },
+  "acceptanceGates": {
+    "perLanguage": [
+      "adapter capability matrix",
+      "content provenance and review status",
+      "real browser screenshots light/dark x desktop/1902/1280/narrow390 for applicable views",
+      "native/IME or documented fallback",
+      "tts/stt availability truthfully surfaced",
+      "no horizontal page overflow",
+      "console errors zero",
+      "data persistent after reload"
+    ],
+    "sharedChange": [
+      "fix only one shared source of truth",
+      "run all language fixtures for the changed module",
+      "no copy-only change to one language shell",
+      "do not package until user confirms"
+    ],
+    "forbiddenClaims": [
+      "spec exists = implemented",
+      "English legacy page works = reusable template ready",
+      "TTS voice listed = verified for every language/module",
+      "Vosk English model = multilingual STT",
+      "legacy ja page = new framework completion"
+    ]
+  }
+}

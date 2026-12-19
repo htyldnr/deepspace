@@ -1,0 +1,135 @@
+# -*- coding: utf-8 -*-
+"""Persistent application shell.
+
+The product used to make every language/course switch a full document
+navigation (English page -> PUT profile -> location.href -> new page).  All
+page requests now boot one persistent shell; module documents are loaded as
+same-origin frames and kept alive.  Switching is only a visibility change.
+
+Internal frame requests carry ``__ds_frame=1`` and are served the original
+document unchanged.  A request without that marker gets the shell, so opening
+an old bookmark directly never flashes another language either.
+"""
+from __future__ import annotations
+
+import json
+from urllib.parse import parse_qs
+
+from fastapi.responses import HTMLResponse
+
+from app.core.config import WEB_DIR
+
+FRAME_FLAG = "__ds_frame"
+LANGUAGES = ("en", "ja", "de", "fr", "es", "ko")
+MODULES = ("word", "grammar", "reading", "ai", "chat", "calendar")
+
+PAGE_MODULES: dict[str, tuple[str, str]] = {
+    "word-module.html": ("en", "word"),
+    "grammar-module.html": ("en", "grammar"),
+    "ai-module.html": ("en", "ai"),
+    "ai-chat.html": ("en", "chat"),
+    "study-calendar.html": ("en", "calendar"),
+}
+for _code in LANGUAGES:
+    PAGE_MODULES[f"{_code}-word.html"] = (_code, "word")
+    PAGE_MODULES[f"{_code}-grammar.html"] = (_code, "grammar")
+    PAGE_MODULES[f"{_code}-reading.html"] = (_code, "reading")
+    PAGE_MODULES[f"{_code}-ai.html"] = (_code, "ai")
+
+
+def profile_snapshot() -> dict:
+    """The saved learning profile is the source of truth at process start."""
+    try:
+        from app.modules.learning.service import get_profile
+
+        data = get_profile()
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def profile_language(profile: dict | None = None) -> str:
+    data = profile if isinstance(profile, dict) else profile_snapshot()
+    value = str(data.get("learning_language") or "").strip().lower()
+    return value if value in LANGUAGES else "en"
+
+
+def profile_course(lang: str, profile: dict | None = None) -> str:
+    """Return the saved course only for the language it belongs to."""
+    data = profile if isinstance(profile, dict) else profile_snapshot()
+    if str(data.get("learning_language") or "").strip().lower() != str(lang or "").lower():
+        return ""
+    return str(data.get("course_id") or "").strip()[:80]
+
+
+def page_target(path: str, query_string: str = "") -> tuple[str, str, str, str] | None:
+    """Classify a request for a page document.
+
+    Returns ``(kind, lang, module, book)`` where kind is ``raw`` for a frame
+    sub-request or ``shell`` for a browser document request.
+    """
+    clean = (path or "").split("?", 1)[0].rstrip("/") or "/"
+    name = clean.rsplit("/", 1)[-1].lower()
+    q = parse_qs(query_string or "", keep_blank_values=True)
+    frame = (q.get(FRAME_FLAG) or [""])[0] == "1"
+    if clean == "/app" or clean.startswith("/app/") or clean == "/":
+        if frame:
+            return None
+        parts = [p for p in clean.split("/") if p]
+        lang = parts[1] if len(parts) > 1 and parts[0] == "app" else profile_language()
+        module = parts[2] if len(parts) > 2 else "word"
+        if lang not in LANGUAGES:
+            lang = "en"
+        if module not in MODULES:
+            module = "word"
+        return ("shell", lang, module, (q.get("book") or [""])[0])
+    if name == "app-shell.html":
+        return None if frame else ("shell", "", "word", "")
+    if name not in PAGE_MODULES:
+        return None
+    lang, module = PAGE_MODULES[name]
+    if name == "ai-module.html" and (q.get("view") or [""])[0] == "read":
+        module = "reading"
+    if module == "calendar":
+        requested = ((q.get("lang") or [""])[0] or "").strip().lower()
+        lang = requested if requested in LANGUAGES else (profile_language() if not frame else "en")
+    if frame:
+        return ("raw", lang, module, (q.get("book") or [""])[0])
+    # Any old page URL is accepted as a deep link and booted by the shell.
+    return ("shell", lang, module, (q.get("book") or [""])[0])
+
+
+def serve_page_or_shell(path: str, query_string: str = "") -> HTMLResponse | None:
+    """Return the shell for a browser page request, None to continue normally."""
+    target = page_target(path, query_string)
+    if not target:
+        return None
+    kind, lang, module, book = target
+    if kind == "raw":
+        return None
+    profile = profile_snapshot()
+    if not lang:
+        lang = profile_language(profile)
+    boot = {"lang": lang, "module": module, "book": book}
+    saved_course = profile_course(lang, profile)
+    if saved_course:
+        boot["course"] = saved_course
+    return render_shell(boot)
+
+
+def render_shell(initial: dict | None = None) -> HTMLResponse:
+    boot = dict(initial or {})
+    boot.setdefault("lang", "en")
+    boot.setdefault("module", "word")
+    boot.setdefault("book", "")
+    boot.setdefault("course", "")
+    if boot["lang"] not in LANGUAGES:
+        boot["lang"] = "en"
+    if boot["module"] not in MODULES:
+        boot["module"] = "word"
+    boot["book"] = str(boot.get("book") or "")[:80]
+    boot["course"] = str(boot.get("course") or "")[:80]
+    source = (WEB_DIR / "app-shell.html").read_text(encoding="utf-8")
+    payload = json.dumps(boot, ensure_ascii=False).replace("<", "\\u003c")
+    html = source.replace("/*__DS_BOOT__*/null", payload)
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})

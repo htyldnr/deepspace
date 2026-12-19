@@ -1,0 +1,39 @@
+/* German Bauhaus theme adapter for the shared AI module (loaded only by de-ai.html). */
+html[data-theme-pack="bauhaus-berlin"] body{background:var(--de-page-bg, var(--paper))}
+html[data-theme-pack="bauhaus-berlin"] .app{isolation:isolate}
+html[data-theme-pack="bauhaus-berlin"] .rail,
+html[data-theme-pack="bauhaus-berlin"] .side,
+html[data-theme-pack="bauhaus-berlin"] .top{background:var(--surface-1);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+html[data-theme-pack="bauhaus-berlin"] .rail__item--active .rail__ico{background:linear-gradient(135deg,var(--brand),var(--brand-lift));color:#fff8f1;box-shadow:0 10px 18px -10px rgba(184,64,46,.75)}
+html[data-theme-pack="bauhaus-berlin"] .nav__item--active{color:#fff8f1;box-shadow:0 10px 20px -12px rgba(184,64,46,.7),0 1px 0 rgba(255,255,255,.3) inset}
+html[data-theme-pack="bauhaus-berlin"] .nav__item--active .b{color:#fff8f1;border-color:rgba(255,255,255,.35)}
+html[data-theme-pack="bauhaus-berlin"] .brand-emblem{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:8px;background:linear-gradient(145deg,#fff7ee,#f3d8ca);border:1px solid var(--line-2);color:var(--brand);box-shadow:var(--shadow-btn)}
+html[data-theme-pack="bauhaus-berlin"] .brand-emblem svg{width:26px;height:26px}
+html[data-theme-pack="bauhaus-berlin"] .brandrow{display:flex;align-items:center;gap:9px}
+html[data-theme-pack="bauhaus-berlin"] .brandrow .brand{display:flex;align-items:center;gap:8px;min-width:0}
+html[data-theme-pack="bauhaus-berlin"] .brandrow .brand small{letter-spacing:.08em;white-space:normal}
+html[data-theme-pack="bauhaus-berlin"] .brandrow .iconbtn{margin-left:auto}
+html[data-theme-pack="bauhaus-berlin"] .side__foot{font-size:11px}
+html[data-theme-pack="bauhaus-berlin"] .de-ai-note{font-size:11px;line-height:1.65;color:var(--ink-4)}
+html[data-theme-pack="bauhaus-berlin"] .de-ai-note b{color:var(--ink-3)}
+html[data-theme-pack="bauhaus-berlin"] .toast{background:var(--ink);color:var(--paper)}
+html[data-theme-pack="bauhaus-berlin"] .wpop{box-shadow:var(--shadow-float)}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .rail__item--active .rail__ico,
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .nav__item--active,
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .nav__item--active .b{color:#24141d;border-color:rgba(36,20,29,.25)}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .brand-emblem{background:linear-gradient(145deg,#3b2a26,#2a1c1a);color:var(--brand-lift)}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .toast{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-2)}
+
+@media (max-width:720px){
+  html[data-theme-pack="bauhaus-berlin"] .rail{background:var(--surface-2);box-shadow:0 -12px 30px -24px rgba(80,36,28,.4)}
+  html[data-theme-pack="bauhaus-berlin"] .rail__item{padding:5px 3px;gap:4px}
+  html[data-theme-pack="bauhaus-berlin"] .dss-fab#dsSharedFab{left:auto;right:54px;top:10px;bottom:auto;width:34px;height:34px;padding:0;border-radius:50%;gap:0;font-size:0;z-index:65}
+  html[data-theme-pack="bauhaus-berlin"] .dss-fab#dsSharedFab span{display:none}
+  html[data-theme-pack="bauhaus-berlin"] .dss-fab#dsSharedFab svg{width:15px;height:15px}
+  html[data-theme-pack="bauhaus-berlin"] .top{padding-right:96px}
+  html[data-theme-pack="bauhaus-berlin"] .top #crumb{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .ds-experience__motif{display:none!important;animation:none!important}
+  .ds-experience__backdrop{transition:none!important}
+}

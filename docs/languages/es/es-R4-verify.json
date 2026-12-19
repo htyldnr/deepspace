@@ -1,0 +1,2386 @@
+{
+  "generatedAt": "2026-12-18T11:03:56Z",
+  "script": "scripts/framework/es/verify_r4.py",
+  "standard": "docs/handoffs/ja-R4-book-standard.md v1.0",
+  "language": "es",
+  "bundle": {
+    "file": "web/framework/languages/es-content.js",
+    "sha256": "4ab45b3f38bd1f72e19ec886061a8e6dfc4f325fbf1c16a5e378bdd281c18c5f",
+    "payloadSha256": "6c9fb4dca0b234e4d51a485e219a9dba123f57de2fc1faf1f9f9b7c113093c76",
+    "payloadBytes": 11215182,
+    "gzipBytes": 1222003,
+    "schema": 2,
+    "totalWords": 6000,
+    "uniqueWords": 6000,
+    "groups": 14,
+    "books": 6,
+    "grammar": 30,
+    "readings": 9,
+    "phrasesCorpus": 68
+  },
+  "bookRoles": {
+    "es-starter": {
+      "role": "primary",
+      "level": "A0-A1",
+      "minWords": 453,
+      "floors": {
+        "exampleZh": 93.2,
+        "phrases": 60.7,
+        "synonyms": 56.1
+      },
+      "lessonPhrasesMin": 49
+    },
+    "es-foundation": {
+      "role": "primary",
+      "level": "A2",
+      "minWords": 506,
+      "floors": {
+        "exampleZh": 84.6,
+        "phrases": 47.4,
+        "synonyms": 50.0
+      },
+      "lessonPhrasesMin": 55
+    },
+    "es-practical": {
+      "role": "primary",
+      "level": "B1",
+      "minWords": 4183,
+      "floors": {
+        "exampleZh": 48.3,
+        "phrases": 20.0,
+        "synonyms": 39.3
+      },
+      "lessonPhrasesMin": 53
+    },
+    "es-advanced": {
+      "role": "wordbook",
+      "level": "B2",
+      "minWords": 1153,
+      "floors": {
+        "exampleZh": 33.2,
+        "phrases": 11.5,
+        "synonyms": 33.8
+      }
+    },
+    "es-master": {
+      "role": "wordbook",
+      "level": "C1",
+      "minWords": 1751,
+      "floors": {
+        "exampleZh": 33.8,
+        "phrases": 10.9,
+        "synonyms": 35.9
+      }
+    },
+    "es-all": {
+      "role": "extension",
+      "level": "all",
+      "minWords": 0,
+      "floors": {}
+    }
+  },
+  "books": [
+    {
+      "id": "es-starter",
+      "title": "西语入门 · 字母与日常起步",
+      "stage": "入门 · A0–A1",
+      "typeInBundle": null,
+      "vocabOnly": false,
+      "roleAssignedByVerifier": "primary",
+      "level": "A0-A1",
+      "countsInKpi": true,
+      "entry": "web/es-word.html",
+      "metrics": {
+        "uniqueWords": 650,
+        "wordsInGroupsRaw": 650,
+        "text": {
+          "count": 650,
+          "pct": 100.0
+        },
+        "pos": {
+          "count": 650,
+          "pct": 100.0
+        },
+        "zh": {
+          "count": 650,
+          "pct": 100.0
+        },
+        "pronRuleOrIpa": {
+          "count": 650,
+          "pct": 100.0,
+          "ipaSourceBacked": 26,
+          "ipaPct": 4.0,
+          "note": "legacy/new words without IPA use adapter rule-derived syllable+stress (unverified rule derivation)"
+        },
+        "formsCore": {
+          "count": 4,
+          "posDenominator": 548,
+          "pct": 0.7,
+          "posSet": [
+            "adj",
+            "noun",
+            "verb"
+          ]
+        },
+        "formsExtended": {
+          "count": 4,
+          "posDenominator": 575,
+          "pct": 0.7,
+          "posSet": [
+            "adj",
+            "art",
+            "noun",
+            "num",
+            "pron",
+            "verb"
+          ]
+        },
+        "formsAnyWord": 4,
+        "examples": {
+          "count": 650,
+          "pct": 100.0
+        },
+        "exampleZh": {
+          "count": 590,
+          "pct": 90.8
+        },
+        "exampleSentences": {
+          "total": 676,
+          "withZh": 616,
+          "pct": 91.1
+        },
+        "phrases": {
+          "count": 0,
+          "pct": 0.0,
+          "coursePhraseCount": 44
+        },
+        "synonyms": {
+          "count": 10,
+          "pct": 1.5
+        },
+        "pitch": {
+          "applicable": false,
+          "note": "Spanish is not a tone language; lexical stress is carried by IPA / rule-derived stress mark"
+        },
+        "provenance": {
+          "count": 650,
+          "pct": 100.0
+        },
+        "perWordSrcObject": {
+          "count": 26,
+          "pct": 4.0
+        },
+        "perWordLicense": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "perWordReviewOrFieldProvenance": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "legacyWordsCounted": 624,
+        "grammarLessons": 18,
+        "readings": 4
+      },
+      "checks": [
+        {
+          "name": "primary_word_min",
+          "passed": true,
+          "detail": "650 vs >= 453"
+        },
+        {
+          "name": "grams_ge_12",
+          "passed": true,
+          "detail": "18 vs >= 12"
+        },
+        {
+          "name": "readings_ge_6",
+          "passed": false,
+          "detail": "4 vs >= 6"
+        },
+        {
+          "name": "course_phrases_min",
+          "passed": false,
+          "detail": "44 vs >= 49"
+        },
+        {
+          "name": "pos_ge_99_9",
+          "passed": true,
+          "detail": "650/650 = 100.0%"
+        },
+        {
+          "name": "zh_100",
+          "passed": true,
+          "detail": "650/650"
+        },
+        {
+          "name": "pron_ge_99",
+          "passed": true,
+          "detail": "rule-or-ipa 650/650 = 100.0%; IPA source-backed 26/650 = 4.0%"
+        },
+        {
+          "name": "examples_100",
+          "passed": true,
+          "detail": "650/650"
+        },
+        {
+          "name": "forms_core_ge_99",
+          "passed": false,
+          "detail": "4/548 = 0.7% (inflectable pos ['adj', 'noun', 'verb'])"
+        },
+        {
+          "name": "exampleZh_floor",
+          "passed": false,
+          "detail": "90.8% vs floor 93.2%"
+        },
+        {
+          "name": "phrases_floor",
+          "passed": false,
+          "detail": "0.0% vs floor 60.7%"
+        },
+        {
+          "name": "synonyms_floor",
+          "passed": false,
+          "detail": "1.5% vs floor 56.1%"
+        },
+        {
+          "name": "provenance_100",
+          "passed": true,
+          "detail": "650/650"
+        }
+      ]
+    },
+    {
+      "id": "es-foundation",
+      "title": "西语基础 · 生活表达",
+      "stage": "基础 · A2",
+      "typeInBundle": null,
+      "vocabOnly": false,
+      "roleAssignedByVerifier": "primary",
+      "level": "A2",
+      "countsInKpi": true,
+      "entry": "web/es-word.html",
+      "metrics": {
+        "uniqueWords": 750,
+        "wordsInGroupsRaw": 750,
+        "text": {
+          "count": 750,
+          "pct": 100.0
+        },
+        "pos": {
+          "count": 750,
+          "pct": 100.0
+        },
+        "zh": {
+          "count": 750,
+          "pct": 100.0
+        },
+        "pronRuleOrIpa": {
+          "count": 750,
+          "pct": 100.0,
+          "ipaSourceBacked": 126,
+          "ipaPct": 16.8,
+          "note": "legacy/new words without IPA use adapter rule-derived syllable+stress (unverified rule derivation)"
+        },
+        "formsCore": {
+          "count": 66,
+          "posDenominator": 633,
+          "pct": 10.4,
+          "posSet": [
+            "adj",
+            "noun",
+            "verb"
+          ]
+        },
+        "formsExtended": {
+          "count": 66,
+          "posDenominator": 659,
+          "pct": 10.0,
+          "posSet": [
+            "adj",
+            "art",
+            "noun",
+            "num",
+            "pron",
+            "verb"
+          ]
+        },
+        "formsAnyWord": 66,
+        "examples": {
+          "count": 750,
+          "pct": 100.0
+        },
+        "exampleZh": {
+          "count": 514,
+          "pct": 68.5
+        },
+        "exampleSentences": {
+          "total": 876,
+          "withZh": 636,
+          "pct": 72.6
+        },
+        "phrases": {
+          "count": 0,
+          "pct": 0.0,
+          "coursePhraseCount": 12
+        },
+        "synonyms": {
+          "count": 56,
+          "pct": 7.5
+        },
+        "pitch": {
+          "applicable": false,
+          "note": "Spanish is not a tone language; lexical stress is carried by IPA / rule-derived stress mark"
+        },
+        "provenance": {
+          "count": 750,
+          "pct": 100.0
+        },
+        "perWordSrcObject": {
+          "count": 126,
+          "pct": 16.8
+        },
+        "perWordLicense": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "perWordReviewOrFieldProvenance": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "legacyWordsCounted": 624,
+        "grammarLessons": 6,
+        "readings": 2
+      },
+      "checks": [
+        {
+          "name": "primary_word_min",
+          "passed": true,
+          "detail": "750 vs >= 506"
+        },
+        {
+          "name": "grams_ge_12",
+          "passed": false,
+          "detail": "6 vs >= 12"
+        },
+        {
+          "name": "readings_ge_6",
+          "passed": false,
+          "detail": "2 vs >= 6"
+        },
+        {
+          "name": "course_phrases_min",
+          "passed": false,
+          "detail": "12 vs >= 55"
+        },
+        {
+          "name": "pos_ge_99_9",
+          "passed": true,
+          "detail": "750/750 = 100.0%"
+        },
+        {
+          "name": "zh_100",
+          "passed": true,
+          "detail": "750/750"
+        },
+        {
+          "name": "pron_ge_99",
+          "passed": true,
+          "detail": "rule-or-ipa 750/750 = 100.0%; IPA source-backed 126/750 = 16.8%"
+        },
+        {
+          "name": "examples_100",
+          "passed": true,
+          "detail": "750/750"
+        },
+        {
+          "name": "forms_core_ge_99",
+          "passed": false,
+          "detail": "66/633 = 10.4% (inflectable pos ['adj', 'noun', 'verb'])"
+        },
+        {
+          "name": "exampleZh_floor",
+          "passed": false,
+          "detail": "68.5% vs floor 84.6%"
+        },
+        {
+          "name": "phrases_floor",
+          "passed": false,
+          "detail": "0.0% vs floor 47.4%"
+        },
+        {
+          "name": "synonyms_floor",
+          "passed": false,
+          "detail": "7.5% vs floor 50.0%"
+        },
+        {
+          "name": "provenance_100",
+          "passed": true,
+          "detail": "750/750"
+        }
+      ]
+    },
+    {
+      "id": "es-practical",
+      "title": "西语进阶 · 实用沟通",
+      "stage": "进阶 · B1",
+      "typeInBundle": null,
+      "vocabOnly": false,
+      "roleAssignedByVerifier": "primary",
+      "level": "B1",
+      "countsInKpi": true,
+      "entry": "web/es-word.html",
+      "metrics": {
+        "uniqueWords": 1400,
+        "wordsInGroupsRaw": 1400,
+        "text": {
+          "count": 1400,
+          "pct": 100.0
+        },
+        "pos": {
+          "count": 1400,
+          "pct": 100.0
+        },
+        "zh": {
+          "count": 1400,
+          "pct": 100.0
+        },
+        "pronRuleOrIpa": {
+          "count": 1400,
+          "pct": 100.0,
+          "ipaSourceBacked": 766,
+          "ipaPct": 54.7,
+          "note": "legacy/new words without IPA use adapter rule-derived syllable+stress (unverified rule derivation)"
+        },
+        "formsCore": {
+          "count": 700,
+          "posDenominator": 1294,
+          "pct": 54.1,
+          "posSet": [
+            "adj",
+            "noun",
+            "verb"
+          ]
+        },
+        "formsExtended": {
+          "count": 700,
+          "posDenominator": 1310,
+          "pct": 53.4,
+          "posSet": [
+            "adj",
+            "art",
+            "noun",
+            "num",
+            "pron",
+            "verb"
+          ]
+        },
+        "formsAnyWord": 700,
+        "examples": {
+          "count": 1400,
+          "pct": 100.0
+        },
+        "exampleZh": {
+          "count": 663,
+          "pct": 47.4
+        },
+        "exampleSentences": {
+          "total": 2077,
+          "withZh": 942,
+          "pct": 45.4
+        },
+        "phrases": {
+          "count": 0,
+          "pct": 0.0,
+          "coursePhraseCount": 12
+        },
+        "synonyms": {
+          "count": 368,
+          "pct": 26.3
+        },
+        "pitch": {
+          "applicable": false,
+          "note": "Spanish is not a tone language; lexical stress is carried by IPA / rule-derived stress mark"
+        },
+        "provenance": {
+          "count": 1400,
+          "pct": 100.0
+        },
+        "perWordSrcObject": {
+          "count": 776,
+          "pct": 55.4
+        },
+        "perWordLicense": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "perWordReviewOrFieldProvenance": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "legacyWordsCounted": 624,
+        "grammarLessons": 6,
+        "readings": 3
+      },
+      "checks": [
+        {
+          "name": "primary_word_min",
+          "passed": false,
+          "detail": "1400 vs >= 4183"
+        },
+        {
+          "name": "grams_ge_12",
+          "passed": false,
+          "detail": "6 vs >= 12"
+        },
+        {
+          "name": "readings_ge_6",
+          "passed": false,
+          "detail": "3 vs >= 6"
+        },
+        {
+          "name": "course_phrases_min",
+          "passed": false,
+          "detail": "12 vs >= 53"
+        },
+        {
+          "name": "pos_ge_99_9",
+          "passed": true,
+          "detail": "1400/1400 = 100.0%"
+        },
+        {
+          "name": "zh_100",
+          "passed": true,
+          "detail": "1400/1400"
+        },
+        {
+          "name": "pron_ge_99",
+          "passed": true,
+          "detail": "rule-or-ipa 1400/1400 = 100.0%; IPA source-backed 766/1400 = 54.7%"
+        },
+        {
+          "name": "examples_100",
+          "passed": true,
+          "detail": "1400/1400"
+        },
+        {
+          "name": "forms_core_ge_99",
+          "passed": false,
+          "detail": "700/1294 = 54.1% (inflectable pos ['adj', 'noun', 'verb'])"
+        },
+        {
+          "name": "exampleZh_floor",
+          "passed": false,
+          "detail": "47.4% vs floor 48.3%"
+        },
+        {
+          "name": "phrases_floor",
+          "passed": false,
+          "detail": "0.0% vs floor 20.0%"
+        },
+        {
+          "name": "synonyms_floor",
+          "passed": false,
+          "detail": "26.3% vs floor 39.3%"
+        },
+        {
+          "name": "provenance_100",
+          "passed": true,
+          "detail": "1400/1400"
+        }
+      ]
+    },
+    {
+      "id": "es-advanced",
+      "title": "西语进阶 · 中高级表达",
+      "stage": "B2 中高级",
+      "typeInBundle": null,
+      "vocabOnly": true,
+      "roleAssignedByVerifier": "wordbook",
+      "level": "B2",
+      "countsInKpi": true,
+      "entry": "web/es-word.html",
+      "metrics": {
+        "uniqueWords": 1300,
+        "wordsInGroupsRaw": 1300,
+        "text": {
+          "count": 1300,
+          "pct": 100.0
+        },
+        "pos": {
+          "count": 1300,
+          "pct": 100.0
+        },
+        "zh": {
+          "count": 1300,
+          "pct": 100.0
+        },
+        "pronRuleOrIpa": {
+          "count": 1300,
+          "pct": 100.0,
+          "ipaSourceBacked": 1288,
+          "ipaPct": 99.1,
+          "note": "legacy/new words without IPA use adapter rule-derived syllable+stress (unverified rule derivation)"
+        },
+        "formsCore": {
+          "count": 1224,
+          "posDenominator": 1248,
+          "pct": 98.1,
+          "posSet": [
+            "adj",
+            "noun",
+            "verb"
+          ]
+        },
+        "formsExtended": {
+          "count": 1224,
+          "posDenominator": 1253,
+          "pct": 97.7,
+          "posSet": [
+            "adj",
+            "art",
+            "noun",
+            "num",
+            "pron",
+            "verb"
+          ]
+        },
+        "formsAnyWord": 1224,
+        "examples": {
+          "count": 1300,
+          "pct": 100.0
+        },
+        "exampleZh": {
+          "count": 391,
+          "pct": 30.1
+        },
+        "exampleSentences": {
+          "total": 2312,
+          "withZh": 557,
+          "pct": 24.1
+        },
+        "phrases": {
+          "count": 0,
+          "pct": 0.0,
+          "coursePhraseCount": 0
+        },
+        "synonyms": {
+          "count": 558,
+          "pct": 42.9
+        },
+        "pitch": {
+          "applicable": false,
+          "note": "Spanish is not a tone language; lexical stress is carried by IPA / rule-derived stress mark"
+        },
+        "provenance": {
+          "count": 1300,
+          "pct": 100.0
+        },
+        "perWordSrcObject": {
+          "count": 1300,
+          "pct": 100.0
+        },
+        "perWordLicense": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "perWordReviewOrFieldProvenance": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "legacyWordsCounted": 0,
+        "grammarLessons": 0,
+        "readings": 0
+      },
+      "checks": [
+        {
+          "name": "wordbook_word_min",
+          "passed": true,
+          "detail": "1300 vs >= 1153"
+        },
+        {
+          "name": "pos_ge_99_9",
+          "passed": true,
+          "detail": "1300/1300 = 100.0%"
+        },
+        {
+          "name": "zh_100",
+          "passed": true,
+          "detail": "1300/1300"
+        },
+        {
+          "name": "pron_ge_99",
+          "passed": true,
+          "detail": "rule-or-ipa 1300/1300 = 100.0%; IPA source-backed 1288/1300 = 99.1%"
+        },
+        {
+          "name": "examples_100",
+          "passed": true,
+          "detail": "1300/1300"
+        },
+        {
+          "name": "forms_core_ge_99",
+          "passed": false,
+          "detail": "1224/1248 = 98.1% (inflectable pos ['adj', 'noun', 'verb'])"
+        },
+        {
+          "name": "exampleZh_floor",
+          "passed": false,
+          "detail": "30.1% vs floor 33.2%"
+        },
+        {
+          "name": "phrases_floor",
+          "passed": false,
+          "detail": "0.0% vs floor 11.5%"
+        },
+        {
+          "name": "synonyms_floor",
+          "passed": true,
+          "detail": "42.9% vs floor 33.8%"
+        },
+        {
+          "name": "provenance_100",
+          "passed": true,
+          "detail": "1300/1300"
+        }
+      ]
+    },
+    {
+      "id": "es-master",
+      "title": "西语高阶 · 流利表达",
+      "stage": "C1 高级",
+      "typeInBundle": null,
+      "vocabOnly": true,
+      "roleAssignedByVerifier": "wordbook",
+      "level": "C1",
+      "countsInKpi": true,
+      "entry": "web/es-word.html",
+      "metrics": {
+        "uniqueWords": 1900,
+        "wordsInGroupsRaw": 1900,
+        "text": {
+          "count": 1900,
+          "pct": 100.0
+        },
+        "pos": {
+          "count": 1900,
+          "pct": 100.0
+        },
+        "zh": {
+          "count": 1900,
+          "pct": 100.0
+        },
+        "pronRuleOrIpa": {
+          "count": 1900,
+          "pct": 100.0,
+          "ipaSourceBacked": 1860,
+          "ipaPct": 97.9,
+          "note": "legacy/new words without IPA use adapter rule-derived syllable+stress (unverified rule derivation)"
+        },
+        "formsCore": {
+          "count": 1770,
+          "posDenominator": 1827,
+          "pct": 96.9,
+          "posSet": [
+            "adj",
+            "noun",
+            "verb"
+          ]
+        },
+        "formsExtended": {
+          "count": 1770,
+          "posDenominator": 1833,
+          "pct": 96.6,
+          "posSet": [
+            "adj",
+            "art",
+            "noun",
+            "num",
+            "pron",
+            "verb"
+          ]
+        },
+        "formsAnyWord": 1770,
+        "examples": {
+          "count": 1900,
+          "pct": 100.0
+        },
+        "exampleZh": {
+          "count": 313,
+          "pct": 16.5
+        },
+        "exampleSentences": {
+          "total": 3184,
+          "withZh": 436,
+          "pct": 13.7
+        },
+        "phrases": {
+          "count": 0,
+          "pct": 0.0,
+          "coursePhraseCount": 0
+        },
+        "synonyms": {
+          "count": 786,
+          "pct": 41.4
+        },
+        "pitch": {
+          "applicable": false,
+          "note": "Spanish is not a tone language; lexical stress is carried by IPA / rule-derived stress mark"
+        },
+        "provenance": {
+          "count": 1900,
+          "pct": 100.0
+        },
+        "perWordSrcObject": {
+          "count": 1900,
+          "pct": 100.0
+        },
+        "perWordLicense": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "perWordReviewOrFieldProvenance": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "legacyWordsCounted": 0,
+        "grammarLessons": 0,
+        "readings": 0
+      },
+      "checks": [
+        {
+          "name": "wordbook_word_min",
+          "passed": true,
+          "detail": "1900 vs >= 1751"
+        },
+        {
+          "name": "pos_ge_99_9",
+          "passed": true,
+          "detail": "1900/1900 = 100.0%"
+        },
+        {
+          "name": "zh_100",
+          "passed": true,
+          "detail": "1900/1900"
+        },
+        {
+          "name": "pron_ge_99",
+          "passed": true,
+          "detail": "rule-or-ipa 1900/1900 = 100.0%; IPA source-backed 1860/1900 = 97.9%"
+        },
+        {
+          "name": "examples_100",
+          "passed": true,
+          "detail": "1900/1900"
+        },
+        {
+          "name": "forms_core_ge_99",
+          "passed": false,
+          "detail": "1770/1827 = 96.9% (inflectable pos ['adj', 'noun', 'verb'])"
+        },
+        {
+          "name": "exampleZh_floor",
+          "passed": false,
+          "detail": "16.5% vs floor 33.8%"
+        },
+        {
+          "name": "phrases_floor",
+          "passed": false,
+          "detail": "0.0% vs floor 10.9%"
+        },
+        {
+          "name": "synonyms_floor",
+          "passed": true,
+          "detail": "41.4% vs floor 35.9%"
+        },
+        {
+          "name": "provenance_100",
+          "passed": true,
+          "detail": "1900/1900"
+        }
+      ]
+    },
+    {
+      "id": "es-all",
+      "title": "西语综合 · 全部内容",
+      "stage": "综合 · 全阶段",
+      "typeInBundle": null,
+      "vocabOnly": false,
+      "roleAssignedByVerifier": "extension",
+      "level": "all",
+      "countsInKpi": false,
+      "entry": "web/es-word.html",
+      "metrics": {
+        "uniqueWords": 6000,
+        "wordsInGroupsRaw": 6000,
+        "text": {
+          "count": 6000,
+          "pct": 100.0
+        },
+        "pos": {
+          "count": 6000,
+          "pct": 100.0
+        },
+        "zh": {
+          "count": 6000,
+          "pct": 100.0
+        },
+        "pronRuleOrIpa": {
+          "count": 6000,
+          "pct": 100.0,
+          "ipaSourceBacked": 4066,
+          "ipaPct": 67.8,
+          "note": "legacy/new words without IPA use adapter rule-derived syllable+stress (unverified rule derivation)"
+        },
+        "formsCore": {
+          "count": 3764,
+          "posDenominator": 5550,
+          "pct": 67.8,
+          "posSet": [
+            "adj",
+            "noun",
+            "verb"
+          ]
+        },
+        "formsExtended": {
+          "count": 3764,
+          "posDenominator": 5630,
+          "pct": 66.9,
+          "posSet": [
+            "adj",
+            "art",
+            "noun",
+            "num",
+            "pron",
+            "verb"
+          ]
+        },
+        "formsAnyWord": 3764,
+        "examples": {
+          "count": 6000,
+          "pct": 100.0
+        },
+        "exampleZh": {
+          "count": 2471,
+          "pct": 41.2
+        },
+        "exampleSentences": {
+          "total": 9125,
+          "withZh": 3187,
+          "pct": 34.9
+        },
+        "phrases": {
+          "count": 0,
+          "pct": 0.0,
+          "coursePhraseCount": 0
+        },
+        "synonyms": {
+          "count": 1778,
+          "pct": 29.6
+        },
+        "pitch": {
+          "applicable": false,
+          "note": "Spanish is not a tone language; lexical stress is carried by IPA / rule-derived stress mark"
+        },
+        "provenance": {
+          "count": 6000,
+          "pct": 100.0
+        },
+        "perWordSrcObject": {
+          "count": 4128,
+          "pct": 68.8
+        },
+        "perWordLicense": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "perWordReviewOrFieldProvenance": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "legacyWordsCounted": 1872,
+        "grammarLessons": 30,
+        "readings": 9
+      },
+      "checks": []
+    }
+  ],
+  "setAlgebra": {
+    "overlaps": {
+      "starter_foundation": 0,
+      "starter_practical": 0,
+      "foundation_practical": 0
+    },
+    "mainUnion": 2800,
+    "wordbooksFound": [
+      "es-advanced",
+      "es-master"
+    ],
+    "levelBooks": {
+      "A1": {
+        "minWords": 429,
+        "books": [],
+        "count": 0,
+        "words": [],
+        "passed": false
+      },
+      "A2": {
+        "minWords": 482,
+        "books": [],
+        "count": 0,
+        "words": [],
+        "passed": false
+      },
+      "B1": {
+        "minWords": 1255,
+        "books": [],
+        "count": 0,
+        "words": [],
+        "passed": false
+      },
+      "B2": {
+        "minWords": 1153,
+        "books": [
+          "es-advanced"
+        ],
+        "count": 1,
+        "words": [
+          1300
+        ],
+        "passed": true
+      },
+      "C1": {
+        "minWords": 1751,
+        "books": [
+          "es-master"
+        ],
+        "count": 1,
+        "words": [
+          1900
+        ],
+        "passed": true
+      }
+    }
+  },
+  "grammar": {
+    "total": 30,
+    "uniqueTitles": 30,
+    "structuralPass": 30,
+    "exercises": 30,
+    "items": [
+      {
+        "index": 0,
+        "title": "名词阴阳性",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 1,
+        "title": "动词变位 presente",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 2,
+        "title": "ser vs estar",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 3,
+        "title": "疑问与感叹符号",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 4,
+        "title": "简单过去时",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 5,
+        "title": "名词阴阳性与冠词",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 6,
+        "title": "主语代词与 ser / estar",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 7,
+        "title": "现在时 -ar / -er / -ir",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 8,
+        "title": "否定 no + 动词",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 9,
+        "title": "疑问词",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 10,
+        "title": "物主代词",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 11,
+        "title": "最近将来 ir a + 不定式",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 12,
+        "title": "人称代词与 ser / estar 基础",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 13,
+        "title": "规则现在时：-ar 动词",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 14,
+        "title": "规则 -er / -ir 动词与 tener, ir",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 15,
+        "title": "形容词的性与数：名词短语配合",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 16,
+        "title": "特殊疑问词与重音符号",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 17,
+        "title": "gustar 与 encantar 的特殊结构",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 18,
+        "title": "简单过去时 pretérito indefinido",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 19,
+        "title": "未完成过去时与简单过去时对比",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 20,
+        "title": "现在完成时 pretérito perfecto",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 21,
+        "title": "直接宾语与间接宾语代词",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 22,
+        "title": "比较级与最高级",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 23,
+        "title": "介词 por 与 para",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 24,
+        "title": "过去完成时 pluscuamperfecto",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 25,
+        "title": "条件式简单时 condicional simple",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 26,
+        "title": "虚拟式现在时 presente de subjuntivo",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 27,
+        "title": "被动 se 与无人称 se",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 28,
+        "title": "关系代词 que, quien, donde",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      },
+      {
+        "index": 29,
+        "title": "语篇连接词与叙事组织",
+        "structuralPass": true,
+        "exampleCount": 2,
+        "optionCount": 4
+      }
+    ]
+  },
+  "readings": {
+    "total": 9,
+    "uniqueTitles": 9,
+    "structuralPass": 2,
+    "questions": 9,
+    "items": [
+      {
+        "index": 0,
+        "title": "Mi día en la escuela",
+        "structuralPass": true,
+        "sentenceCount": 8,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      },
+      {
+        "index": 1,
+        "title": "Un fin de semana en la playa",
+        "structuralPass": true,
+        "sentenceCount": 8,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      },
+      {
+        "index": 2,
+        "title": "Una mañana en Sevilla",
+        "structuralPass": false,
+        "sentenceCount": 5,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      },
+      {
+        "index": 3,
+        "title": "En la cafetería de la esquina",
+        "structuralPass": false,
+        "sentenceCount": 5,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      },
+      {
+        "index": 4,
+        "title": "El mercado de los sábados",
+        "structuralPass": false,
+        "sentenceCount": 5,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      },
+      {
+        "index": 5,
+        "title": "En bicicleta al trabajo",
+        "structuralPass": false,
+        "sentenceCount": 5,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      },
+      {
+        "index": 6,
+        "title": "Una carta a un amigo",
+        "structuralPass": false,
+        "sentenceCount": 5,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      },
+      {
+        "index": 7,
+        "title": "Voluntariado en el barrio",
+        "structuralPass": false,
+        "sentenceCount": 5,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      },
+      {
+        "index": 8,
+        "title": "La entrevista de trabajo",
+        "structuralPass": false,
+        "sentenceCount": 5,
+        "allSentencesBilingual": true,
+        "optionCount": 4,
+        "explainMentionsSource": true
+      }
+    ]
+  },
+  "knownDefects": [
+    {
+      "word": "hambriento",
+      "pos": "adj",
+      "issue": "B2 new word core zh shows '真正的；恰好的' while en='very hungry, famished' and second sense='饥饿的；荒年的' — automated mapping alignment defect, not human-verified"
+    },
+    {
+      "word": "hola",
+      "pos": "interj",
+      "issue": "multi-POS mapping row '感叹词（英汉映射）喂, 嘿' originates from ECDICT English-Chinese mapping; marked as reference/unverified only"
+    }
+  ],
+  "deterministicSampleListing": {
+    "es-starter": {
+      "seed": 20261218,
+      "sampleSize": 30,
+      "population": 650,
+      "items": [
+        {
+          "text": "río",
+          "pos": "noun",
+          "zh": "河；江",
+          "en": "river"
+        },
+        {
+          "text": "tres",
+          "pos": "num",
+          "zh": "三",
+          "en": "three"
+        },
+        {
+          "text": "agujero",
+          "pos": "noun",
+          "zh": "孔；洞；穴",
+          "en": "hole"
+        },
+        {
+          "text": "prisa",
+          "pos": "noun",
+          "zh": "匆忙；急忙；速率",
+          "en": "haste"
+        },
+        {
+          "text": "cámara",
+          "pos": "noun",
+          "zh": "照相机；摄影机；密谈室",
+          "en": "camera"
+        },
+        {
+          "text": "nunca",
+          "pos": "adv",
+          "zh": "从不；决不；从未",
+          "en": "never"
+        },
+        {
+          "text": "gracioso",
+          "pos": "adj",
+          "zh": "和蔼可亲的；友善的；亲切的",
+          "en": "affable"
+        },
+        {
+          "text": "enorme",
+          "pos": "adj",
+          "zh": "巨大的；庞大的",
+          "en": "enormous"
+        },
+        {
+          "text": "caballero",
+          "pos": "adj",
+          "zh": "骑士；骑手；爵士",
+          "en": "cavalier"
+        },
+        {
+          "text": "luz",
+          "pos": "noun",
+          "zh": "光；光亮；灯",
+          "en": "light"
+        },
+        {
+          "text": "barco",
+          "pos": "verb",
+          "zh": "树皮；吠声；吠",
+          "en": "bark"
+        },
+        {
+          "text": "contar",
+          "pos": "verb",
+          "zh": "计算；视为；计数",
+          "en": "count"
+        },
+        {
+          "text": "llorar",
+          "pos": "verb",
+          "zh": "叫声；哭声；大叫",
+          "en": "cry"
+        },
+        {
+          "text": "dejo",
+          "pos": "noun",
+          "zh": "重音；口音；特点",
+          "en": "accent"
+        },
+        {
+          "text": "sexo",
+          "pos": "noun",
+          "zh": "性别；性欲；区别...的性别",
+          "en": "sex"
+        },
+        {
+          "text": "profesional",
+          "pos": "adj",
+          "zh": "专业人才；专业的；职业的",
+          "en": "professional"
+        },
+        {
+          "text": "seis",
+          "pos": "num",
+          "zh": "六",
+          "en": "six"
+        },
+        {
+          "text": "malo",
+          "pos": "adj",
+          "zh": "坏；不良的",
+          "en": "bad"
+        },
+        {
+          "text": "ejército",
+          "pos": "noun",
+          "zh": "军队；陆军",
+          "en": "army"
+        },
+        {
+          "text": "peligro",
+          "pos": "noun",
+          "zh": "危险；威胁；冒...之险",
+          "en": "danger"
+        },
+        {
+          "text": "especial",
+          "pos": "adj",
+          "zh": "一项；个别项目；详细说明",
+          "en": "particular"
+        },
+        {
+          "text": "espacio",
+          "pos": "noun",
+          "zh": "房间；空位；场所",
+          "en": "room"
+        },
+        {
+          "text": "máquina",
+          "pos": "noun",
+          "zh": "引擎；发动机；机车",
+          "en": "engine"
+        },
+        {
+          "text": "cumpleaños",
+          "pos": "noun",
+          "zh": "生日",
+          "en": "birthday"
+        },
+        {
+          "text": "gato",
+          "pos": "noun",
+          "zh": "猫；恶妇；呕吐",
+          "en": "cat"
+        },
+        {
+          "text": "deber",
+          "pos": "noun",
+          "zh": "责任；关税；职务",
+          "en": "duty"
+        },
+        {
+          "text": "caballo",
+          "pos": "noun",
+          "zh": "马；骑兵；脚架",
+          "en": "horse"
+        },
+        {
+          "text": "médico",
+          "pos": "noun",
+          "zh": "医生；博士；授以博士学位",
+          "en": "doctor"
+        },
+        {
+          "text": "joven",
+          "pos": "adj",
+          "zh": "年轻的；无经验的；朝气蓬勃的",
+          "en": "young"
+        },
+        {
+          "text": "proteger",
+          "pos": "verb",
+          "zh": "防卫；保护；警戒",
+          "en": "protect"
+        }
+      ]
+    },
+    "es-foundation": {
+      "seed": 20261218,
+      "sampleSize": 30,
+      "population": 750,
+      "items": [
+        {
+          "text": "administración",
+          "pos": "noun",
+          "zh": "行政；管理；政府机关",
+          "en": "administration"
+        },
+        {
+          "text": "armario",
+          "pos": "noun",
+          "zh": "橱柜；内阁；内阁的",
+          "en": "cabinet"
+        },
+        {
+          "text": "registro",
+          "pos": "other",
+          "zh": "帐簿；记录；履历",
+          "en": "account book"
+        },
+        {
+          "text": "alegre",
+          "pos": "adj",
+          "zh": "快乐的；幸福的；愉快的",
+          "en": "happy"
+        },
+        {
+          "text": "quinto",
+          "pos": "num",
+          "zh": "第五；五分之一",
+          "en": "fifth"
+        },
+        {
+          "text": "violento",
+          "pos": "adj",
+          "zh": "尖锐的；敏锐的；激烈的",
+          "en": "acute"
+        },
+        {
+          "text": "empleado",
+          "pos": "noun",
+          "zh": "职员；员工；受雇人员",
+          "en": "employee"
+        },
+        {
+          "text": "estúpido",
+          "pos": "adj",
+          "zh": "愚蠢的；麻木的",
+          "en": "stupid"
+        },
+        {
+          "text": "producto",
+          "pos": "noun",
+          "zh": "产品；结果；乘积",
+          "en": "product"
+        },
+        {
+          "text": "futuro",
+          "pos": "noun",
+          "zh": "未来；将来",
+          "en": "future"
+        },
+        {
+          "text": "pesado",
+          "pos": "adj",
+          "zh": "累赘的；恼人的；繁重的",
+          "en": "burdensome"
+        },
+        {
+          "text": "autorización",
+          "pos": "noun",
+          "zh": "授权；许可",
+          "en": "authorization"
+        },
+        {
+          "text": "sombra",
+          "pos": "noun",
+          "zh": "阴影；荫；影子",
+          "en": "shadow"
+        },
+        {
+          "text": "actriz",
+          "pos": "noun",
+          "zh": "女演员",
+          "en": "actress"
+        },
+        {
+          "text": "cura",
+          "pos": "noun",
+          "zh": "治疗；待遇；处理",
+          "en": "treatment"
+        },
+        {
+          "text": "hueso",
+          "pos": "noun",
+          "zh": "骨头；骨；骨制品",
+          "en": "bone"
+        },
+        {
+          "text": "agencia",
+          "pos": "noun",
+          "zh": "代理机构；经销商；中介",
+          "en": "agency"
+        },
+        {
+          "text": "lavar",
+          "pos": "verb",
+          "zh": "洗；洗涤；冲洗",
+          "en": "wash"
+        },
+        {
+          "text": "andar",
+          "pos": "verb",
+          "zh": "三月；进行；行军",
+          "en": "march"
+        },
+        {
+          "text": "región",
+          "pos": "noun",
+          "zh": "区域；地带；地区",
+          "en": "region"
+        },
+        {
+          "text": "dónde",
+          "pos": "adv",
+          "zh": "哪里",
+          "en": "where"
+        },
+        {
+          "text": "exactamente",
+          "pos": "adv",
+          "zh": "确切地；精确地",
+          "en": "exactly"
+        },
+        {
+          "text": "tratado",
+          "pos": "noun",
+          "zh": "条约；谈判",
+          "en": "treaty"
+        },
+        {
+          "text": "cubrir",
+          "pos": "verb",
+          "zh": "盖子；封面；藉口",
+          "en": "cover"
+        },
+        {
+          "text": "personal",
+          "pos": "noun",
+          "zh": "人员；人事部门",
+          "en": "personnel, staff"
+        },
+        {
+          "text": "alguno",
+          "pos": "pron",
+          "zh": "某个；一些",
+          "en": "someone"
+        },
+        {
+          "text": "asumir",
+          "pos": "verb",
+          "zh": "猜测；臆测；假定",
+          "en": "guess"
+        },
+        {
+          "text": "derecha",
+          "pos": "noun",
+          "zh": "右边",
+          "en": "right"
+        },
+        {
+          "text": "importar",
+          "pos": "verb",
+          "zh": "有关系",
+          "en": "to matter, to be important [with a ‘someone’]"
+        },
+        {
+          "text": "recientemente",
+          "pos": "adv",
+          "zh": "最近",
+          "en": "recently"
+        }
+      ]
+    },
+    "es-practical": {
+      "seed": 20261218,
+      "sampleSize": 30,
+      "population": 1400,
+      "items": [
+        {
+          "text": "solitario",
+          "pos": "noun",
+          "zh": "单人纸牌戏",
+          "en": "solitaire"
+        },
+        {
+          "text": "disfraz",
+          "pos": "noun",
+          "zh": "假面目；假装",
+          "en": "disguise"
+        },
+        {
+          "text": "boleto",
+          "pos": "noun",
+          "zh": "票；券",
+          "en": "ticket"
+        },
+        {
+          "text": "postal",
+          "pos": "noun",
+          "zh": "明信片",
+          "en": "picturepostcard"
+        },
+        {
+          "text": "automóvil",
+          "pos": "noun",
+          "zh": "汽车；客车",
+          "en": "car"
+        },
+        {
+          "text": "fama",
+          "pos": "noun",
+          "zh": "名望；名声",
+          "en": "fame"
+        },
+        {
+          "text": "plazo",
+          "pos": "noun",
+          "zh": "时期；节段",
+          "en": "period, phase"
+        },
+        {
+          "text": "ingenuo",
+          "pos": "adj",
+          "zh": "不狡猾的；诚实的；无害的",
+          "en": "guileless"
+        },
+        {
+          "text": "eternidad",
+          "pos": "noun",
+          "zh": "永远；来世",
+          "en": "eternity"
+        },
+        {
+          "text": "disculpar",
+          "pos": "verb",
+          "zh": "原谅；申辩",
+          "en": "to excuse, forgive, pardon"
+        },
+        {
+          "text": "interna",
+          "pos": "adj",
+          "zh": "内部的；内心的；内部",
+          "en": "inner"
+        },
+        {
+          "text": "tasa",
+          "pos": "noun",
+          "zh": "评估；估定；评定的款额",
+          "en": "assessment"
+        },
+        {
+          "text": "leer",
+          "pos": "verb",
+          "zh": "读",
+          "en": "to read"
+        },
+        {
+          "text": "cuna",
+          "pos": "noun",
+          "zh": "摇篮；发祥地；孩提时代",
+          "en": "cradle"
+        },
+        {
+          "text": "despacio",
+          "pos": "adv",
+          "zh": "慢慢地；迟缓地",
+          "en": "slowly"
+        },
+        {
+          "text": "susto",
+          "pos": "noun",
+          "zh": "惊骇；吃惊",
+          "en": "fright"
+        },
+        {
+          "text": "cafetería",
+          "pos": "noun",
+          "zh": "加拿大武装部队；成本加运费价格",
+          "en": "café, coffee shop, coffeehouse"
+        },
+        {
+          "text": "porno",
+          "pos": "noun",
+          "zh": "色情描写；黄色书刊",
+          "en": "porn, pornography"
+        },
+        {
+          "text": "descubrimiento",
+          "pos": "noun",
+          "zh": "发现；被发现的事物",
+          "en": "discovery"
+        },
+        {
+          "text": "mental",
+          "pos": "adj",
+          "zh": "心智的；精神病的",
+          "en": "mental"
+        },
+        {
+          "text": "ejemplo",
+          "pos": "noun",
+          "zh": "例子；样本",
+          "en": "example"
+        },
+        {
+          "text": "ochenta",
+          "pos": "num",
+          "zh": "八十；八十个",
+          "en": "eighty"
+        },
+        {
+          "text": "curiosidad",
+          "pos": "noun",
+          "zh": "好奇心；新奇的事物",
+          "en": "curiosity"
+        },
+        {
+          "text": "operación",
+          "pos": "noun",
+          "zh": "操作；动作",
+          "en": "operation"
+        },
+        {
+          "text": "aficionado",
+          "pos": "adj",
+          "zh": "业余爱好者；外行；爱好者",
+          "en": "amateur"
+        },
+        {
+          "text": "luis",
+          "pos": "noun",
+          "zh": "路易斯",
+          "en": "louis"
+        },
+        {
+          "text": "investigar",
+          "pos": "verb",
+          "zh": "调查；审查",
+          "en": "to investigate, to research"
+        },
+        {
+          "text": "tienda",
+          "pos": "noun",
+          "zh": "商店",
+          "en": "shop"
+        },
+        {
+          "text": "bendición",
+          "pos": "noun",
+          "zh": "祝福",
+          "en": "blessing"
+        },
+        {
+          "text": "poli",
+          "pos": "noun",
+          "zh": "警官",
+          "en": "cop"
+        }
+      ]
+    },
+    "es-advanced": {
+      "seed": 20261218,
+      "sampleSize": 30,
+      "population": 1300,
+      "items": [
+        {
+          "text": "templar",
+          "pos": "verb",
+          "zh": "使回火；锻炼",
+          "en": "to temper"
+        },
+        {
+          "text": "distribución",
+          "pos": "noun",
+          "zh": "分配",
+          "en": "distribution"
+        },
+        {
+          "text": "mercancía",
+          "pos": "noun",
+          "zh": "物品；器具",
+          "en": "ware, merchandise"
+        },
+        {
+          "text": "congelador",
+          "pos": "noun",
+          "zh": "冰库；冰箱",
+          "en": "freezer"
+        },
+        {
+          "text": "grieta",
+          "pos": "noun",
+          "zh": "裂缝；爆裂声",
+          "en": "crack, chink, crevice"
+        },
+        {
+          "text": "difunto",
+          "pos": "adj",
+          "zh": "已故的",
+          "en": "deceased"
+        },
+        {
+          "text": "desnudar",
+          "pos": "verb",
+          "zh": "使脱衣服；暴露",
+          "en": "to undress, strip"
+        },
+        {
+          "text": "rival",
+          "pos": "adj",
+          "zh": "竞争的",
+          "en": "rival"
+        },
+        {
+          "text": "miseria",
+          "pos": "noun",
+          "zh": "痛苦；悲惨",
+          "en": "misery"
+        },
+        {
+          "text": "intervenir",
+          "pos": "verb",
+          "zh": "插入；调停",
+          "en": "to intervene"
+        },
+        {
+          "text": "probabilidad",
+          "pos": "noun",
+          "zh": "可能性；或然率",
+          "en": "probability"
+        },
+        {
+          "text": "pasaje",
+          "pos": "noun",
+          "zh": "通过；逝去",
+          "en": "passing, crossing"
+        },
+        {
+          "text": "sabiduría",
+          "pos": "noun",
+          "zh": "智慧；明智行为",
+          "en": "wisdom"
+        },
+        {
+          "text": "audaz",
+          "pos": "adj",
+          "zh": "大胆的；鲁莽的",
+          "en": "audacious, bold, daring"
+        },
+        {
+          "text": "observación",
+          "pos": "noun",
+          "zh": "观察；注意",
+          "en": "observation"
+        },
+        {
+          "text": "género",
+          "pos": "noun",
+          "zh": "种类；性质",
+          "en": "kind"
+        },
+        {
+          "text": "tumbar",
+          "pos": "verb",
+          "zh": "敲击；互撞",
+          "en": "to knock over, tip"
+        },
+        {
+          "text": "complicar",
+          "pos": "verb",
+          "zh": "弄复杂；使错综",
+          "en": "to complicate"
+        },
+        {
+          "text": "marcial",
+          "pos": "adj",
+          "zh": "战争的；军事的",
+          "en": "martial"
+        },
+        {
+          "text": "altar",
+          "pos": "noun",
+          "zh": "圣坛；祭坛",
+          "en": "altar"
+        },
+        {
+          "text": "múltiple",
+          "pos": "adj",
+          "zh": "多样的；许多的",
+          "en": "multiple"
+        },
+        {
+          "text": "gabinete",
+          "pos": "noun",
+          "zh": "橱柜；内阁",
+          "en": "cabinet"
+        },
+        {
+          "text": "jorge",
+          "pos": "noun",
+          "zh": "金龟",
+          "en": "cockchafer"
+        },
+        {
+          "text": "deprimente",
+          "pos": "adj",
+          "zh": "抑压的；沉闷的",
+          "en": "depressing"
+        },
+        {
+          "text": "sobreviviente",
+          "pos": "noun",
+          "zh": "生还者；幸存者",
+          "en": "survivor"
+        },
+        {
+          "text": "ético",
+          "pos": "adj",
+          "zh": "伦理的；民族的",
+          "en": "ethical"
+        },
+        {
+          "text": "obligación",
+          "pos": "noun",
+          "zh": "义务；责任",
+          "en": "obligation"
+        },
+        {
+          "text": "filosofía",
+          "pos": "noun",
+          "zh": "哲学；人生观",
+          "en": "philosophy"
+        },
+        {
+          "text": "pretender",
+          "pos": "verb",
+          "zh": "计划；打算",
+          "en": "to intend, to aim"
+        },
+        {
+          "text": "simón",
+          "pos": "noun",
+          "zh": "乘用马；出租马车",
+          "en": "hackney cab"
+        }
+      ]
+    },
+    "es-master": {
+      "seed": 20261218,
+      "sampleSize": 30,
+      "population": 1900,
+      "items": [
+        {
+          "text": "infante",
+          "pos": "noun",
+          "zh": "婴儿；儿童",
+          "en": "infant"
+        },
+        {
+          "text": "nobel",
+          "pos": "noun",
+          "zh": "诺贝尔",
+          "en": "Nobel Prize"
+        },
+        {
+          "text": "instructor",
+          "pos": "noun",
+          "zh": "教员；讲师",
+          "en": "instructor, teacher"
+        },
+        {
+          "text": "reportar",
+          "pos": "verb",
+          "zh": "报告；汇报",
+          "en": "to report"
+        },
+        {
+          "text": "envejecer",
+          "pos": "verb",
+          "zh": "得到；获得",
+          "en": "to get old"
+        },
+        {
+          "text": "renovación",
+          "pos": "noun",
+          "zh": "革新；刷新",
+          "en": "renovation, renewal"
+        },
+        {
+          "text": "creciente",
+          "pos": "adj",
+          "zh": "新月形的；逐渐增加的",
+          "en": "increasing, growing"
+        },
+        {
+          "text": "conducción",
+          "pos": "noun",
+          "zh": "赶；操纵",
+          "en": "driving"
+        },
+        {
+          "text": "malestar",
+          "pos": "noun",
+          "zh": "不安",
+          "en": "unease"
+        },
+        {
+          "text": "procurador",
+          "pos": "noun",
+          "zh": "代理人；律师",
+          "en": "attorney, agent, procurator"
+        },
+        {
+          "text": "tai",
+          "pos": "noun",
+          "zh": "泰国国际航空公司",
+          "en": "Tai"
+        },
+        {
+          "text": "peluquero",
+          "pos": "noun",
+          "zh": "理发师",
+          "en": "barber, hairdresser"
+        },
+        {
+          "text": "cepillar",
+          "pos": "verb",
+          "zh": "刷",
+          "en": "to brush"
+        },
+        {
+          "text": "gruñón",
+          "pos": "noun",
+          "zh": "脾气的发作；坏脾气",
+          "en": "grouch, grump, grumbler"
+        },
+        {
+          "text": "aparentar",
+          "pos": "verb",
+          "zh": "假装；伪称",
+          "en": "to pretend, feign, front"
+        },
+        {
+          "text": "maratón",
+          "pos": "noun",
+          "zh": "马拉松；耐力的考验",
+          "en": "marathon"
+        },
+        {
+          "text": "hit",
+          "pos": "noun",
+          "zh": "打击；打",
+          "en": "hit"
+        },
+        {
+          "text": "fregar",
+          "pos": "verb",
+          "zh": "洗；洗涤",
+          "en": "to wash"
+        },
+        {
+          "text": "bromista",
+          "pos": "noun",
+          "zh": "诙谐者；家伙",
+          "en": "joker, one who jokes"
+        },
+        {
+          "text": "inversor",
+          "pos": "noun",
+          "zh": "投资者",
+          "en": "investor"
+        },
+        {
+          "text": "ticket",
+          "pos": "noun",
+          "zh": "票；券",
+          "en": "ticket"
+        },
+        {
+          "text": "equivocación",
+          "pos": "noun",
+          "zh": "错误；过失",
+          "en": "error, mistake, slip"
+        },
+        {
+          "text": "ingle",
+          "pos": "noun",
+          "zh": "腹股沟；交叉拱",
+          "en": "groin"
+        },
+        {
+          "text": "serenidad",
+          "pos": "noun",
+          "zh": "宁静；沉着",
+          "en": "serenity"
+        },
+        {
+          "text": "litera",
+          "pos": "noun",
+          "zh": "铺位；废话",
+          "en": "bunk bed"
+        },
+        {
+          "text": "recetar",
+          "pos": "verb",
+          "zh": "规定；指定",
+          "en": "to prescribe"
+        },
+        {
+          "text": "revivir",
+          "pos": "verb",
+          "zh": "使苏醒；使复兴",
+          "en": "to revive"
+        },
+        {
+          "text": "magdalena",
+          "pos": "noun",
+          "zh": "马德琳",
+          "en": "madeleine"
+        },
+        {
+          "text": "altavoz",
+          "pos": "noun",
+          "zh": "扩音器；喇叭",
+          "en": "loudspeaker, speaker"
+        },
+        {
+          "text": "complicación",
+          "pos": "noun",
+          "zh": "复杂化；复杂情况",
+          "en": "complication"
+        }
+      ]
+    }
+  },
+  "noteOnSampling": "Sample listing is deterministic random selection only; it is NOT a human accuracy review or sign-off.",
+  "gates": {
+    "three_primary_books_present": {
+      "passed": true,
+      "detail": "es-starter/es-foundation/es-practical present"
+    },
+    "primary_sets_pairwise_disjoint": {
+      "passed": true,
+      "detail": "{\"starter_foundation\": 0, \"starter_practical\": 0, \"foundation_practical\": 0}"
+    },
+    "primary_sizes_ge_453_506_4183": {
+      "passed": false,
+      "detail": "650/750/1400"
+    },
+    "primary_union_ge_5142": {
+      "passed": false,
+      "detail": "2800 vs >= 5142"
+    },
+    "five_independent_graded_wordbooks": {
+      "passed": false,
+      "detail": "only es-advanced(B2,1300) and es-master(C1,1900) exist; A1/A2/B1 wordbooks missing; bundle books lack explicit type field"
+    },
+    "book_type_explicit_primary_wordbook_extension": {
+      "passed": false,
+      "detail": "bundle books have no 'type' field (only vocabOnly flag on es-advanced/es-master); es-all not explicitly typed extension"
+    },
+    "all_books_field_thresholds": {
+      "passed": false,
+      "detail": "32/59 book checks passed"
+    },
+    "grammar_ge_12_each_and_36_unique": {
+      "passed": false,
+      "detail": "total 30; per primary book {'es-starter': 18, 'es-foundation': 6, 'es-practical': 6}"
+    },
+    "grammar_lesson_structural_min": {
+      "passed": true,
+      "detail": "30/30"
+    },
+    "readings_ge_6_each_and_18_unique": {
+      "passed": false,
+      "detail": "total 9; per primary book {'es-starter': 4, 'es-foundation': 2, 'es-practical': 3}"
+    },
+    "reading_structural_min": {
+      "passed": false,
+      "detail": "2/9"
+    },
+    "all_words_per_word_provenance": {
+      "passed": true,
+      "detail": "6000/6000 provenance strings"
+    },
+    "per_word_source_license_review_fields": {
+      "passed": false,
+      "detail": "legacy 1872 words have prose provenance only (no structured src/license/reviewStatus); 4128 new words have src/provenance; no per-word reviewStatus/fieldProvenance/license fields"
+    },
+    "human_review_completed": {
+      "passed": false,
+      "detail": "no independent human reviewer signature/reviewedBy/reviewedAt/checklist/issueCount/verdict for original curriculum words/grammar/readings; automated generation cannot substitute"
+    },
+    "human_sampling_accuracy_review": {
+      "passed": false,
+      "detail": "§5.2 stratified accuracy sampling not performed by a qualified human; known auto-mapping defect 'hambriento' shows accuracy gate cannot pass"
+    }
+  },
+  "r4Pass": false,
+  "verdict": "R4 未达标（多项硬门槛未满足，详见 gates / books[].checks）"
+}

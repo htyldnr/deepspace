@@ -1,0 +1,458 @@
+/*
+ * Theme pack: 包豪斯 · 柏林几何 (bauhaus-berlin).
+ * Activated by the shared runtime's data-theme-pack attribute, never by a
+ * language branch in page logic. Backdrop and motifs stay inert and behind UI.
+ */
+html[data-theme-pack="bauhaus-berlin"]{
+  --font-de:"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --font:var(--font-de);
+  --de-red:#c53a2b;
+  --de-blue:#2c5d8f;
+  --de-yellow:#d9a21b;
+  --de-paper-fill:#fffaf0;
+  --de-ink-fill:#1d1b18;
+  --de-backdrop-opacity:.95;
+  --de-page-bg:
+    radial-gradient(42% 36% at 92% 0%,rgba(197,58,43,.15),transparent 70%),
+    radial-gradient(38% 34% at 2% 98%,rgba(44,93,143,.14),transparent 72%),
+    linear-gradient(178deg,#f4efe4 0%,#fbf7ee 52%,#efe8d9 100%);
+  --bg:#f1ebde; --bg-2:#fbf7ee;
+  --ink:#1b1a17; --ink-2:#33302a; --ink-3:#57524a; --ink-4:#6b655b;
+  --brand:#b23124; --brand-lift:#d04b36; --gold:#9a6c10; --gold-soft:#7f590b;
+  --line:rgba(50,44,34,.14); --line-2:rgba(50,44,34,.24); --line-3:rgba(50,44,34,.42);
+  --surface-1:rgba(255,252,246,.74); --surface-2:rgba(255,253,248,.94); --surface-3:rgba(178,49,36,.12);
+  --gold-wash:rgba(217,162,27,.22); --focus-ring:0 0 0 3px rgba(44,93,143,.35);
+  --paper:#fffaf0; --paper-2:#f6eee0; --paper-ink:#1b1a17; --paper-ink-2:#33302a; --paper-ink-3:#57524a; --paper-ink-4:#6b655b;
+  --paper-line:#d9cdb9; --paper-edge:#b9a98f; --stamp:#9f2f23; --danger:#a62d21; --ok:#24664d;
+  --ok-bg:#e3f2ea; --ok-bd:#86c3a7; --ok-ink:#184a38; --bad-bg:#f9e2dc; --bad-bd:#dd9a8f; --bad-ink:#6f1d14;
+  --pos-noun:#9e2f24; --pos-verb:#245f46; --pos-adj:#8c6110;
+  --foil-1:#d8543f; --foil-2:#8f251d; --foil-3:#1d2c3b; --seal:#8f251d;
+  --opening-bg:#121417;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.9) inset,0 18px 40px -28px rgba(42,34,22,.42),0 4px 10px -6px rgba(42,34,22,.14);
+  --shadow-float:0 28px 56px -30px rgba(42,34,22,.48),0 10px 22px -14px rgba(42,34,22,.26);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.8) inset,0 6px 12px -8px rgba(42,34,22,.38);
+  --sky-glow:none; --dot-art:none;
+}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"]{
+  --de-red:#e46552;
+  --de-blue:#7aa8d8;
+  --de-yellow:#e6bb4d;
+  --de-paper-fill:#2d2b2f;
+  --de-ink-fill:#f2ede3;
+  --de-backdrop-opacity:.86;
+  --de-page-bg:
+    radial-gradient(44% 38% at 90% 0%,rgba(228,101,82,.16),transparent 70%),
+    radial-gradient(40% 36% at 2% 98%,rgba(122,168,216,.14),transparent 72%),
+    linear-gradient(178deg,#121417 0%,#1b1d21 54%,#101215 100%);
+  --bg:#121417; --bg-2:#1b1d21;
+  --ink:#f3efe6; --ink-2:#ddd6c8; --ink-3:#b8b0a2; --ink-4:#a09787;
+  --brand:#e46552; --brand-lift:#f28c79; --gold:#e6bb4d; --gold-soft:#f2ce75;
+  --line:rgba(243,239,230,.13); --line-2:rgba(243,239,230,.24); --line-3:rgba(243,239,230,.40);
+  --surface-1:rgba(31,32,36,.72); --surface-2:rgba(38,39,44,.92); --surface-3:rgba(228,101,82,.18);
+  --gold-wash:rgba(230,187,77,.16); --focus-ring:0 0 0 3px rgba(122,168,216,.45);
+  --paper:#1e1f23; --paper-2:#17181b; --paper-ink:#f3efe6; --paper-ink-2:#ddd6c8; --paper-ink-3:#b8b0a2; --paper-ink-4:#a09787;
+  --paper-line:rgba(236,226,208,.22); --paper-edge:rgba(236,226,208,.4); --stamp:#f0c66b; --danger:#ff9d8f; --ok:#6bd4ae;
+  --ok-bg:rgba(107,212,174,.13); --ok-bd:rgba(107,212,174,.44); --ok-ink:#c3f5e2; --bad-bg:rgba(244,120,104,.16); --bad-bd:rgba(244,120,104,.5); --bad-ink:#ffd4cc;
+  --pos-noun:#f49b89; --pos-verb:#79d5b3; --pos-adj:#eac679;
+  --foil-1:#ef8a76; --foil-2:#a6372a; --foil-3:#1a2735; --seal:#a6372a;
+  --opening-bg:#0e0f11;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 52px -28px rgba(0,0,0,.86),0 6px 16px -10px rgba(0,0,0,.64);
+  --shadow-float:0 34px 68px -30px rgba(0,0,0,.92),0 10px 24px -14px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px -8px rgba(0,0,0,.8);
+  --sky-glow:none; --dot-art:none;
+}
+html[data-theme-pack="bauhaus-berlin"] body{
+  background:var(--de-page-bg);
+  background-attachment:fixed;
+}
+
+/* ---------- inert experience layer ---------- */
+.ds-experience{
+  position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+  user-select:none; -webkit-user-select:none; contain:strict;
+}
+.ds-experience__backdrop{position:absolute;inset:0;opacity:var(--de-backdrop-opacity,.95);transition:opacity .35s ease}
+.ds-experience__backdrop svg{display:block;width:100%;height:100%}
+.de-backdrop-geo .de-bg-grid{stroke:var(--de-ink-fill);stroke-opacity:.055;stroke-width:1}
+.de-backdrop-geo .de-bg-circle{stroke:var(--de-red);stroke-opacity:.24;stroke-width:2}
+.de-backdrop-geo .de-bg-circle.de-bg-thin{stroke-width:1;stroke-opacity:.18}
+.de-backdrop-geo .de-bg-square{stroke:var(--de-blue);stroke-opacity:.22;stroke-width:2}
+.de-backdrop-geo .de-bg-triangle{stroke:var(--de-ink-fill);stroke-opacity:.12;stroke-width:2}
+.de-backdrop-geo .de-bg-bar{stroke:var(--de-yellow);stroke-opacity:.32;stroke-width:6}
+.de-backdrop-geo .de-bg-fill-blue{fill:var(--de-blue);fill-opacity:.2;stroke:none}
+.de-backdrop-geo .de-bg-fill-red{fill:var(--de-red);fill-opacity:.24;stroke:none}
+.de-backdrop-geo .de-bg-fill-yellow{fill:var(--de-yellow);fill-opacity:.3;stroke:none}
+.ds-experience__motif{
+  position:absolute;left:var(--x,50%);top:0;display:block;width:var(--s,12px);height:var(--s,12px);
+  color:var(--de-red,#c53a2b);opacity:.34;will-change:transform;
+  animation:de-geo-drift var(--dur,28s) linear var(--d,0s) infinite;
+}
+.ds-experience__motif:nth-of-type(3n){color:var(--de-blue,#2c5d8f);opacity:.3}
+.ds-experience__motif:nth-of-type(3n+1){color:var(--de-yellow,#d9a21b);opacity:.38}
+.ds-experience__motif svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes de-geo-drift{
+  0%{transform:translate3d(0,-12vh,0) rotate(0deg)}
+  35%{transform:translate3d(3vw,34vh,0) rotate(80deg)}
+  70%{transform:translate3d(-2.5vw,74vh,0) rotate(190deg)}
+  100%{transform:translate3d(3vw,114vh,0) rotate(280deg)}
+}
+html[data-theme-pack="bauhaus-berlin"] .app{z-index:2;background:transparent}
+html[data-theme-pack="bauhaus-berlin"] .rail,
+html[data-theme-pack="bauhaus-berlin"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(255,255,255,0) 76%)}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .rail,
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(18,20,23,.3) 78%)}
+html[data-theme-pack="bauhaus-berlin"] .top{background:var(--surface-1)}
+html[data-theme-pack="bauhaus-berlin"] .content{background:transparent}
+html[data-theme-pack="bauhaus-berlin"] .side::before{background:linear-gradient(135deg,rgba(197,58,43,.16),rgba(217,162,27,.08) 45%,transparent 72%)}
+html[data-theme-pack="bauhaus-berlin"] .side{border-right:3px solid transparent;border-image:linear-gradient(180deg,var(--de-red),var(--de-yellow) 50%,var(--de-blue)) 1}
+html[data-theme-pack="bauhaus-berlin"] .rail__item--active::before{background:linear-gradient(180deg,var(--de-red),var(--de-yellow) 55%,var(--de-blue))}
+html[data-theme-pack="bauhaus-berlin"] .rail__item--soon{opacity:.52;cursor:not-allowed;border-style:dashed;border-color:var(--line-2)}
+html[data-theme-pack="bauhaus-berlin"] .rail__item--soon:hover{transform:none;background:transparent;color:var(--ink-3)}
+html[data-theme-pack="bauhaus-berlin"] .rail__item--soon .rail__ico{background:transparent;border-style:dashed}
+html[data-theme-pack="bauhaus-berlin"] .panel,
+html[data-theme-pack="bauhaus-berlin"] .wcard,
+html[data-theme-pack="bauhaus-berlin"] .pcard,
+html[data-theme-pack="bauhaus-berlin"] .modal,
+html[data-theme-pack="bauhaus-berlin"] .wpop{border-radius:6px}
+html[data-theme-pack="bauhaus-berlin"] .panel::after{}
+
+/* ---------- bauhaus geometric motif icons ---------- */
+.de-motif{width:100%;height:100%;display:block;overflow:visible}
+.de-motif .de-f-paper{fill:var(--de-paper-fill,#fffaf0)}
+.de-motif .de-f-red{fill:var(--de-red,#c53a2b)}
+.de-motif .de-f-blue{fill:var(--de-blue,#2c5d8f)}
+.de-motif .de-f-yellow{fill:var(--de-yellow,#d9a21b)}
+.de-motif .de-stroke{fill:none;stroke:var(--de-ink-fill,#1d1b18);stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter}
+.rail__ico[data-theme-icon]{color:inherit;border-radius:6px}
+.rail__ico[data-theme-icon] svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5}
+.rail__ico[data-theme-icon] .de-motif .de-f-paper{fill:var(--de-paper-fill);stroke:none}
+.rail__ico[data-theme-icon] .de-motif .de-f-red{fill:var(--de-red);stroke:none}
+.rail__ico[data-theme-icon] .de-motif .de-f-blue{fill:var(--de-blue);stroke:none}
+.rail__ico[data-theme-icon] .de-motif .de-f-yellow{fill:var(--de-yellow);stroke:none}
+.rail__ico[data-theme-icon] .de-motif .de-stroke{stroke:currentColor}
+.rail__ico[data-theme-icon] .de-motif .de-f-paper.de-stroke{fill:var(--de-paper-fill);stroke:currentColor}
+.rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#cf4634,#8f241c);color:#fff8ec;border-radius:6px}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#ec7a66,#b04536);color:#1b1a17}
+.rail__item--active .rail__ico[data-theme-icon] .de-motif .de-f-paper{fill:rgba(255,248,236,.22)}
+.rail__item--active .rail__ico[data-theme-icon] .de-motif .de-f-red{fill:#ffd7a3}
+.rail__item--active .rail__ico[data-theme-icon] .de-motif .de-f-blue{fill:#fff8ec}
+.rail__item--active .rail__ico[data-theme-icon] .de-motif .de-f-yellow{fill:#ffe6a8}
+.rail__pick-ico[data-theme-icon]{background:linear-gradient(150deg,#cf4634,#8f241c);color:#fff8ec}
+.rail__pick-ico[data-theme-icon] svg{width:23px;height:23px}
+.brand-emblem{
+  display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:4px;
+  color:#1d1b18;border:1.5px solid #1d1b18;background:linear-gradient(135deg,#fffaf0,#f0e7d5);
+  box-shadow:3px 3px 0 rgba(197,58,43,.55);
+}
+.brand-emblem svg{width:26px;height:26px}
+.brand-emblem .de-motif .de-f-paper{fill:#fffaf0}
+:root[data-theme="dark"] .brand-emblem{color:#f3efe6;border-color:#f3efe6;background:linear-gradient(135deg,#2b2c31,#1e1f23);box-shadow:3px 3px 0 rgba(228,101,82,.6)}
+:root[data-theme="dark"] .brand-emblem .de-motif .de-stroke{stroke:#f3efe6}
+:root[data-theme="dark"] .brand-emblem .de-motif .de-f-paper{fill:#2d2b2f}
+.brandrow .brand{display:flex;align-items:center;gap:10px}
+.brandrow .brand > span:last-child{display:flex;flex-direction:column;white-space:nowrap;min-width:0}
+.brandrow .brand small{white-space:nowrap;letter-spacing:.06em;font-size:8.5px;margin-top:4px}
+.de-seal{
+  display:inline-flex;align-items:center;padding:2px 7px;border:1.5px solid var(--ink);border-radius:2px;
+  color:var(--ink);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  background:linear-gradient(90deg,var(--de-red) 0 6px,transparent 6px 10px,var(--de-yellow) 10px 16px,transparent 16px 20px,var(--de-blue) 20px 26px,transparent 26px);
+  padding-left:30px;
+}
+.de-side-note{font-size:11px;line-height:1.75;color:var(--ink-3);margin:0 2px}
+.de-side-note b{color:var(--ink-2)}
+.side__foot{line-height:1.7}
+
+/* ---------- shared left-sidebar language / course picker: Bauhaus skin ---------- */
+html[data-theme-pack="bauhaus-berlin"] .dss-picker-entry{margin:10px 12px 48px}
+html[data-theme-pack="bauhaus-berlin"] .dss-pe{
+  border:1.5px solid var(--line-2);border-radius:4px;background:var(--surface-2);color:var(--ink);
+  box-shadow:3px 3px 0 var(--line);position:relative;
+}
+html[data-theme-pack="bauhaus-berlin"] .dss-pe::before{
+  content:"";position:absolute;left:-1.5px;top:-1.5px;width:22px;height:4px;background:var(--de-red);
+}
+html[data-theme-pack="bauhaus-berlin"] .dss-pe:hover{background:var(--surface-2);border-color:var(--brand)}
+html[data-theme-pack="bauhaus-berlin"] .dss-pe__ico{border-radius:3px;background:var(--de-red);color:#fff8ec}
+html[data-theme-pack="bauhaus-berlin"] .dss-pe__cap{color:var(--ink-4);letter-spacing:.1em}
+html[data-theme-pack="bauhaus-berlin"] .dss-pe__lang{color:var(--brand)}
+html[data-theme-pack="bauhaus-berlin"] .dss-pe__book{color:var(--ink-2)}
+html[data-theme-pack="bauhaus-berlin"] .dss-picker__box{border-radius:6px;border:1.5px solid var(--line-2)}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang,
+html[data-theme-pack="bauhaus-berlin"] .dss-bk,
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-btn{border-radius:4px}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang{min-width:0;padding:7px 9px;gap:6px;font-size:12px}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang > span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang__glyph{width:22px;height:22px;font-size:9px}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang__dot{width:7px;height:7px}
+@media (max-width:520px){
+  html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang{padding:7px 6px;gap:5px;font-size:11px}
+  html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang__glyph{width:20px;height:20px;font-size:8.5px}
+}
+
+/* ---------- pack re-skinned as a Bauhaus geometric envelope ---------- */
+html[data-theme-pack="bauhaus-berlin"] .packwrap{animation-duration:10s}
+html[data-theme-pack="bauhaus-berlin"] .pack__star{display:none}
+html[data-theme-pack="bauhaus-berlin"] .pack__foil{
+  background-image:
+    repeating-linear-gradient(90deg,rgba(255,250,240,.08) 0 2px,transparent 2px 12px),
+    linear-gradient(135deg,rgba(255,250,240,.16) 0 22%,transparent 22% 78%,rgba(0,0,0,.16) 78% 100%),
+    linear-gradient(165deg,#d3503b 0%,#a52f24 46%,#1f3f5c 100%);
+  box-shadow:inset 2px 0 2px rgba(255,240,215,.4),inset -3px 0 3px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,232,196,.3);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.3)) drop-shadow(0 18px 22px rgba(45,28,20,.34)) drop-shadow(0 40px 60px rgba(45,28,20,.26));
+}
+html[data-theme-pack="bauhaus-berlin"] .pack__body{padding:16px 18px 64px}
+html[data-theme-pack="bauhaus-berlin"] .pack__word{display:flex;align-items:center;justify-content:center;letter-spacing:.1em;min-height:22px}
+html[data-theme-pack="bauhaus-berlin"] .pack__mon{
+  display:inline-grid;place-items:center;width:122px;height:122px;margin-top:4px;color:#fff8ec;
+  filter:drop-shadow(0 4px 10px rgba(30,20,14,.35));
+}
+html[data-theme-pack="bauhaus-berlin"] .pack__mon svg{width:100%;height:100%;overflow:visible}
+html[data-theme-pack="bauhaus-berlin"] .pack__mon .de-f-red{fill:#ffe1a6}
+html[data-theme-pack="bauhaus-berlin"] .pack__mon .de-f-blue{fill:#fff8ec}
+html[data-theme-pack="bauhaus-berlin"] .pack__mon .de-f-yellow{fill:#ffd27a}
+html[data-theme-pack="bauhaus-berlin"] .pack__mon .de-f-paper{fill:rgba(255,248,236,.14)}
+html[data-theme-pack="bauhaus-berlin"] .pack__mon .de-stroke{stroke:#fff8ec}
+html[data-theme-pack="bauhaus-berlin"] .pack__title{letter-spacing:.1em;margin-top:0;font-size:23px;text-shadow:0 1px 10px rgba(40,18,12,.32)}
+html[data-theme-pack="bauhaus-berlin"] .pack__meta{letter-spacing:.12em}
+html[data-theme-pack="bauhaus-berlin"] .pack::before{background:linear-gradient(90deg,rgba(255,225,174,0),rgba(255,225,174,.6) 18%,rgba(255,244,222,.92) 50%,rgba(255,225,174,.6) 82%,rgba(255,225,174,0))}
+html[data-theme-pack="bauhaus-berlin"] .pack__pull[data-state="ready"]{background:linear-gradient(135deg,#ffe1a6,#e9bc6f);color:#33200f}
+
+/* ---------- German learning surfaces ---------- */
+html[data-theme-pack="bauhaus-berlin"] .wcard__word{font-family:var(--font-de);font-weight:800;letter-spacing:.01em;line-height:1.15}
+/* German senses carry grammatical gender + article in the POS label, which is
+   wider than the shared 96px nowrap slot. Let the label wrap without overlapping
+   the meaning text, and let long meanings flow to the next line on 390px. */
+html[data-theme-pack="bauhaus-berlin"] .wcard .mean{flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+html[data-theme-pack="bauhaus-berlin"] .wcard .mean__pos{max-width:100%;white-space:normal;flex:0 1 auto}
+html[data-theme-pack="bauhaus-berlin"] .wcard .mean__txt{flex:1 1 180px;min-width:0}
+html[data-theme-pack="bauhaus-berlin"] .pcard{min-height:540px}
+html[data-theme-pack="bauhaus-berlin"] .wcard{min-height:268px}
+html[data-theme-pack="bauhaus-berlin"] .pcard__word,
+html[data-theme-pack="bauhaus-berlin"] .pword{font-family:var(--font-de);font-weight:800;letter-spacing:.01em}
+html[data-theme-pack="bauhaus-berlin"] .slot{font-family:var(--font-de);font-weight:700;letter-spacing:0;line-height:1}
+html[data-theme-pack="bauhaus-berlin"] .slot.cur::before{background:var(--brand)}
+html[data-theme-pack="bauhaus-berlin"] .spell-entry.is-composing .slot{border-bottom-color:var(--gold);color:var(--paper-ink)}
+html[data-theme-pack="bauhaus-berlin"] .spell-entry.is-composing .slot.cur{animation:none}
+html[data-theme-pack="bauhaus-berlin"] .spell-entry.is-composing .slot.cur::before{background:var(--gold);animation:none}
+html[data-theme-pack="bauhaus-berlin"] .spellhint{color:var(--paper-ink-3)}
+html[data-theme-pack="bauhaus-berlin"] .spellhint.is-neutral{color:var(--gold-soft);font-weight:600}
+html[data-theme-pack="bauhaus-berlin"] .wsrc{font-size:11px;line-height:1.75;color:var(--ink-3);word-break:break-word}
+html[data-theme-pack="bauhaus-berlin"] .wrow__pos--missing{font-weight:600;letter-spacing:.04em;color:var(--ink-4);opacity:.8}
+html[data-theme-pack="bauhaus-berlin"] .wrow__main b{font-family:var(--font-de);letter-spacing:.005em}
+html[data-theme-pack="bauhaus-berlin"] .wrow__mean{font-family:var(--font-zh-sans,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif)}
+html[data-theme-pack="bauhaus-berlin"] .nav__item--active .b{color:rgba(255,248,238,.95);border-color:rgba(255,255,255,.45);background:transparent}
+html[data-theme-pack="bauhaus-berlin"] .nav__item--active{box-shadow:0 10px 20px -12px rgba(130,38,28,.6),0 1px 0 rgba(255,255,255,.3) inset}
+html[data-theme-pack="bauhaus-berlin"] .nav__item--active{color:#fffaf0}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .nav__item--active{color:#1b1a17}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .nav__item--active .b{color:#1b1a17;border-color:rgba(27,26,23,.3)}
+html[data-theme-pack="bauhaus-berlin"] .rail__t{letter-spacing:.01em}
+
+/* Keyboard focus visibility in both themes */
+html[data-theme-pack="bauhaus-berlin"] :is(button,a,select,input,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--de-blue);outline-offset:2px;
+}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:900px){
+  html[data-theme-pack="bauhaus-berlin"] .pcard{min-height:0}
+}
+@media (max-width:720px){
+  html[data-theme-pack="bauhaus-berlin"] .rail{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface-1));
+    box-shadow:0 -10px 30px -18px rgba(42,34,22,.45);
+  }
+  html[data-theme-pack="bauhaus-berlin"] .rail__item--soon{display:none}
+  html[data-theme-pack="bauhaus-berlin"] .rail__item{flex:1 1 0;min-width:0;flex-direction:row;justify-content:center;gap:6px;padding:6px 4px;overflow:hidden;border-radius:6px}
+  html[data-theme-pack="bauhaus-berlin"] .rail__ico{display:grid;width:25px;height:25px;flex:none;border-radius:5px}
+  html[data-theme-pack="bauhaus-berlin"] .rail__ico svg{width:18px;height:18px}
+  html[data-theme-pack="bauhaus-berlin"] .rail__t{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html[data-theme-pack="bauhaus-berlin"] .rail__pick{display:none}
+  html[data-theme-pack="bauhaus-berlin"] .content{padding:18px 16px 90px}
+  html[data-theme-pack="bauhaus-berlin"] .wcard{padding:18px 18px 18px;min-height:0}
+  html[data-theme-pack="bauhaus-berlin"] .packwrap{width:min(252px,calc(100vw - 82px));height:322px}
+  html[data-theme-pack="bauhaus-berlin"] .pack{width:100%;height:100%}
+  html[data-theme-pack="bauhaus-berlin"] .brand-emblem{width:30px;height:30px}
+  html[data-theme-pack="bauhaus-berlin"] .ds-experience__backdrop svg{width:auto;height:100%;min-width:100%;max-width:none;margin-left:-28%}
+  html[data-theme-pack="bauhaus-berlin"] .ds-experience__motif:nth-of-type(n+5){display:none}
+  html[data-theme-pack="bauhaus-berlin"] .slot{width:36px;height:46px;font-size:24px}
+  html[data-theme-pack="bauhaus-berlin"] .spell-entry .slots{gap:5px;flex-wrap:wrap;align-content:flex-end;min-height:48px}
+}
+@media (max-width:420px){
+  html[data-theme-pack="bauhaus-berlin"] .slot{width:32px;height:44px;font-size:22px}
+  html[data-theme-pack="bauhaus-berlin"] .spell-entry .slots{gap:4px}
+  html[data-theme-pack="bauhaus-berlin"] .content{padding-left:12px;padding-right:12px}
+  html[data-theme-pack="bauhaus-berlin"] .de-empty__word,
+  html[data-theme-pack="bauhaus-berlin"] .pcard__word,
+  html[data-theme-pack="bauhaus-berlin"] .wcard__word{overflow-wrap:anywhere}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme-pack="bauhaus-berlin"] *,
+  html[data-theme-pack="bauhaus-berlin"] *::before,
+  html[data-theme-pack="bauhaus-berlin"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  html[data-theme-pack="bauhaus-berlin"] .packwrap,
+  html[data-theme-pack="bauhaus-berlin"] .pack__star,
+  html[data-theme-pack="bauhaus-berlin"] .slot.cur,
+  html[data-theme-pack="bauhaus-berlin"] .slot.cur::before{animation:none!important}
+  html[data-theme-pack="bauhaus-berlin"] .ds-experience__motif{display:none!important;animation:none!important}
+  html[data-theme-pack="bauhaus-berlin"] .ds-experience__backdrop{transition:none}
+}
+
+/* ---------- R2: interaction, pronunciation icon & idle motion (German-owned) ----------
+   Feedback from the German page recordings:
+   - shared hover used --surface-2 (near-white on this warm paper theme) and
+     translateX/Y, so the left sidebar flashed white and jumped on click/hover;
+   - shared .spk put a large circle + shadow around the small speaker glyph,
+     producing a double ring ("多套一圈").
+   The shared rules stay untouched; these override only inside the German
+   theme pack, without changing button colors that carry an active state. */
+html[data-theme-pack="bauhaus-berlin"]{
+  --de-hover:rgba(176,52,38,.09);
+  --de-hover-strong:rgba(176,52,38,.15);
+  --de-press:rgba(176,52,38,.20);
+}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"]{
+  --de-hover:rgba(232,122,99,.16);
+  --de-hover-strong:rgba(232,122,99,.24);
+  --de-press:rgba(232,122,99,.32);
+}
+html[data-theme-pack="bauhaus-berlin"] :is(.nav__item,.rail__item,.rail__pick,.iconbtn,.btn,.tab,.gearbtn,.seg button,.stepctl button,.srow,.dss-pe,.dss-bk,.dss-pick-lang,.dss-pick-btn,.dss-picker__x,.pph,.speak,.phon,.ph,.modecard,.opt){
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+
+/* Sidebar & rail: warm tint instead of white; no translate / scale jump. */
+html[data-theme-pack="bauhaus-berlin"] .nav__item:hover{
+  background:var(--de-hover);color:var(--ink);transform:none;box-shadow:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .nav__item:active{
+  background:var(--de-press);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .nav__item--active,
+html[data-theme-pack="bauhaus-berlin"] .nav__item--active:hover,
+html[data-theme-pack="bauhaus-berlin"] .nav__item--active:active{
+  background:linear-gradient(135deg,var(--brand),var(--brand-lift));
+  color:#fffaf0;transform:none;
+  box-shadow:0 10px 20px -12px rgba(130,38,28,.6),0 1px 0 rgba(255,255,255,.3) inset;
+}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .nav__item--active,
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .nav__item--active:hover,
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .nav__item--active:active{color:#1b1a17}
+
+html[data-theme-pack="bauhaus-berlin"] .rail__item:hover{
+  background:var(--de-hover);border-color:var(--line);color:var(--ink);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .rail__item:active{transform:none;background:var(--de-press)}
+html[data-theme-pack="bauhaus-berlin"] .rail__item--active,
+html[data-theme-pack="bauhaus-berlin"] .rail__item--active:hover{
+  background:linear-gradient(160deg,var(--surface-2),var(--surface-1));
+  border-color:var(--line-2);color:var(--ink);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .rail__item:hover .rail__ico{transform:none}
+html[data-theme-pack="bauhaus-berlin"] .rail__item--soon:hover{
+  background:transparent;border-color:transparent;color:var(--ink-3);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .rail__pick:hover{
+  transform:none;border-color:var(--brand);color:var(--ink);background:var(--de-hover);box-shadow:var(--shadow-btn);
+}
+html[data-theme-pack="bauhaus-berlin"] .rail__pick:active{transform:none;background:var(--de-press)}
+html[data-theme-pack="bauhaus-berlin"] .iconbtn:hover{
+  background:var(--de-hover);border-color:var(--line);color:var(--ink);transform:none;box-shadow:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .iconbtn:active{transform:none;background:var(--de-press)}
+
+/* Generic buttons keep their primary/gold/active gradients; they just stop
+   moving, and neutral buttons use the warm hover tint instead of white. */
+html[data-theme-pack="bauhaus-berlin"] .btn:hover{transform:none}
+html[data-theme-pack="bauhaus-berlin"] .btn:not(.btn--primary):not(.btn--gold):not(.btn--line):not(.btn--link):hover{
+  background:var(--de-hover);border-color:var(--line-3);color:var(--ink);box-shadow:var(--shadow-btn);
+}
+html[data-theme-pack="bauhaus-berlin"] .btn:active{transform:none}
+html[data-theme-pack="bauhaus-berlin"] .btn--primary:hover,
+html[data-theme-pack="bauhaus-berlin"] .btn--gold:hover{transform:none}
+html[data-theme-pack="bauhaus-berlin"] .btn:disabled:hover{transform:none;background:none;box-shadow:none}
+
+html[data-theme-pack="bauhaus-berlin"] .gearbtn:hover{
+  transform:none;color:var(--ink);border-color:var(--brand);background:var(--de-hover);box-shadow:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .tab:not([aria-selected="true"]):hover{
+  transform:none;color:var(--ink);border-color:var(--brand);background:var(--de-hover);
+}
+html[data-theme-pack="bauhaus-berlin"] .tab[aria-selected="true"]:hover{transform:none}
+html[data-theme-pack="bauhaus-berlin"] .seg button:not([aria-pressed="true"]):hover{
+  background:var(--de-hover);color:var(--ink);
+}
+html[data-theme-pack="bauhaus-berlin"] .stepctl button:hover{background:var(--de-hover);color:var(--ink);transform:none}
+
+/* Word list rows: hover only tints, no horizontal shift/scale and no scroll jump. */
+html[data-theme-pack="bauhaus-berlin"] .wrow:hover{
+  background:var(--de-hover);transform:none;box-shadow:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .wrow:active{
+  transform:none;background:var(--de-hover-strong);
+}
+html[data-theme-pack="bauhaus-berlin"] .srow:hover{
+  background:var(--de-hover);color:var(--ink);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .srow:active{transform:none;background:var(--de-hover-strong)}
+html[data-theme-pack="bauhaus-berlin"] .gside__topic:hover,
+html[data-theme-pack="bauhaus-berlin"] .rnav:hover{background:var(--de-hover);transform:none;border-color:var(--brand)}
+html[data-theme-pack="bauhaus-berlin"] .modecard:hover{transform:none;border-color:var(--brand)}
+html[data-theme-pack="bauhaus-berlin"] .opt:hover{transform:none;box-shadow:none;border-color:var(--brand)}
+
+/* Shared picker (left-sidebar entry & dialog): no white flash on hover. */
+html[data-theme-pack="bauhaus-berlin"] .dss-pe:hover{
+  background:var(--de-hover);border-color:var(--brand);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .dss-pe:active{transform:none}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang:hover{
+  background:var(--de-hover);border-color:var(--brand);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang.is-on:hover{background:var(--de-hover-strong);border-color:var(--brand)}
+html[data-theme-pack="bauhaus-berlin"] .dss-bk:hover{
+  background:var(--de-hover);border-color:var(--brand);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .dss-bk.is-on:hover{background:var(--de-hover-strong);border-color:var(--brand)}
+html[data-theme-pack="bauhaus-berlin"] .dss-bk:active,
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-lang:active,
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-btn:active{transform:none}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-btn:not(.dss-pick-btn--primary):hover{background:var(--de-hover);transform:none}
+html[data-theme-pack="bauhaus-berlin"] .dss-pick-btn--primary:hover{transform:none;filter:brightness(1.06)}
+html[data-theme-pack="bauhaus-berlin"] .dss-picker__x:hover{background:var(--de-hover);transform:none}
+html[data-theme-pack="bauhaus-berlin"] .side-open:hover{background:var(--de-hover);transform:none}
+
+/* One clean speaker glyph (no extra circle/shadow) inside the IPA chip; the
+   independent round .speak buttons keep their circle but lose the lift/white. */
+html[data-theme-pack="bauhaus-berlin"] .phon{
+  background:transparent;color:var(--ink-3);
+}
+html[data-theme-pack="bauhaus-berlin"] .phon:hover{color:var(--brand);background:transparent}
+html[data-theme-pack="bauhaus-berlin"] .phon .spk,
+html[data-theme-pack="bauhaus-berlin"] .ph .spk{
+  width:18px;height:18px;min-width:0;padding:0;border:0;border-radius:4px;
+  background:transparent;box-shadow:none;color:currentColor;opacity:1;
+  display:inline-flex;align-items:center;justify-content:center;transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .phon .spk svg,
+html[data-theme-pack="bauhaus-berlin"] .ph .spk svg{width:15px;height:15px}
+html[data-theme-pack="bauhaus-berlin"] .phon:hover .spk,
+html[data-theme-pack="bauhaus-berlin"] .ph:hover .spk{
+  background:transparent;color:var(--brand);border:0;box-shadow:none;transform:none;border-radius:4px;
+}
+html[data-theme-pack="bauhaus-berlin"] .ph{
+  background:transparent;border-color:transparent;color:var(--ink-2);
+}
+html[data-theme-pack="bauhaus-berlin"] .ph:hover{
+  background:var(--de-hover);border-color:var(--line);color:var(--brand);transform:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .pph:hover{
+  background:var(--de-hover);border-color:var(--brand);color:var(--brand);
+}
+html[data-theme-pack="bauhaus-berlin"] .speak{
+  background:var(--surface-1);border:1px solid var(--line-2);color:var(--ink-2);box-shadow:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .speak:hover{
+  background:var(--de-hover-strong);border-color:var(--brand);color:var(--brand);transform:none;box-shadow:none;
+}
+html[data-theme-pack="bauhaus-berlin"] .speak:active{transform:none;background:var(--de-press)}
+
+/* Decorative motif pauses when the tab is hidden (set by de-shell.js). */
+html[data-theme-pack="bauhaus-berlin"][data-de-idle="1"] .ds-experience__motif{animation-play-state:paused}

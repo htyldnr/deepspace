@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "schema": 1,
+    "language": "fr",
+    "name": "French R4 rich dictionary overlay",
+    "reviewed": false,
+    "note": "All entries are automatically derived from the cited licensed sources and are not individually human-reviewed. No entry is marked verified.",
+    "sources": [
+      {
+        "id": "freedict-fra-zho",
+        "license": "CC BY-SA 3.0",
+        "url": "https://freedict.org/downloads/",
+        "fields": [
+          "zh (Chinese senses, POS label)"
+        ]
+      },
+      {
+        "id": "kaikki-fr",
+        "license": "CC BY-SA 4.0",
+        "url": "https://kaikki.org/dictionary/French/",
+        "fields": [
+          "ipa",
+          "pos",
+          "en glosses",
+          "forms",
+          "synonyms",
+          "antonyms"
+        ]
+      },
+      {
+        "id": "tatoeba-fr-cmn",
+        "license": "CC BY 2.0 FR",
+        "url": "https://tatoeba.org/en/downloads",
+        "fields": [
+          "linked French example and Chinese translation with sentence ids"
+        ]
+      },
+      {
+        "id": "deepspace-v0.2.5-fr",
+        "license": "CC BY 4.0",
+        "fields": [
+          "fallback legacy zh and curated examples"
+        ]
+      }
+    ],
+    "stats": {
+      "words": 1872,
+      "withPos": 1871,
+      "withIpa": 1869,
+      "withFreeDictChinese": 938,
+      "withKaikkiEnglish": 1871,
+      "withLegacyFallbackChinese": 934,
+      "withTatoebaExample": 1613,
+      "withLegacyExample": 259,
+      "withForms": 1696,
+      "verbForms": 347,
+      "nounForms": 1093,
+      "adjForms": 256,
+      "withSynonyms": 502,
+      "withAntonyms": 149,
+      "withPhrases": 0,
+      "missingAllExamples": 0
+    }
+  },
+  "bytes": 2043237
+}

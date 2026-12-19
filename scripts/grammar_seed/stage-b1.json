@@ -1,0 +1,855 @@
+{
+  "book": {
+    "id": "stage-b1",
+    "name": "CEFR B1 · 独立运用语法",
+    "kind": "stage",
+    "level": "B1",
+    "description": "CEFR B1 独立运用语法 12 讲：现在完成进行时与过去完成时、used to 与 would、被动语态进阶、使役结构、关系从句、第二条件句与 wish、时间与条件状语从句、间接引语、让步对比、目的与结果、both/either/neither 等，每讲配选择、填空、排序练习。原创学习草稿，待独立人工审校。",
+    "sort": 6
+  },
+  "topics": [
+    {
+      "slug": "b1-present-perfect-continuous",
+      "title": "现在完成进行时进阶",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "B1",
+      "summary": "深入掌握现在完成进行时的持续、反复与情感色彩，并与现在完成时进行辨析。",
+      "symbol": "",
+      "section": "Unit 1 · 时态进阶：现在完成进行时与过去完成时",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "现在完成进行时（have/has been + 动词-ing）表示动作从过去开始，一直持续到现在，可能刚刚停止，也可能仍在继续。它比现在完成时更强调动作过程本身。\n• 表示持续：I have been working on this report since eight o'clock this morning.\n• 表示刚刚停止、但结果仍可见：It has been raining, so the ground is wet now.（雨可能刚停。）\n• 表示一段时间内反复进行的动作，常带有不满、疲倦、赞赏等感情色彩：He has been calling me every five minutes. / You have been working really hard these days.\n• 与现在完成时的辨析：现在完成时强调“完成的结果”，现在完成进行时强调“持续的过程”。I have written three letters today.（强调数量结果）/ I have been writing letters all day.（强调一整天都在写，可能还没写完。）\n• 现在完成进行时不能与表示具体次数的状语连用，也不能用于 know, like, belong 等静态动词。"
+          },
+          {
+            "type": "table",
+            "head": ["对比维度", "现在完成时", "现在完成进行时"],
+            "rows": [
+              ["结构", "have/has + 过去分词", "have/has been + 动词-ing"],
+              ["强调重点", "动作的结果、完成或次数", "动作的持续过程、反复或未完成性"],
+              ["例句 1", "I have read the book.（书已读完）", "I have been reading the book.（一直在读，可能没读完）"],
+              ["例句 2", "She has written five emails today.", "She has been writing emails all day."],
+              ["时间状语", "already, yet, ever, never, so far, three times", "for…, since…, all day, how long"],
+              ["情感色彩", "多用于客观陈述", "可带有不满、赞叹、疲惫等语气"]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I have been waiting for you for over an hour.", "zh": "我已经等了你一个多小时了。"},
+              {"en": "My throat is sore because I have been singing all afternoon.", "zh": "我嗓子疼，因为我一下午都在唱歌。"},
+              {"en": "He has been learning to play the violin since last year.", "zh": "他从去年起一直在学小提琴。"},
+              {"en": "Someone has been eating my chocolates!", "zh": "有人一直在偷吃我的巧克力！"},
+              {"en": "She has visited the museum three times this year.", "zh": "她今年已经参观过博物馆三次了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "强调“做了多少次、做了多少”用现在完成时；强调“一直在做、还没停”用现在完成进行时。work, study, live, teach 等表示持续动作的动词，两种时态有时都可以用，但含义略有差别：has taught for ten years 侧重事实，has been teaching for ten years 更强调持续的过程。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "My eyes are tired because I ___ at the computer all morning.",
+          "options": ["have been staring", "have stared", "stare", "was staring"],
+          "answer": [0],
+          "analysis": "all morning 表示从早上持续到现在，且眼睛疲劳是持续盯着电脑造成的，强调动作的持续过程，用现在完成进行时 have been staring。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She ___ (wait) for the bus since half past eight.",
+          "options": [],
+          "answer": ["has been waiting"],
+          "analysis": "since half past eight 表示从过去持续到现在，强调等待的持续过程，主语 She 是第三人称单数，用 has been waiting。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["been", "How long", "you", "have", "here", "waiting"],
+          "answer": [1, 3, 2, 0, 5, 4],
+          "analysis": "现在完成进行时的特殊疑问句结构为疑问词 + have/has + 主语 + been + 动词-ing + 其他，主语 you 用 have，How long 询问持续时间。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-past-perfect",
+      "title": "过去完成时",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "B1",
+      "summary": "表示过去某一时间或动作之前已经完成的动作，即“过去的过去”，结构为 had + 过去分词。",
+      "symbol": "",
+      "section": "Unit 1 · 时态进阶：现在完成进行时与过去完成时",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "过去完成时表示在过去的某个时间点或某个动作之前就已经发生或完成的动作，通常称为“过去的过去”。\n• 结构：主语 + had + 过去分词（所有人称都用 had；否定为 hadn't + 过去分词）。\n• 常见标志：by the time…, by the end of last year, before, after, when, already, never…before, it was the first time that…。\n• by the time + 一般过去时，主句常用过去完成时：By the time we got to the cinema, the film had already started.\n• before/after 可以清楚地表示先后：After he had finished his homework, he went out to play.（连词本身已表明先后，口语中有时用一般过去时代替。）\n• 用于宾语从句中，表示在 said, told, thought, realized 等过去的动作之前已发生：She told me that she had seen the film."
+          },
+          {
+            "type": "table",
+            "head": ["句式", "结构", "例句"],
+            "rows": [
+              ["肯定句", "主语 + had + 过去分词", "They had left before we arrived."],
+              ["否定句", "主语 + hadn't + 过去分词", "I hadn't met him before that day."],
+              ["一般疑问句", "Had + 主语 + 过去分词…?", "Had you finished the work by noon?"],
+              ["by the time 结构", "By the time + 一般过去时，主句用过去完成时", "By the time we got there, the meeting had ended."],
+              ["宾语从句", "said/told/realized + that + had + 过去分词", "He realized that he had made a mistake."],
+              ["固定句型", "It was the first time that + had + 过去分词", "It was the first time that she had flown by plane."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "By the time we arrived at the station, the train had left.", "zh": "我们到达车站时，火车已经开走了。"},
+              {"en": "She had never seen the sea before she moved to Qingdao.", "zh": "在搬到青岛之前，她从未见过大海。"},
+              {"en": "He told me that he had already finished the report.", "zh": "他告诉我他已经完成了报告。"},
+              {"en": "After they had had dinner, they went for a walk.", "zh": "他们吃过晚饭后去散步了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "过去完成时不能单独用来叙述过去的事，必须有一个过去的参照点。两个动作都发生在过去时，先发生的用过去完成时，后发生的用一般过去时。注意：如果两个动作紧接着发生，或由 before/after 已明确先后，也可以用一般过去时。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "By the time we got to the cinema, the film ___.",
+          "options": ["has started", "had already started", "starts", "was starting"],
+          "answer": [1],
+          "analysis": "got to the cinema 是过去的参照点，“电影开演”发生在到达之前，即“过去的过去”，用过去完成时 had already started。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She told me that she ___ (see) the film before.",
+          "options": [],
+          "answer": ["had seen"],
+          "analysis": "主句 told 是过去时，宾语从句中“看电影”发生在 told 之前，用过去完成时 had seen。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["had", "The train", "left", "we", "arrived", "before", "at the station"],
+          "answer": [1, 0, 2, 5, 3, 4, 6],
+          "analysis": "“火车离开”发生在“我们到达”之前，先发生的动作用过去完成时 had left，后发生的动作用一般过去时 arrived，before 连接两个动作。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-used-to-would",
+      "title": "used to 与 would 表过去习惯",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "B1",
+      "summary": "used to 可表示过去的习惯和状态，would 只表示过去反复发生的动作，不表示状态。",
+      "symbol": "",
+      "section": "Unit 2 · 过去习惯与被动语态",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "used to 和 would 都可以表示过去经常发生的动作，但用法有重要区别。\n• used to + 动词原形：既可以表示过去的习惯性动作，也可以表示过去持续的状态，暗示现在已不再如此。I used to play hide-and-seek when I was a child.（习惯）/ There used to be a bookstore on this corner.（状态）\n• would + 动词原形：只表示过去反复发生的动作，常带有“回忆往事”的叙事色彩，不能表示状态。Every summer we would go to our grandparents' farm and help them pick fruit.\n• 不能互换的情况：表示过去的状态（be, have, live, like, know 等）时，只能用 used to，不能用 would。She used to have long hair.（正确）/ She would have long hair.（错误，表示状态）\n• 注意区分：be/get used to + 名词/doing 表示“习惯于”，与 used to do（过去常常）完全不同。I am used to getting up early. / I am getting used to the new job."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "含义", "例句"],
+            "rows": [
+              ["used to + 动词原形", "过去常常做（习惯），现在不做了", "I used to walk to school."],
+              ["used to + 动词原形", "过去存在的状态，现在不在了", "He used to be very thin."],
+              ["would + 动词原形", "过去反复发生的动作（叙事口吻）", "On Sundays we would visit our grandparents."],
+              ["would 的局限", "不能表示过去的状态", "× There would be a shop here. → ✓ There used to be a shop here."],
+              ["be used to + doing/n.", "习惯于做某事", "She is used to living alone."],
+              ["get used to + doing/n.", "逐渐习惯于做某事", "He is getting used to the noise."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I used to be afraid of the dark when I was little.", "zh": "我小时候怕黑。"},
+              {"en": "When we were children, we would spend hours playing by the river.", "zh": "我们小时候常常在河边一玩就是几个小时。"},
+              {"en": "My grandmother used to tell us stories every evening.", "zh": "我奶奶过去每天晚上都给我们讲故事。"},
+              {"en": "She is still not used to driving on the left.", "zh": "她仍然不习惯靠左开车。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "表示过去的状态只能用 used to，不能用 would；表示过去反复的动作时，两者常可互换，但 would 更书面、更有故事感，used to 更强调“现在不再如此”的对比。还要注意 be used to doing（习惯于）和 be used to do（被用来做）的区别。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "There ___ a small bookstore on this corner, but it was pulled down last year.",
+          "options": ["would be", "used to be", "was used to being", "is used to be"],
+          "answer": [1],
+          "analysis": "表示过去存在的状态，只能用 used to be，不能用 would be；was pulled down 说明现在已不存在。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "When I was a child, I ___ (used to / be) afraid of dogs.",
+          "options": [],
+          "answer": ["used to be"],
+          "analysis": "表示过去存在的状态而现在不再如此，用 used to + 动词原形 be，即 used to be；此处不能用表示状态的 would 结构。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["would", "Every summer", "we", "to the beach", "go", "with our parents"],
+          "answer": [1, 2, 0, 4, 3, 5],
+          "analysis": "would 表示过去反复发生的动作，常与 Every summer 等时间状语连用，构成 Every summer we would go to the beach with our parents。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-passive-tenses-modals",
+      "title": "被动语态进阶：多种时态与情态动词",
+      "kind": "grammar",
+      "category": "语态",
+      "level": "B1",
+      "summary": "掌握现在进行时、过去进行时、现在完成时、过去完成时、一般将来时被动语态，以及情态动词被动结构。",
+      "symbol": "",
+      "section": "Unit 2 · 过去习惯与被动语态",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "被动语态的基本形式是 be + 过去分词，不同时态通过改变 be 的形式来体现；含情态动词时，结构为 情态动词 + be + 过去分词。\n• 一般将来时被动：will be + 过去分词 / be going to be + 过去分词。The new hospital will be opened next month.\n• 现在进行时被动：am/is/are being + 过去分词。The road is being repaired now.\n• 过去进行时被动：was/were being + 过去分词。The room was being cleaned when I arrived.\n• 现在完成时被动：have/has been + 过去分词。The problem has been solved.\n• 过去完成时被动：had been + 过去分词。The bridge had been destroyed before the army arrived.\n• 情态动词被动：can/must/should/may + be + 过去分词。These rules must be followed.\n• 只有及物动词能变被动；happen, appear, take place 等不及物动词没有被动语态。"
+          },
+          {
+            "type": "table",
+            "head": ["时态/结构", "主动语态", "被动语态", "例句"],
+            "rows": [
+              ["一般将来时", "will do", "will be + 过去分词", "The sports meeting will be held next Friday."],
+              ["现在进行时", "am/is/are doing", "am/is/are being + 过去分词", "The new library is being built now."],
+              ["过去进行时", "was/were doing", "was/were being + 过去分词", "The car was being washed at that time."],
+              ["现在完成时", "have/has done", "have/has been + 过去分词", "All the tickets have been sold out."],
+              ["过去完成时", "had done", "had been + 过去分词", "The letter had been posted before I called."],
+              ["情态动词", "can/must/should do", "can/must/should be + 过去分词", "The homework must be handed in tomorrow."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "A new library is being built near our school.", "zh": "我们学校附近正在建一座新图书馆。"},
+              {"en": "The sports meeting will be held next Friday.", "zh": "运动会将于下周五举行。"},
+              {"en": "All the tickets have been sold out.", "zh": "所有票都已经售罄。"},
+              {"en": "The problem must be solved as soon as possible.", "zh": "这个问题必须尽快解决。"},
+              {"en": "The bridge had been repaired before the heavy rain came.", "zh": "暴雨来临前，桥已经修好了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "进行时被动中的 being 不能省略：is being built 表示“正在被建造”，is built 则表示“被建造（一般现在时）”。完成时被动是 have/has been + 过去分词，不要写成 have/has being。happen, take place, break out 等不及物动词或短语没有被动形式。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "A new library ___ near our school at the moment.",
+          "options": ["is building", "is being built", "has built", "builds"],
+          "answer": [1],
+          "analysis": "图书馆是“被建造”的，且 at the moment 表示现在正在进行，用现在进行时被动 is being built。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "All the tickets ___ (sell) out already.",
+          "options": [],
+          "answer": ["have been sold"],
+          "analysis": "tickets 与 sell out 是被动关系，already 表示到现在已经完成，主语 tickets 是复数，用现在完成时被动 have been sold。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["must", "The homework", "handed in", "be", "tomorrow"],
+          "answer": [1, 0, 3, 2, 4],
+          "analysis": "含情态动词的被动语态结构为 must + be + 过去分词，hand in 的过去分词是 handed in，tomorrow 放句末。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-causative-have-get",
+      "title": "使役结构 have/get something done",
+      "kind": "grammar",
+      "category": "句型",
+      "level": "B1",
+      "summary": "用 have/get + 宾语 + 过去分词表示“请别人做某事”或“遭遇某事”。",
+      "symbol": "",
+      "section": "Unit 3 · 使役结构与关系从句",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "have/get something done 表示“让某事被别人做”，即请别人、雇别人为自己做某事，或者描述自己遭遇的意外。\n• 结构：主语 + have/get + 宾语 + 过去分词。宾语与过去分词之间是被动关系。\n• 请别人做某事：I had my hair cut yesterday.（我昨天理了发，是别人给我剪的。）She is going to have her computer repaired.\n• 遭遇某事（主语往往不是故意安排的）：He had his wallet stolen on the bus.（他的钱包在公交车上被偷了。）They got their house damaged in the storm.\n• have 与 get：have 更正式、更常见于英式英语；get 更口语化，常用于非正式场合。\n• 疑问与否定借助 have/get：Did you have your hair cut? / I didn't have my car washed.\n• 注意区分：have somebody do something 表示“让某人做某事”（宾语是动作执行者）；have something done 表示“让某事被做”（宾语是动作承受者）。"
+          },
+          {
+            "type": "table",
+            "head": ["结构", "含义", "例句"],
+            "rows": [
+              ["have + 宾语 + 过去分词", "请别人做某事", "I had my hair cut yesterday."],
+              ["get + 宾语 + 过去分词", "请别人做某事（更口语）", "We got the TV fixed last week."],
+              ["have + 宾语 + 过去分词", "遭遇不测", "She had her bike stolen outside the shop."],
+              ["have + 宾语 + 过去分词", "安排服务", "They are having the house painted this month."],
+              ["have + 某人 + 动词原形", "让某人做某事", "The teacher had us write a composition."],
+              ["get + 某人 + to do", "让/说服某人做某事", "I got my brother to help me move the box."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I had my hair cut at the new salon near my home.", "zh": "我在家附近的新理发店理了发。"},
+              {"en": "We must get the air conditioner repaired before summer.", "zh": "夏天之前我们必须请人把空调修好。"},
+              {"en": "He had his wallet stolen on a crowded bus.", "zh": "他在拥挤的公交车上被偷了钱包。"},
+              {"en": "She is going to have her wedding dress made by a designer.", "zh": "她打算请设计师定做婚纱。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "have/get something done 中的宾语是“被做”的对象，所以后面必须用过去分词，不能用动词原形：have my hair cut，而不是 have my hair cutted（cut 的过去分词仍是 cut）。表达“请某人做某事”可用 have sb. do sth. 或 get sb. to do sth.，注意 get 后要保留 to。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "I ___ my hair cut at the new salon yesterday.",
+          "options": ["have", "had", "did", "was"],
+          "answer": [1],
+          "analysis": "have something done 表示请别人做某事，yesterday 说明动作发生在过去，因此用过去式 had。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "We must get the air conditioner ___ (repair) before summer.",
+          "options": [],
+          "answer": ["repaired"],
+          "analysis": "air conditioner 与 repair 是被动关系，get something done 结构要求用过去分词，所以填 repaired。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["her bike", "outside the shop", "had", "stolen", "She"],
+          "answer": [4, 2, 0, 3, 1],
+          "analysis": "have + 宾语 + 过去分词表示“遭遇某事”，her bike 与 steal 是被动关系，用过去分词 stolen，outside the shop 是地点状语。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-relative-clauses",
+      "title": "关系从句：限定与非限定",
+      "kind": "grammar",
+      "category": "从句",
+      "level": "B1",
+      "summary": "用 who, which, that, whose, where, when 引导限定性和非限定性定语从句，注意逗号与关系词的选择。",
+      "symbol": "",
+      "section": "Unit 3 · 使役结构与关系从句",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "关系从句（定语从句）用来修饰名词或代词，相当于一个形容词。被修饰的词叫先行词，引导从句的词叫关系词。\n• 关系代词：who（指人，作主语/宾语）、whom（指人，作宾语，较正式）、which（指物，作主语/宾语）、that（指人或物，作主语/宾语，只用于限定性从句）、whose（指所属关系，意为“……的”）。\n• 关系副词：where（指地点）、when（指时间）、why（指原因，先行词为 reason）。\n• 限定性定语从句：紧跟先行词，不能省略，不用逗号隔开。The woman who lives next door is a doctor.\n• 非限定性定语从句：对先行词作补充说明，用逗号与主句隔开，不能用 that 引导，也不能省略。My father, who is a teacher, works very hard.\n• 关系代词作宾语时可省略：The book (which/that) I bought yesterday is very useful."
+          },
+          {
+            "type": "table",
+            "head": ["关系词", "指代", "在从句中充当的成分", "例句"],
+            "rows": [
+              ["who", "人", "主语/宾语", "The girl who is singing is my sister."],
+              ["which", "物", "主语/宾语", "The book which is on the desk is mine."],
+              ["that", "人或物", "主语/宾语（仅限定性从句）", "This is the best film that I have ever seen."],
+              ["whose", "人或物", "定语（……的）", "I met a boy whose father is a pilot."],
+              ["where", "地点", "地点状语", "This is the school where my mother teaches."],
+              ["when", "时间", "时间状语", "I'll never forget the day when we first met."],
+              ["why", "原因", "原因状语（先行词为 reason）", "Can you tell me the reason why you were late?"],
+              ["非限定性从句", "人/物，补充说明", "不用 that，不可省略", "Mr. Li, who lives next door, is a doctor."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The man who is talking with my father is our new neighbor.", "zh": "正在和我爸爸交谈的那个人是我们的新邻居。"},
+              {"en": "This is the house whose windows face the sea.", "zh": "这就是那栋窗户朝向大海的房子。"},
+              {"en": "I still remember the village where I spent my childhood.", "zh": "我仍然记得我度过童年的那个村庄。"},
+              {"en": "Tom, who has never been abroad, knows a lot about foreign cultures.", "zh": "汤姆从未出过国，却对外国文化了解很多。"},
+              {"en": "The reason why she left the company is still unknown.", "zh": "她离开公司的原因仍然不为人知。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "非限定性定语从句前面有逗号，不能用 that 引导；限定性定语从句中，先行词被 all, everything, nothing, the only, the first, 最高级等修饰时，习惯用 that。关系代词作宾语时可以省略，但作主语时不能省略。whose 后面要紧跟名词。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "The girl ___ is singing on the stage is my cousin.",
+          "options": ["which", "whose", "who", "where"],
+          "answer": [2],
+          "analysis": "先行词 the girl 指人，关系词在从句中作主语，应用 who；which 指物，whose 作定语，where 作地点状语。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "I met a boy ___ father is a doctor.",
+          "options": [],
+          "answer": ["whose"],
+          "analysis": "先行词 a boy 与 father 之间是所属关系，用关系代词 whose 作定语，修饰名词 father，意为“一个父亲是医生的男孩”。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["where", "This is", "my mother", "the school", "teaches"],
+          "answer": [1, 3, 0, 2, 4],
+          "analysis": "先行词 the school 表示地点，关系副词 where 在从句中作地点状语，相当于 in which；从句 my mother teaches 结构完整。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-second-conditional-wish",
+      "title": "第二条件句与 wish 基础",
+      "kind": "grammar",
+      "category": "从句",
+      "level": "B1",
+      "summary": "复习第二条件句，并学习 wish 后接过去时表示与现在事实相反的愿望、后接过去完成时表示对过去的遗憾。",
+      "symbol": "",
+      "section": "Unit 4 · 条件、愿望与时间从句",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "第二条件句表示与现在或将来事实相反的假设；wish 后的宾语从句则用来表达难以实现或与事实相反的愿望。\n• 第二条件句：If + 一般过去时（be 常用 were），主句 would/could/might + 动词原形。If I had a car, I would drive you home.\n• wish + 一般过去时：表示与现在事实相反的愿望。I wish I knew her phone number.（可惜我不知道。）I wish I were taller.（可惜我不够高。）\n• wish + 过去完成时（had done）：表示对过去事情的遗憾，事情已经发生，无法改变。I wish I had studied harder at school.（后悔当时没更努力。）\n• wish + would + 动词原形：表示对将来的愿望，或对某人行为的不满，希望对方改变。I wish it would stop raining. / I wish you would be quiet.\n• 注意：wish 后的从句用陈述语序，且不用 will 表示现在的愿望。"
+          },
+          {
+            "type": "table",
+            "head": ["结构", "表达含义", "例句"],
+            "rows": [
+              ["If + 过去时, would + 动词原形", "与现在/将来事实相反的假设", "If I were taller, I would join the basketball team."],
+              ["wish + 一般过去时", "与现在事实相反的愿望", "I wish I had more free time."],
+              ["wish + were", "与现在事实相反（be 动词）", "I wish I were as brave as you."],
+              ["wish + had + 过去分词", "对过去的遗憾", "She wishes she had taken your advice."],
+              ["wish + would + 动词原形", "对将来的愿望或对现状的不满", "I wish the rain would stop soon."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "If I spoke French, I would apply for that job in Paris.", "zh": "如果我会说法语，我就会申请巴黎的那份工作。"},
+              {"en": "I wish I knew more about computers.", "zh": "我真希望自己能多懂点电脑知识。"},
+              {"en": "He wishes he had accepted the offer last year.", "zh": "他真希望自己去年接受了那个工作机会。"},
+              {"en": "I wish you wouldn't play loud music so late at night.", "zh": "我希望你晚上别那么晚还大声放音乐。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "wish 表示“但愿、希望”时，从句要用虚拟语气：现在用过去时，过去用过去完成时，将来用 would + 动词原形。不要把 wish 后的过去时误解为过去时间：I wish I had a bike 说的是现在没有自行车。If only 的用法与 wish 基本相同，语气更强烈。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "I wish I ___ her phone number, but I don't.",
+          "options": ["know", "knew", "have known", "will know"],
+          "answer": [1],
+          "analysis": "wish 后表示与现在事实相反的愿望，从句用一般过去时，所以用 knew；后半句 but I don't 也说明现在不知道。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "If I ___ (be) you, I would apply for that job.",
+          "options": [],
+          "answer": ["were"],
+          "analysis": "第二条件句表示与现在事实相反的假设，be 动词在 If I were you 这一固定表达中规范用 were。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["warmer", "I", "would", "wish", "the weather", "get"],
+          "answer": [1, 3, 4, 2, 5, 0],
+          "analysis": "wish 后接 would + 动词原形表示对将来的愿望，the weather 是从句主语，get warmer 意为“变暖和”。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-time-clauses",
+      "title": "时间状语从句与条件状语从句",
+      "kind": "grammar",
+      "category": "从句",
+      "level": "B1",
+      "summary": "掌握 when, while, before, after, until, as soon as, since 等时间状语从句，以及 unless, as long as, provided that 等条件状语从句中“主将从现”的用法。",
+      "symbol": "",
+      "section": "Unit 4 · 条件、愿望与时间从句",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "时间状语从句和条件状语从句用来表示主句动作发生的时间或条件。当主句表示将来时，从句通常用一般现在时表示将来，即“主将从现”。\n• 常见时间连词：when（当……时）, while（在……期间，常接延续性动作）, before（在……之前）, after（在……之后）, until/till（直到）, as soon as（一……就……）, since（自从）, by the time（到……时候为止）。\n• 常见条件连词：if（如果）, unless（除非，= if…not）, as long as（只要）, provided/providing that（条件是……，较正式）。\n• 主将从现：I will call you as soon as I arrive at the hotel.（不说 will arrive）\n• 主祈从现：Please turn off the lights before you leave the office.\n• 主情从现：You can borrow my bike as long as you return it by Friday.\n• until 与 not…until：not…until 表示“直到……才”。He didn't go to bed until he finished his homework."
+          },
+          {
+            "type": "table",
+            "head": ["连词", "含义", "例句"],
+            "rows": [
+              ["as soon as", "一……就……", "I will tell him the news as soon as I see him."],
+              ["until / till", "直到", "We waited until the rain stopped."],
+              ["not…until", "直到……才", "She didn't leave until the meeting ended."],
+              ["unless", "除非，如果不", "You will fail the exam unless you work harder."],
+              ["as long as", "只要", "You can stay here as long as you keep quiet."],
+              ["provided/providing that", "条件是，倘若", "You can go out provided that you finish your homework first."],
+              ["by the time", "到……的时候", "By the time you come back, I will have finished dinner."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I will call you as soon as I arrive at the airport.", "zh": "我一到机场就给你打电话。"},
+              {"en": "You won't pass the exam unless you review carefully.", "zh": "除非你认真复习，否则考试不会及格。"},
+              {"en": "As long as you work hard, you will make progress.", "zh": "只要你努力，就会取得进步。"},
+              {"en": "We will go camping this weekend provided that the weather is fine.", "zh": "只要天气好，我们这个周末就去露营。"},
+              {"en": "He didn't go to bed until he finished his homework.", "zh": "他直到做完作业才上床睡觉。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "在时间、条件状语从句中，用一般现在时代替一般将来时，用一般过去时代替过去将来时：I will call you when I get home，而不是 when I will get home。unless 本身含有否定意义，后面不要再加 not；until 用于肯定句表示“直到……为止”，与 not 连用表示“直到……才”。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "I will tell him the news as soon as I ___ him.",
+          "options": ["will see", "see", "saw", "am seeing"],
+          "answer": [1],
+          "analysis": "as soon as 引导时间状语从句，主句用一般将来时 will tell，从句用一般现在时表示将来，主语 I 后用动词原形 see。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "You will fail the exam ___ (除非) you work harder.",
+          "options": [],
+          "answer": ["unless"],
+          "analysis": "unless 意为“除非”，相当于 if…not，引导条件状语从句；从句 you work harder 用一般现在时表示将来。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["rains", "We", "tomorrow", "go camping", "unless", "will", "it"],
+          "answer": [1, 5, 3, 2, 4, 6, 0],
+          "analysis": "主句 We will go camping tomorrow 用一般将来时，unless 引导条件状语从句，用一般现在时 rains 表示将来；unless 意为“除非”。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-reported-speech",
+      "title": "间接引语：时态变化与疑问句",
+      "kind": "grammar",
+      "category": "句型",
+      "level": "B1",
+      "summary": "掌握间接引语中时态、人称、时间地点状语的相应变化，以及陈述句、一般疑问句、特殊疑问句和祈使句的转述方式。",
+      "symbol": "",
+      "section": "Unit 5 · 间接引语与让步对比",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "直接引语是原封不动地引用别人的话，间接引语则是用自己的话转述。转述时，如果主句谓语是过去时（said, told, asked 等），从句通常要发生一系列变化。\n• 时态变化：一般现在时 → 一般过去时；现在进行时 → 过去进行时；一般过去时 → 过去完成时；现在完成时 → 过去完成时；一般将来时 will → would；can → could；may → might；表示“必须”的 must → had to。\n• 人称变化：根据说话人和听话人调整，第一人称常变为第三人称。\n• 时间状语变化：now → then；today → that day；tomorrow → the next day；yesterday → the day before；ago → before；this week → that week。\n• 地点、指示代词变化：here → there；this → that；these → those。\n• 陈述句：用 that 引导，said to sb. 常变为 told sb.。He said, 'I am tired.' → He said (that) he was tired.\n• 一般疑问句：用 whether/if 引导，语序变为陈述语序。'Are you busy?' she asked me. → She asked me whether/if I was busy.\n• 特殊疑问句：保留原疑问词，语序变为陈述语序。'Where do you live?' he asked. → He asked where I lived.\n• 祈使句：用 told/asked sb. (not) to do sth. 转述。'Open the door,' he said. → He told me to open the door."
+          },
+          {
+            "type": "table",
+            "head": ["直接引语", "间接引语", "例句转换"],
+            "rows": [
+              ["一般现在时", "一般过去时", "'I like coffee,' he said. → He said that he liked coffee."],
+              ["现在进行时", "过去进行时", "'She is reading,' Tom said. → Tom said that she was reading."],
+              ["一般过去时", "过去完成时", "'I saw the film,' she said. → She said that she had seen the film."],
+              ["一般将来时", "过去将来时", "'I will help you,' he said. → He said that he would help me."],
+              ["一般疑问句", "asked + whether/if + 陈述语序", "'Do you like tea?' he asked. → He asked whether I liked tea."],
+              ["特殊疑问句", "asked + 疑问词 + 陈述语序", "'Where did you go?' she asked. → She asked where I had gone."],
+              ["祈使句", "told/asked sb. (not) to do", "'Open the door,' he said. → He told me to open the door."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "She said that she was going to visit her aunt the next day.", "zh": "她说她第二天要去看望她的姑妈。"},
+              {"en": "He told me that he had finished the work already.", "zh": "他告诉我他已经完成了那项工作。"},
+              {"en": "The teacher asked us whether we had understood the question.", "zh": "老师问我们是否理解了这个问题。"},
+              {"en": "I asked him where he had bought the watch.", "zh": "我问他是在哪里买的这块手表。"},
+              {"en": "She asked me to turn down the music.", "zh": "她请我把音乐关小一点。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "转述疑问句时，最容易出错的是语序：从句必须用陈述语序（主语 + 谓语），不能保留助动词 do/does/did 构成疑问的语序，且时态要相应后退。如果直接引语是客观真理或自然规律，转述时可以保留一般现在时：The teacher said that the earth goes around the sun."
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "He said that he ___ very busy that day.",
+          "options": ["is", "was", "will be", "has been"],
+          "answer": [1],
+          "analysis": "主句谓语 said 是过去时，转述时从句时态要后退，直接引语中的 is 变为 was；that day 也提示这是间接引语。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She asked me whether I ___ (like) classical music.",
+          "options": [],
+          "answer": ["liked"],
+          "analysis": "主句 asked 是过去时，间接引语的一般疑问句用 whether 引导并按陈述语序，从句时态由 like 后退为过去式 liked。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["asked", "She", "me", "where", "I", "had bought", "the watch"],
+          "answer": [1, 0, 2, 3, 4, 5, 6],
+          "analysis": "转述特殊疑问句用 asked + 宾语 + 疑问词 + 陈述语序，不能倒装；主句 asked 为过去时，从句时态后退为过去完成时 had bought。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-concessive-although-despite",
+      "title": "让步与对比：although / despite / whereas",
+      "kind": "grammar",
+      "category": "连接词",
+      "level": "B1",
+      "summary": "用 although, though, even though 引导让步状语从句，用 despite, in spite of 接名词或动名词，用 whereas, while 表示对比。",
+      "symbol": "",
+      "section": "Unit 5 · 间接引语与让步对比",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "让步关系表示“尽管……（但是）”，对比关系表示把两个事物放在一起比较。英语中不同词性的连接词后接的成分不同，这是学习的重点。\n• although / though / even though + 句子（主语 + 谓语）。Although it was raining heavily, we still went out. 注意：although/though 不能与 but 连用。\n• despite / in spite of + 名词、代词、动名词或 the fact that 从句。Despite the heavy rain, we still went out. / In spite of being tired, she kept working.\n• whereas / while 表示对比，意为“而、然而”，必须连接两个并列的分句。I like coffee, whereas my sister prefers tea.\n• though 还可以放在句末作副词，意为“不过、然而”：It was a hard job. I enjoyed it, though.\n• however + 形容词/副词 + 主语 + 谓语：However hard he tried, he couldn't open the door."
+          },
+          {
+            "type": "table",
+            "head": ["连接词", "后接成分", "例句"],
+            "rows": [
+              ["although / though", "句子", "Although he is young, he knows a lot."],
+              ["even though", "句子（语气更强）", "Even though I was tired, I finished the work."],
+              ["despite / in spite of", "名词/代词/动名词", "Despite the rain, the game continued."],
+              ["despite / in spite of", "being + 形容词/过去分词", "In spite of being ill, she came to work."],
+              ["despite / in spite of", "the fact that + 句子", "Despite the fact that he was injured, he finished the race."],
+              ["whereas / while", "两个并列分句，表对比", "Tom is outgoing, whereas his brother is quiet."],
+              ["however + 形容词/副词", "引导让步状语从句", "However busy she is, she always calls her mother."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "Although the task was difficult, they completed it on time.", "zh": "尽管任务很难，他们还是按时完成了。"},
+              {"en": "Despite his old age, my grandfather still exercises every morning.", "zh": "尽管年纪大了，我爷爷仍然每天早上锻炼。"},
+              {"en": "In spite of the heavy traffic, we arrived at the airport on time.", "zh": "尽管交通拥堵，我们还是准时到达了机场。"},
+              {"en": "My father likes watching documentaries, whereas my mother prefers soap operas.", "zh": "我爸爸喜欢看纪录片，而我妈妈更喜欢看肥皂剧。"},
+              {"en": "Even though she had a bad cold, she insisted on giving the speech.", "zh": "尽管她得了重感冒，她还是坚持发表了演讲。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "although/though 后面接句子，despite/in spite of 后面接名词、代词或动名词，不能直接接句子；如果后面要接句子，必须用 the fact that。although/though 不能与 but 同时使用，但可以与 yet/still 连用。whereas 和 while 表对比时前后分句地位对等，常可互换。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ the heavy rain, the football match went on as planned.",
+          "options": ["Although", "Despite", "Because", "However"],
+          "answer": [1],
+          "analysis": "空格后是名词短语 the heavy rain，不是完整的句子，所以用介词 despite；although 后面必须接句子。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "We still went out ___ the rain. (填一个词)",
+          "options": [],
+          "answer": ["despite"],
+          "analysis": "空格后是名词 the rain，表示让步用介词 despite；in spite of 也表示“尽管”，但由三个词组成，不符合“一个词”的要求。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["is", "Although", "difficult", "the task", "they completed it", "on time"],
+          "answer": [1, 3, 0, 2, 4, 5],
+          "analysis": "although 引导让步状语从句，从句结构为 the task is difficult；主句 they completed it on time 不能再加 but。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-purpose-result",
+      "title": "目的与结果：so that / in order to / so...that",
+      "kind": "grammar",
+      "category": "连接词",
+      "level": "B1",
+      "summary": "用 to do, in order to, so as to, so that, in order that 表达目的，用 so...that, such...that 表达结果，并注意目的与结果的区别。",
+      "symbol": "",
+      "section": "Unit 6 · 目的结果与指代限定",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "表达目的时，可以用不定式或目的状语从句；表达结果时，可以用 so...that 或 such...that 引导结果状语从句。\n• 不定式表目的：to do / in order to do / so as to do。She got up early to catch the first bus. in order to 可放在句首或句末，so as to 一般不放在句首。否定形式为 in order not to / so as not to。\n• 目的状语从句：so that / in order that + 主语 + can/could/will/would + 动词原形。I spoke slowly so that everyone could understand me.\n• 结果状语从句：so + 形容词/副词 + that…；such + (a/an) + 形容词 + 名词 + that…。He was so tired that he fell asleep at once. / It was such a hot day that we stayed at home.\n• so that 也可以引导结果状语从句，表示“因此、结果”，此时从句中通常不用 can/could：He got up late, so that he missed the first bus.\n• such 的几种结构：such + a/an + 形容词 + 单数可数名词 + that；such + 形容词 + 复数名词/不可数名词 + that；such + a lot of + 名词 + that。"
+          },
+          {
+            "type": "table",
+            "head": ["结构", "含义", "例句"],
+            "rows": [
+              ["to do / in order to do", "目的（不定式）", "He saved money to buy a new bike."],
+              ["in order not to do / so as not to do", "目的（否定）", "She left early in order not to miss the train."],
+              ["so that + 主语 + can/could…", "目的（从句）", "I spoke slowly so that everyone could follow me."],
+              ["so + 形容词/副词 + that", "结果（如此……以至于）", "The box was so heavy that I couldn't lift it."],
+              ["such + (a/an) + 形容词 + 名词 + that", "结果（如此……以至于）", "It was such a cold day that we stayed indoors."],
+              ["such + 形容词 + 复数/不可数名词 + that", "结果", "They were such interesting books that I read them twice."],
+              ["so that + 主语 + 谓语（无 can/could）", "结果（因此）", "He didn't study hard, so that he failed the exam."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "She got up early in order to catch the first bus.", "zh": "她早起是为了赶上头班公交车。"},
+              {"en": "Please speak louder so that everyone in the room can hear you.", "zh": "请说大声一点，好让房间里的每个人都能听到你。"},
+              {"en": "The soup was so hot that I couldn't drink it.", "zh": "汤太烫了，我喝不下去。"},
+              {"en": "It was such a wonderful concert that we didn't want to leave.", "zh": "那是一场如此精彩的音乐会，我们都不想离开了。"},
+              {"en": "He left the door open so that the cat could come in.", "zh": "他让门开着，好让猫能进来。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "so 修饰形容词或副词，such 修饰名词：so hot that… / such a hot day that…；名词前有 many, much, few, little 时要用 so，不用 such：so many people that…。注意区分 so that 的目的与结果用法：表示目的时从句常含 can/could/will/would；表示结果时通常用逗号隔开，从句中不用情态动词。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "It was ___ a wonderful concert that we didn't want to leave.",
+          "options": ["so", "such", "very", "too"],
+          "answer": [1],
+          "analysis": "空格后是 a wonderful concert（冠词 + 形容词 + 单数可数名词），用 such 构成 such + a/an + 形容词 + 名词 + that 结构；so 只能直接修饰形容词或副词。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The box was so heavy ___ I couldn't lift it.",
+          "options": [],
+          "answer": ["that"],
+          "analysis": "so + 形容词 + that 引导结果状语从句，表示“如此……以至于……”，因此填 that。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["so that", "She", "could", "spoke slowly", "everyone", "understand her"],
+          "answer": [1, 3, 0, 4, 2, 5],
+          "analysis": "so that 引导目的状语从句，从句中常用 could + 动词原形；结构为主句 She spoke slowly + so that + everyone could understand her。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "b1-both-either-neither",
+      "title": "both / either / neither / none 等",
+      "kind": "grammar",
+      "category": "词法",
+      "level": "B1",
+      "summary": "辨析 both, either, neither, all, none, every, each 等限定词与代词，以及 both...and, either...or, neither...nor 的主谓一致。",
+      "symbol": "",
+      "section": "Unit 6 · 目的结果与指代限定",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "英语中表示“两者”和“三者及以上”的限定词与代词各有分工，使用时要注意指代范围和主谓一致。\n• both：两者都，指两个人或物，作主语时谓语用复数。Both of my parents are teachers.\n• either：两者中的任意一个，作主语时谓语通常用单数。Either of the answers is acceptable.\n• neither：两者都不，本身就表示否定，作主语时谓语通常用单数。Neither of the two boys likes swimming.\n• all：三者及以上都，指可数名词复数时谓语用复数；指不可数名词时谓语用单数。All of the students have arrived. / All of the milk has gone bad.\n• none：三者及以上都不，指人或可数名词时谓语可用复数或单数，指不可数名词时用单数。None of us know/knows the answer.\n• every + 单数名词，强调整体中的每一个，谓语用单数；each 强调个体，可作代词单独使用。Every student has a dictionary. / Each of them has a different hobby.\n• 关联连词：both…and… 连接两个主语时谓语用复数；either…or… 和 neither…nor… 遵循就近原则，谓语与最近的主语保持一致；not only…but also… 也遵循就近原则。"
+          },
+          {
+            "type": "table",
+            "head": ["词", "指代范围", "含义", "例句"],
+            "rows": [
+              ["both", "两者", "两者都", "Both of them are my friends."],
+              ["either", "两者", "两者中任意一个", "Either of the two plans is fine."],
+              ["neither", "两者", "两者都不", "Neither of the answers is correct."],
+              ["all", "三者及以上", "全部（可数复数/不可数）", "All of the books are new."],
+              ["none", "三者及以上", "都不（可数/不可数）", "None of the food was left."],
+              ["every / each", "三者及以上", "每一个（every 强调整体，each 强调个体）", "Each of the students has a bike."],
+              ["both…and…", "两者", "既……又……", "Both Tom and Jack are good at math."],
+              ["either…or… / neither…nor…", "两者", "或者……或者…… / 既不……也不……", "Neither the teacher nor the students were late."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "Both of my sisters like playing the piano.", "zh": "我的两个姐姐都喜欢弹钢琴。"},
+              {"en": "Neither of the two roads leads to the village.", "zh": "这两条路都不通向那个村庄。"},
+              {"en": "None of us knew what had happened.", "zh": "我们谁也不知道发生了什么事。"},
+              {"en": "Either you or your brother has to clean the room today.", "zh": "今天要么是你，要么是你弟弟得打扫房间。"},
+              {"en": "Each of the members has a different opinion.", "zh": "每个成员都有不同的看法。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "both, either, neither 只用于两者；all, none, every 用于三者及以上。neither 和 none 本身是否定词，句中不要再加 not。either…or… 和 neither…nor… 连接主语时，谓语动词遵循“就近原则”，离谓语最近的主语是单数就用单数，是复数就用复数。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "Neither of the two answers ___ correct.",
+          "options": ["are", "is", "were", "be"],
+          "answer": [1],
+          "analysis": "neither 表示“两者都不”，作主语时谓语通常用单数；这里叙述一般事实用一般现在时，所以用 is。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "Neither Tom nor his classmates ___ (be) late for the meeting yesterday.",
+          "options": [],
+          "answer": ["were"],
+          "analysis": "neither…nor… 连接两个主语时谓语遵循就近原则，离谓语最近的是复数 his classmates，且 yesterday 表示过去，所以填 were。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["Both", "my sisters", "are", "of", "interested in", "music"],
+          "answer": [0, 3, 1, 2, 4, 5],
+          "analysis": "both 指两者都，both of my sisters 作主语，谓语用复数 are；be interested in 意为“对……感兴趣”。",
+          "audio_text": ""
+        }
+      ]
+    }
+  ]
+}

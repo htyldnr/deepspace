@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-12-18T10:27:55Z",
+  "language": "es",
+  "schema": 2,
+  "generator": "scripts/framework/es/build_content.py",
+  "files": {
+    "web/framework/languages/es-content.js": {
+      "bytes": 1629558,
+      "sha256": "4ab45b3f38bd1f72e19ec886061a8e6dfc4f325fbf1c16a5e378bdd281c18c5f"
+    },
+    "web/framework/languages/es-NOTICE.md": {
+      "bytes": 6242,
+      "sha256": "ce3d17fc138461b6b8dc199e2f3285b63ce33e9010e12fa5204617370d1fbac9"
+    },
+    "docs/languages/es/content-report.json": {
+      "bytes": 8184,
+      "sha256": "8eda06572b9eaa2c65a9decfc4899a52f3f0ee2168f1b42317fed5c04ccac225"
+    }
+  },
+  "bundle": {
+    "rawJsonBytes": 11215182,
+    "gzipBytes": 1222003,
+    "base64Bytes": 1629340,
+    "words": 6000
+  },
+  "sources": [
+    {
+      "name": "Kaikki.org Spanish dictionary (Wiktionary extract)",
+      "url": "https://kaikki.org/dictionary/Spanish/",
+      "license": "CC BY-SA 3.0",
+      "usage": "新增 4128 词的词性、英文对译义项、IPA、词形变化、同义词与少量例句；修改：按词频/词元筛选、按词性抽取、将义项映射为中文、拼接常用变位。衍生数据按 CC BY-SA 3.0 相同方式共享。",
+      "file": ".lang-dev/es/kaikki/lemmas.pkl.gz"
+    },
+    {
+      "name": "Tatoeba Spanish/Chinese sentences and links",
+      "url": "https://tatoeba.org",
+      "license": "CC BY 2.0 FR",
+      "usage": "例句与中文译文；逐句保留句号与贡献者署名，未改写原文；繁体译文保留原字形。"
+    },
+    {
+      "name": "ECDICT",
+      "url": "https://github.com/skywind3000/ECDICT",
+      "license": "MIT",
+      "usage": "英汉映射参考；由 Kaikki 英文对译查询中文释义，自动推导，未逐条人工核验。"
+    },
+    {
+      "name": "Project v0.2.5 curriculum snapshot",
+      "url": "本地 .lang-dev/es/source_es_bundle_v025.json / source_es_books_v025.json",
+      "license": "CC BY 4.0",
+      "usage": "旧 1872 词、短语、语法、阅读与课程编排；旧词记录原样保留。"
+    },
+    {
+      "name": "FreeDict spa-eng",
+      "url": "本地参考",
+      "license": "GPL-2.0-or-later",
+      "usage": "仅作候选参考，不随包分发原文。"
+    }
+  ],
+  "licenses": {
+    "kaikki": "CC BY-SA 3.0（Kaikki.org 从 Wiktionary 提取的西班牙语词典数据；衍生数据按相同许可 CC BY-SA 3.0 提供）",
+    "kaikkiUrl": "https://kaikki.org/dictionary/Spanish/",
+    "wiktionaryUrl": "https://es.wiktionary.org/",
+    "tatoeba": "CC BY 2.0 FR",
+    "tatoebaUrl": "https://tatoeba.org/es/sentences/show/",
+    "ecdict": "MIT（英汉词典映射参考）",
+    "freedict": "GPL-2.0-or-later（仅作为候选参考，不随包分发原文）",
+    "curriculum": "CC BY 4.0（项目 v0.2.5 课程编排、旧 1872 词核心释义快照、短语、语法与阅读）",
+    "bundleLicenseNote": "整体包含 Kaikki.org/Wiktionary 衍生内容，按 CC BY-SA 3.0 相同方式共享；旧课程与 Tatoeba 内容保留各自许可与署名。",
+    "notice": "web/framework/languages/es-NOTICE.md"
+  },
+  "auditStatus": "未经逐条人工审校；自动推导与映射均未标为已验证",
+  "validationAllPassed": true
+}

@@ -1,0 +1,93 @@
+/* Persistent shell: only this document owns the window; learning pages are
+   same-origin frames that stay alive while hidden. */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f2efea;
+}
+#shellRoot, #shellStage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#shellStage { overflow: hidden; }
+.ds-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: transparent;
+}
+.ds-frame.is-active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 2;
+}
+#shellLoader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(60% 60% at 50% 42%, #fbfaf7 0%, #f0ece5 60%, #e7e1d8 100%);
+  color: #3b4a55;
+  font: 500 14px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  letter-spacing: .06em;
+}
+#shellLoader[hidden] { display: none !important; }
+html.shell-dark #shellLoader {
+  background: radial-gradient(65% 65% at 50% 40%, #24262c 0%, #191b20 58%, #111317 100%);
+  color: #d8dbe3;
+}
+html.shell-dark .shell-loader__mark span { background: #8aa9bb; }
+html.shell-dark .shell-loader__mark span:nth-child(2) { background: #d6a66c; }
+html.shell-dark .shell-loader__mark span:nth-child(3) { background: #83b3a4; }
+.shell-loader__mark {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 22px;
+}
+.shell-loader__mark span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #6f8fa3;
+  animation: shell-breathe 1.1s ease-in-out infinite;
+}
+.shell-loader__mark span:nth-child(2) { animation-delay: .16s; background: #d29b55; }
+.shell-loader__mark span:nth-child(3) { animation-delay: .32s; background: #6c9c8e; }
+@keyframes shell-breathe {
+  0%, 100% { transform: translateY(0); opacity: .45; }
+  50% { transform: translateY(-6px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-loader__mark span { animation: none; opacity: .8; }
+}
+.shell-noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f2ec;
+  color: #333;
+  font: 15px/1.6 system-ui, sans-serif;
+}

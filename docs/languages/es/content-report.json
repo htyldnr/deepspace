@@ -1,0 +1,248 @@
+{
+  "generatedAt": "2026-12-18T10:27:55Z",
+  "generator": "scripts/framework/es/build_content.py",
+  "schema": 2,
+  "language": "es",
+  "totalWords": 6000,
+  "legacyWordsPreserved": 1872,
+  "newWordsAdded": 4128,
+  "levels": {
+    "A1": 26,
+    "A2": 126,
+    "B1": 776,
+    "B2": 1300,
+    "C1": 1900
+  },
+  "books": [
+    {
+      "id": "es-starter",
+      "title": "西语入门 · 字母与日常起步",
+      "vocab": 650,
+      "groups": [
+        0,
+        1,
+        6,
+        9
+      ]
+    },
+    {
+      "id": "es-foundation",
+      "title": "西语基础 · 生活表达",
+      "vocab": 750,
+      "groups": [
+        2,
+        3,
+        7,
+        10
+      ]
+    },
+    {
+      "id": "es-practical",
+      "title": "西语进阶 · 实用沟通",
+      "vocab": 1400,
+      "groups": [
+        4,
+        5,
+        8,
+        11
+      ]
+    },
+    {
+      "id": "es-advanced",
+      "title": "西语进阶 · 中高级表达",
+      "vocab": 1300,
+      "groups": [
+        12
+      ]
+    },
+    {
+      "id": "es-master",
+      "title": "西语高阶 · 流利表达",
+      "vocab": 1900,
+      "groups": [
+        13
+      ]
+    },
+    {
+      "id": "es-all",
+      "title": "西语综合 · 全部内容",
+      "vocab": 6000,
+      "groups": "all"
+    }
+  ],
+  "posDistribution": {
+    "interj": 18,
+    "phrase": 6,
+    "adv": 221,
+    "num": 40,
+    "noun": 3691,
+    "adj": 874,
+    "pron": 39,
+    "verb": 985,
+    "other": 93,
+    "prep": 21,
+    "conj": 11,
+    "art": 1
+  },
+  "levelDistribution": {
+    "A1 入门": 650,
+    "A2 基础": 750,
+    "B1 进阶": 1400,
+    "B2 中高级": 1300,
+    "C1 高级": 1900
+  },
+  "fieldCoverage": {
+    "coreMeaning": 6000,
+    "multiPosMeans": 3718,
+    "examples": 6000,
+    "exampleSentenceCount": 9125,
+    "bilingualWords": 2471,
+    "ipa": 4066,
+    "forms": 3764,
+    "synonyms": 1778,
+    "pitch": 0,
+    "phrases": 0
+  },
+  "examples": {
+    "bilingualSentences": 3187,
+    "monolingualOrNoZhSentences": 5938,
+    "totalSentences": 9125,
+    "newBilingual": 2019,
+    "newMonolingual": 5234,
+    "newKaikki": 0,
+    "newWordsWithBilingual": 1303
+  },
+  "sources": [
+    {
+      "name": "Kaikki.org Spanish dictionary (Wiktionary extract)",
+      "url": "https://kaikki.org/dictionary/Spanish/",
+      "license": "CC BY-SA 3.0",
+      "usage": "新增 4128 词的词性、英文对译义项、IPA、词形变化、同义词与少量例句；修改：按词频/词元筛选、按词性抽取、将义项映射为中文、拼接常用变位。衍生数据按 CC BY-SA 3.0 相同方式共享。",
+      "file": ".lang-dev/es/kaikki/lemmas.pkl.gz"
+    },
+    {
+      "name": "Tatoeba Spanish/Chinese sentences and links",
+      "url": "https://tatoeba.org",
+      "license": "CC BY 2.0 FR",
+      "usage": "例句与中文译文；逐句保留句号与贡献者署名，未改写原文；繁体译文保留原字形。"
+    },
+    {
+      "name": "ECDICT",
+      "url": "https://github.com/skywind3000/ECDICT",
+      "license": "MIT",
+      "usage": "英汉映射参考；由 Kaikki 英文对译查询中文释义，自动推导，未逐条人工核验。"
+    },
+    {
+      "name": "Project v0.2.5 curriculum snapshot",
+      "url": "本地 .lang-dev/es/source_es_bundle_v025.json / source_es_books_v025.json",
+      "license": "CC BY 4.0",
+      "usage": "旧 1872 词、短语、语法、阅读与课程编排；旧词记录原样保留。"
+    },
+    {
+      "name": "FreeDict spa-eng",
+      "url": "本地参考",
+      "license": "GPL-2.0-or-later",
+      "usage": "仅作候选参考，不随包分发原文。"
+    }
+  ],
+  "derivations": {
+    "pos": "新增词取 Kaikki 义项最多的实词词性（noun/verb/adj/adv），自动推导，未逐条人工核验。",
+    "zh": "新增词中文由英文对译经 ECDICT 自动映射并清洗，未逐条人工核验；标有“英汉映射”行。",
+    "ipa": "取 Kaikki 首个无方言/古语标签的 IPA，未逐条人工核验。",
+    "forms": "按 Kaikki 词形 tags 自动筛选，未逐条人工核验。",
+    "synonyms": "取 Kaikki 同义词表前 4 个，未逐条人工核验。",
+    "legacyPronunciation": "旧 1872 词音节与重音按西语正字法规则推导，非 IPA，未逐条人工核验。"
+  },
+  "limitations": [
+    "逐词短语暂无合法来源，板块省略。",
+    "西班牙语无日式音调，pitch 字段为空。",
+    "旧 1872 词的活用/音标/近义词未补写；相关板块仅在数据存在时显示，否则省略或用客观短说明。",
+    "所有自动推导与映射均未逐条人工审校，不标为已验证。",
+    "新增词未逐条人工复核 ECDICT 中文映射与 Kaikki 释义匹配；学习时请以课程讲解与教师说明为准。",
+    "Tatoeba 例句/译文为语料库原句，可能存在偶发错配或繁体字形。"
+  ],
+  "licenses": {
+    "kaikki": "CC BY-SA 3.0（Kaikki.org 从 Wiktionary 提取的西班牙语词典数据；衍生数据按相同许可 CC BY-SA 3.0 提供）",
+    "kaikkiUrl": "https://kaikki.org/dictionary/Spanish/",
+    "wiktionaryUrl": "https://es.wiktionary.org/",
+    "tatoeba": "CC BY 2.0 FR",
+    "tatoebaUrl": "https://tatoeba.org/es/sentences/show/",
+    "ecdict": "MIT（英汉词典映射参考）",
+    "freedict": "GPL-2.0-or-later（仅作为候选参考，不随包分发原文）",
+    "curriculum": "CC BY 4.0（项目 v0.2.5 课程编排、旧 1872 词核心释义快照、短语、语法与阅读）",
+    "bundleLicenseNote": "整体包含 Kaikki.org/Wiktionary 衍生内容，按 CC BY-SA 3.0 相同方式共享；旧课程与 Tatoeba 内容保留各自许可与署名。",
+    "notice": "web/framework/languages/es-NOTICE.md"
+  },
+  "notice": "web/framework/languages/es-NOTICE.md",
+  "sha256": {
+    "es-content.js": "4ab45b3f38bd1f72e19ec886061a8e6dfc4f325fbf1c16a5e378bdd281c18c5f",
+    "es-NOTICE.md": "ce3d17fc138461b6b8dc199e2f3285b63ce33e9010e12fa5204617370d1fbac9",
+    "content-report.json": "self (see content-manifest.json)",
+    "content-manifest.json": ""
+  },
+  "validation": {
+    "allPassed": true,
+    "checks": [
+      {
+        "name": "total_words_6000",
+        "passed": true,
+        "detail": "6000 words, 14 groups, 6 books"
+      },
+      {
+        "name": "legacy_1872_preserved",
+        "passed": true,
+        "detail": "baseline 1872 word objects embedded unchanged"
+      },
+      {
+        "name": "quota_levels",
+        "passed": true,
+        "detail": "{\"A1\": 26, \"A2\": 126, \"B1\": 776, \"B2\": 1300, \"C1\": 1900}"
+      },
+      {
+        "name": "no_duplicate_new_texts",
+        "passed": true,
+        "detail": "4128 unique new texts"
+      },
+      {
+        "name": "core_zh_nonempty_no_ascii",
+        "passed": true,
+        "detail": "checked every new word"
+      },
+      {
+        "name": "means_clean",
+        "passed": true,
+        "detail": "6369 rows"
+      },
+      {
+        "name": "examples_traceable_to_tatoeba_cache",
+        "passed": true,
+        "detail": "every Tatoeba sentence and translation checked against local caches & IDs during build; Kaikki fallback labelled"
+      },
+      {
+        "name": "example_contains_headword_or_form",
+        "passed": true,
+        "detail": "checked for every new word"
+      },
+      {
+        "name": "forms_traceable_to_kaikki",
+        "passed": true,
+        "detail": "every displayed form value checked against Kaikki forms of that word"
+      },
+      {
+        "name": "ipa_traceable_to_kaikki",
+        "passed": true,
+        "detail": "every displayed IPA checked against Kaikki sounds of that word"
+      },
+      {
+        "name": "synonyms_traceable_to_kaikki",
+        "passed": true,
+        "detail": "every displayed synonym checked against Kaikki thesaurus fields"
+      },
+      {
+        "name": "gzip_base64_roundtrip",
+        "passed": true,
+        "detail": "raw 11215182 bytes -> gzip+b64 1629340 bytes"
+      }
+    ]
+  }
+}

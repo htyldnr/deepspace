@@ -1,0 +1,81 @@
+/* JA-owned interaction polish for the sakura-torii theme.
+   Shared picker/rail/runtime contracts are never modified here. */
+
+/* ---------- stable interaction feedback (P4/P5/P6) ---------- */
+html[data-theme-pack="sakura-torii"]{--ja-hover:rgba(173,57,46,.07);--ja-hover-2:rgba(173,57,46,.115);--ja-hover-line:rgba(173,57,46,.28);--ja-hover-ink:#8f2d25}
+html[data-theme-pack="sakura-torii"][data-theme="dark"]{--ja-hover:rgba(240,155,135,.10);--ja-hover-2:rgba(240,155,135,.17);--ja-hover-line:rgba(240,155,135,.34);--ja-hover-ink:#f4b09d}
+
+/* Re-rendering a view must never replay an entrance animation or move the page. */
+html[data-theme-pack="sakura-torii"] .page{animation:none!important}
+
+/* One shared hover/active language: warm tint, never a white flash, never a transform jump. */
+html[data-theme-pack="sakura-torii"] .wrow:hover,
+html[data-theme-pack="sakura-torii"] .wrow:active{background:var(--ja-hover)!important;color:var(--ink);transform:none!important;box-shadow:none!important}
+html[data-theme-pack="sakura-torii"] .wrow:hover .wrow__main b{color:var(--ja-hover-ink)}
+html[data-theme-pack="sakura-torii"] .nav__item:hover,
+html[data-theme-pack="sakura-torii"] .nav__item:active{background:var(--ja-hover)!important;transform:none!important;color:var(--ink)}
+html[data-theme-pack="sakura-torii"] .nav__item--active:hover,
+html[data-theme-pack="sakura-torii"] .nav__item--active:active{background:linear-gradient(135deg,var(--brand),var(--brand-lift))!important;color:#fff}
+html[data-theme-pack="sakura-torii"] .iconbtn:hover,
+html[data-theme-pack="sakura-torii"] .iconbtn:active,
+html[data-theme-pack="sakura-torii"] .gearbtn:hover,
+html[data-theme-pack="sakura-torii"] .gearbtn:active{background:var(--ja-hover)!important;border-color:var(--ja-hover-line);color:var(--ink);transform:none!important;box-shadow:none!important}
+html[data-theme-pack="sakura-torii"] .btn:hover,
+html[data-theme-pack="sakura-torii"] .btn:active{transform:none!important}
+html[data-theme-pack="sakura-torii"] .btn:not(.btn--primary):not(.btn--gold):hover,
+html[data-theme-pack="sakura-torii"] .btn:not(.btn--primary):not(.btn--gold):active{background:var(--ja-hover-2)!important;border-color:var(--ja-hover-line);color:var(--ink);box-shadow:none}
+html[data-theme-pack="sakura-torii"] .tab:hover,
+html[data-theme-pack="sakura-torii"] .tab:active{background:var(--ja-hover)!important;transform:none!important;border-color:var(--ja-hover-line)}
+html[data-theme-pack="sakura-torii"] .tab.is-on:hover{background:var(--brand)!important;color:#fff}
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .tab.is-on:hover{color:#1e121a}
+html[data-theme-pack="sakura-torii"] .seg button:hover{background:var(--ja-hover);color:var(--ink)}
+html[data-theme-pack="sakura-torii"] .seg button.is-on:hover{background:var(--surface-2);color:var(--ink)}
+html[data-theme-pack="sakura-torii"] .srow:hover{background:var(--ja-hover)!important;transform:none!important;color:var(--ink)}
+html[data-theme-pack="sakura-torii"] .gbook:hover,
+html[data-theme-pack="sakura-torii"] .gtopic:hover,
+html[data-theme-pack="sakura-torii"] .rcard:hover,
+html[data-theme-pack="sakura-torii"] .gopt:hover:not(:disabled),
+html[data-theme-pack="sakura-torii"] .gcheck:hover{transform:none!important}
+html[data-theme-pack="sakura-torii"] .gtopic:hover{background:var(--ja-hover)!important}
+html[data-theme-pack="sakura-torii"] .grow:hover,
+html[data-theme-pack="sakura-torii"] .gside__topic:hover{background:var(--ja-hover)!important}
+html[data-theme-pack="sakura-torii"] .gcheck:hover{border-color:var(--ja-hover-line)}
+html[data-theme-pack="sakura-torii"] .gopt:hover:not(:disabled){border-color:var(--ja-hover-line);background:var(--ja-hover)}
+html[data-theme-pack="sakura-torii"] .rcard:hover,
+html[data-theme-pack="sakura-torii"] .rbook:hover{border-color:var(--ja-hover-line)}
+html[data-theme-pack="sakura-torii"] .rsent:hover,
+html[data-theme-pack="sakura-torii"] .rnav:hover{background:var(--ja-hover)!important}
+html[data-theme-pack="sakura-torii"] .ph:hover{background:var(--ja-hover)!important;border-color:transparent;color:var(--brand)}
+html[data-theme-pack="sakura-torii"] .ex:hover{background:var(--ja-hover)}
+html[data-theme-pack="sakura-torii"] .rail__item:hover{background:var(--ja-hover)!important;transform:none!important;border-color:transparent}
+html[data-theme-pack="sakura-torii"] .rail__item:hover .rail__ico{transform:none!important}
+html[data-theme-pack="sakura-torii"] .rail__item--active:hover{background:var(--surface-3)!important}
+html[data-theme-pack="sakura-torii"] .dss-pe{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+html[data-theme-pack="sakura-torii"] .dss-pe:hover,
+html[data-theme-pack="sakura-torii"] .dss-pe:active{background:var(--ja-hover-2)!important;border-color:var(--ja-hover-line);transform:none!important;box-shadow:none}
+html[data-theme-pack="sakura-torii"] .dss-bk:hover,
+html[data-theme-pack="sakura-torii"] .dss-pick-lang:hover,
+html[data-theme-pack="sakura-torii"] .dss-pick-btn:hover{transform:none!important}
+html[data-theme-pack="sakura-torii"] .dss-bk:not(.is-on):hover,
+html[data-theme-pack="sakura-torii"] .dss-pick-btn:not(.dss-pick-btn--primary):hover{background:var(--ja-hover)!important;border-color:var(--ja-hover-line)}
+html[data-theme-pack="sakura-torii"] .dss-picker__box{animation:none}
+
+/* Pronunciation glyphs stay inline: no redundant ring, bubble or floating lift. */
+html[data-theme-pack="sakura-torii"] .spk,
+html[data-theme-pack="sakura-torii"] .phon .spk,
+html[data-theme-pack="sakura-torii"] .ph .spk{
+  width:auto!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;display:inline-flex!important;align-items:center;justify-content:center;
+  transform:none!important;color:var(--brand);
+}
+html[data-theme-pack="sakura-torii"] .spk:hover{transform:none!important;border:0!important}
+html[data-theme-pack="sakura-torii"] .phon:hover .spk,
+html[data-theme-pack="sakura-torii"] .ph:hover .spk{color:var(--brand-lift)}
+html[data-theme-pack="sakura-torii"] .speak{
+  width:28px!important;height:28px!important;border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:var(--brand)!important;transform:none!important;transition:color .14s ease,opacity .14s ease!important;
+}
+html[data-theme-pack="sakura-torii"] .speak:hover{color:var(--brand-lift)!important;border:0!important;background:transparent!important;box-shadow:none!important;transform:none!important}
+html[data-theme-pack="sakura-torii"] .speak:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+html[data-theme-pack="sakura-torii"] .is-speaking .speak,
+html[data-theme-pack="sakura-torii"] .speak.is-playing{color:var(--brand-lift)!important}

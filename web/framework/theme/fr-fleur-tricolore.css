@@ -1,0 +1,265 @@
+/*
+ * Theme pack: 鸢尾与三色 (fleur-tricolore) — original French visual identity.
+ * Activated only through the shared runtime's data-theme-pack attribute.
+ * Palette: ink-blue / warm paper / rouge; motifs: fleur-de-lis, tricolor ribbon, Eiffel line art.
+ */
+html[data-theme-pack="fleur-tricolore"]{
+  --font-fr:"Palatino Linotype","Book Antiqua",Georgia,"Noto Serif","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --font:var(--font-fr);
+  --fr-bd-opacity:.95;
+  --fr-page-bg:
+    radial-gradient(44% 36% at 91% 2%,rgba(47,95,179,.16),transparent 70%),
+    radial-gradient(40% 36% at 3% 98%,rgba(196,74,85,.13),transparent 72%),
+    linear-gradient(90deg,rgba(47,95,179,.028) 0 33.3%,rgba(255,255,255,0) 33.3% 66.6%,rgba(196,74,85,.028) 66.6% 100%),
+    linear-gradient(178deg,#f4f1ea 0%,#fbf8f1 48%,#eef0f4 100%);
+  --bg:#f1eee6; --bg-2:#fbf8f1;
+  --ink:#1f2b46; --ink-2:#33425f; --ink-3:#51607d; --ink-4:#66738c;
+  --brand:#2856a6; --brand-lift:#3c70c9; --gold:#936a2e; --gold-soft:#7d5722;
+  --line:rgba(48,72,115,.15); --line-2:rgba(48,72,115,.25); --line-3:rgba(48,72,115,.42);
+  --surface-1:rgba(251,249,243,.74); --surface-2:rgba(253,252,247,.94); --surface-3:rgba(47,95,179,.12);
+  --gold-wash:rgba(198,154,82,.20); --focus-ring:0 0 0 3px rgba(47,95,179,.32);
+  --paper:#fffdf8; --paper-2:#f6f2e9; --paper-ink:#1f2b46; --paper-ink-2:#33425f; --paper-ink-3:#51607d; --paper-ink-4:#66738c;
+  --paper-line:#d7d4ca; --paper-edge:#b9b6ab; --stamp:#b03b4a; --danger:#a83242; --ok:#1f6a56;
+  --ok-bg:#e2f2eb; --ok-bd:#8bc4b0; --ok-ink:#174f40; --bad-bg:#fbe5e6; --bad-bd:#df9aa2; --bad-ink:#721a27;
+  --pos-noun:#24519b; --pos-verb:#1f6a56; --pos-adj:#8b5a1d;
+  --foil-1:#e9c989; --foil-2:#365fae; --foil-3:#17284d; --seal:#1d3c77;
+  --opening-bg:#101a33;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.9) inset,0 20px 44px -28px rgba(28,44,82,.36),0 4px 10px -6px rgba(28,44,82,.14);
+  --shadow-float:0 30px 60px -30px rgba(22,35,70,.44),0 10px 22px -14px rgba(22,35,70,.25);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.8) inset,0 6px 12px -8px rgba(28,44,82,.38);
+  --sky-glow:none; --dot-art:none;
+}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"]{
+  --fr-bd-opacity:.78;
+  --fr-page-bg:
+    radial-gradient(46% 38% at 90% 0%,rgba(62,108,200,.20),transparent 70%),
+    radial-gradient(40% 36% at 4% 98%,rgba(196,74,85,.16),transparent 72%),
+    linear-gradient(90deg,rgba(47,95,179,.055) 0 33.3%,rgba(255,255,255,0) 33.3% 66.6%,rgba(196,74,85,.05) 66.6% 100%),
+    linear-gradient(178deg,#0f1626 0%,#151f33 52%,#101526 100%);
+  --bg:#0f1626; --bg-2:#151f33;
+  --ink:#eef2fb; --ink-2:#d6deef; --ink-3:#aebcd5; --ink-4:#95a4bf;
+  --brand:#82aef5; --brand-lift:#a6c6fb; --gold:#e6c482; --gold-soft:#f0d6a3;
+  --line:rgba(207,221,246,.14); --line-2:rgba(207,221,246,.24); --line-3:rgba(207,221,246,.40);
+  --surface-1:rgba(23,33,53,.72); --surface-2:rgba(28,40,63,.92); --surface-3:rgba(130,174,245,.18);
+  --gold-wash:rgba(230,196,130,.16); --focus-ring:0 0 0 3px rgba(130,174,245,.38);
+  --paper:#19243a; --paper-2:#141d30; --paper-ink:#eef2fb; --paper-ink-2:#d6deef; --paper-ink-3:#aebcd5; --paper-ink-4:#95a4bf;
+  --paper-line:rgba(196,211,240,.26); --paper-edge:rgba(196,211,240,.42); --stamp:#f0c487; --danger:#ff9aa8; --ok:#6bd2b5;
+  --ok-bg:rgba(107,210,181,.13); --ok-bd:rgba(107,210,181,.45); --ok-ink:#c5f4e5; --bad-bg:rgba(249,128,142,.15); --bad-bd:rgba(249,128,142,.5); --bad-ink:#ffd2d9;
+  --pos-noun:#9fc1ff; --pos-verb:#78d5b8; --pos-adj:#edc886;
+  --foil-1:#f2d69a; --foil-2:#4c7ad0; --foil-3:#0d1a37; --seal:#234a90;
+  --opening-bg:#0b1326;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 54px -28px rgba(0,0,0,.82),0 6px 16px -10px rgba(0,0,0,.62);
+  --shadow-float:0 34px 70px -30px rgba(0,0,0,.9),0 10px 24px -14px rgba(0,0,0,.72);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px -8px rgba(0,0,0,.8);
+  --sky-glow:none; --dot-art:none;
+}
+html[data-theme-pack="fleur-tricolore"] body{background:var(--fr-page-bg);background-attachment:fixed}
+html[data-theme-pack="fleur-tricolore"] .app{z-index:2;background:transparent}
+
+/* ---------- inert experience layer ---------- */
+html[data-theme-pack="fleur-tricolore"] .ds-experience{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;contain:strict}
+html[data-theme-pack="fleur-tricolore"] .ds-experience__backdrop{position:absolute;inset:0;opacity:var(--fr-bd-opacity,.94);transition:opacity .35s ease}
+html[data-theme-pack="fleur-tricolore"] .ds-experience__backdrop svg{display:block;width:100%;height:100%}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .ds-experience__backdrop{filter:brightness(1.25) saturate(1.1)}
+html[data-theme-pack="fleur-tricolore"] .ds-experience__motif{
+  position:absolute;left:var(--x,50%);top:0;display:block;width:var(--s,12px);height:var(--s,12px);
+  opacity:.46;will-change:transform;animation:fr-motif-drift var(--dur,28s) linear var(--d,0s) infinite;
+}
+html[data-theme-pack="fleur-tricolore"] .ds-experience__motif svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes fr-motif-drift{
+  0%{transform:translate3d(0,-14vh,0) rotate(-12deg)}
+  35%{transform:translate3d(3vw,32vh,0) rotate(18deg)}
+  70%{transform:translate3d(-2vw,76vh,0) rotate(-10deg)}
+  100%{transform:translate3d(3vw,114vh,0) rotate(22deg)}
+}
+
+/* ---------- shared app chrome ---------- */
+html[data-theme-pack="fleur-tricolore"] .rail,
+html[data-theme-pack="fleur-tricolore"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(255,255,255,0) 76%)}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .rail,
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(15,22,38,.26) 78%)}
+html[data-theme-pack="fleur-tricolore"] .top{background:var(--surface-1)}
+html[data-theme-pack="fleur-tricolore"] .content{background:transparent}
+html[data-theme-pack="fleur-tricolore"] .side::before{background:radial-gradient(80% 100% at 20% 0%,rgba(47,95,179,.15),transparent 70%)}
+html[data-theme-pack="fleur-tricolore"] .side{border-right:1px solid var(--line)}
+html[data-theme-pack="fleur-tricolore"] .rail__item--active .rail__ico,
+html[data-theme-pack="fleur-tricolore"] .rail__pick-ico{background:linear-gradient(150deg,#3a6cc2,#1c3f83);color:#fff9ec;box-shadow:0 10px 18px -10px rgba(25,55,118,.72)}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .rail__item--active .rail__ico,
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .rail__pick-ico{background:linear-gradient(150deg,#86b2f8,#4a78c9);color:#0f1d38}
+html[data-theme-pack="fleur-tricolore"] .nav__item--active{background:linear-gradient(90deg,rgba(47,95,179,.14),rgba(196,74,85,.07));color:var(--ink);border-color:rgba(47,95,179,.28)}
+html[data-theme-pack="fleur-tricolore"] .nav__item--active .b{color:var(--brand);border-color:rgba(40,86,166,.38);background:transparent}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .nav__item--active .b{color:var(--brand-lift);border-color:rgba(166,198,251,.42);background:transparent}
+html[data-theme-pack="fleur-tricolore"] .nav__item{border-radius:11px}
+html[data-theme-pack="fleur-tricolore"] .book{border-radius:12px}
+html[data-theme-pack="fleur-tricolore"] .book--on{border-color:rgba(47,95,179,.5);background:linear-gradient(160deg,rgba(47,95,179,.13),rgba(196,74,85,.06))}
+html[data-theme-pack="fleur-tricolore"] .mcard{border-radius:14px}
+html[data-theme-pack="fleur-tricolore"] .mcard__ic{background:linear-gradient(155deg,rgba(47,95,179,.16),rgba(198,154,82,.18));color:var(--brand);box-shadow:0 6px 12px -10px rgba(28,44,82,.7)}
+
+/* ---------- French motif icons ---------- */
+.fr-motif{width:100%;height:100%;display:block;overflow:visible}
+.rail__ico[data-theme-icon]{color:inherit}
+.rail__ico[data-theme-icon] svg{width:27px;height:27px}
+.rail__ico[data-theme-icon] .fr-motif{stroke-width:1.3}
+.rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#3a6cc2,#1c3f83);color:#fff9ec}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#86b2f8,#4a78c9);color:#0f1d38}
+.rail__pick-ico[data-theme-icon]{background:linear-gradient(150deg,#3a6cc2,#1c3f83);color:#fff9ec}
+.rail__pick-ico[data-theme-icon] svg{width:23px;height:23px}
+.brand-emblem{
+  display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50% 50% 12px 12px;
+  color:#244b98;border:1px solid rgba(47,95,179,.3);background:linear-gradient(160deg,rgba(255,253,247,.96),rgba(232,237,248,.86));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 16px -12px rgba(28,44,82,.58);
+}
+.brand-emblem svg{width:25px;height:25px}
+:root[data-theme="dark"] .brand-emblem{color:#a9c7fb;border-color:rgba(166,198,251,.32);background:linear-gradient(160deg,rgba(38,55,88,.94),rgba(20,31,54,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 16px -12px rgba(0,0,0,.8)}
+.brandrow .brand{display:flex;align-items:center;gap:10px}
+.brandrow .brand > span:last-child{display:flex;flex-direction:column;white-space:nowrap;min-width:0}
+.brandrow .brand small{white-space:nowrap;letter-spacing:.06em;font-size:8.5px}
+.fr-seal{padding:3px 8px;border:1px solid rgba(47,95,179,.35);border-radius:3px;color:var(--brand);font-size:10.5px;font-weight:700;letter-spacing:.08em;background:rgba(255,253,247,.55)}
+:root[data-theme="dark"] .fr-seal{border-color:rgba(166,198,251,.34);background:rgba(29,44,74,.55);color:#c0d7fc}
+.fr-side-note{font-size:10.5px;line-height:1.68;color:var(--ink-3);margin:0 2px}
+.fr-side-note b{color:var(--ink-2)}
+.side__foot{line-height:1.7}
+.fr-tricolor-rule{height:3px;border-radius:99px;background:linear-gradient(90deg,#2f5fb3 0 33.3%,#f6f0e4 33.3% 66.6%,#c44a55 66.6% 100%);opacity:.75;margin:8px 0 12px}
+
+/* ---------- pack: wax-sealed tricolor envelope ---------- */
+html[data-theme-pack="fleur-tricolore"] .packwrap{animation-duration:9.5s}
+html[data-theme-pack="fleur-tricolore"] .pack__star{display:none}
+html[data-theme-pack="fleur-tricolore"] .pack__foil{
+  background-image:
+    linear-gradient(98deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 10%,rgba(255,255,255,0) 26%,rgba(255,255,255,.12) 32%,rgba(255,255,255,0) 44%,rgba(0,0,0,0) 74%,rgba(0,0,0,.16) 93%,rgba(255,255,255,.22) 97%),
+    repeating-linear-gradient(45deg,rgba(255,241,210,.055) 0 2px,transparent 2px 9px),
+    linear-gradient(90deg,#244d98 0 33.3%,#f3ecdd 33.3% 66.6%,#a83b4b 66.6% 100%);
+  box-shadow:inset 2px 0 2px rgba(255,244,220,.42),inset -3px 0 3px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,235,200,.35);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.32)) drop-shadow(0 18px 22px rgba(20,34,66,.38)) drop-shadow(0 40px 60px rgba(20,34,66,.3));
+}
+html[data-theme-pack="fleur-tricolore"] .pack__body{padding:16px 18px 64px}
+html[data-theme-pack="fleur-tricolore"] .pack__word{display:flex;align-items:center;justify-content:center;letter-spacing:.12em;min-height:22px}
+html[data-theme-pack="fleur-tricolore"] .pack__mon{display:inline-grid;place-items:center;width:126px;height:126px;margin-top:4px;color:#fff3d9;filter:drop-shadow(0 4px 10px rgba(18,30,62,.4))}
+html[data-theme-pack="fleur-tricolore"] .pack__mon svg{width:100%;height:100%;overflow:visible}
+html[data-theme-pack="fleur-tricolore"] .pack__title{font-family:var(--font-fr);letter-spacing:.14em;margin-top:0;font-size:24px;text-shadow:0 1px 12px rgba(15,28,58,.42)}
+html[data-theme-pack="fleur-tricolore"] .pack__meta{letter-spacing:.16em}
+html[data-theme-pack="fleur-tricolore"] .pack::before{background:linear-gradient(90deg,rgba(255,225,174,0),rgba(255,231,184,.64) 18%,rgba(255,248,230,.94) 50%,rgba(255,231,184,.64) 82%,rgba(255,225,174,0))}
+html[data-theme-pack="fleur-tricolore"] .pack__pull[data-state="ready"]{background:linear-gradient(135deg,#f6dca6,#dcb36b);color:#2d2415}
+
+/* ---------- French typography and stable learning surfaces ---------- */
+html[data-theme-pack="fleur-tricolore"] .wcard__word{font-family:var(--font-fr);font-weight:700;letter-spacing:.01em;line-height:1.15;overflow-wrap:anywhere}
+html[data-theme-pack="fleur-tricolore"] .pcard{min-height:540px}
+html[data-theme-pack="fleur-tricolore"] .wcard{min-height:268px}
+html[data-theme-pack="fleur-tricolore"] .pcard__word,
+html[data-theme-pack="fleur-tricolore"] .pword{font-family:var(--font-fr);font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere}
+html[data-theme-pack="fleur-tricolore"] .slot{width:42px;height:52px;font-family:var(--font-fr);font-size:28px;font-weight:600;letter-spacing:0;line-height:1}
+html[data-theme-pack="fleur-tricolore"] .spell-entry .slots{gap:8px;flex-wrap:wrap;align-content:flex-end;min-height:54px}
+html[data-theme-pack="fleur-tricolore"] .slot.cur::before{background:var(--brand)}
+html[data-theme-pack="fleur-tricolore"] .spell-entry.is-composing .slot{border-bottom-color:var(--gold);color:var(--paper-ink)}
+html[data-theme-pack="fleur-tricolore"] .spell-entry.is-composing .slot.cur{animation:none}
+html[data-theme-pack="fleur-tricolore"] .spell-entry.is-composing .slot.cur::before{background:var(--gold);animation:none}
+html[data-theme-pack="fleur-tricolore"] .spellhint{color:var(--paper-ink-3)}
+html[data-theme-pack="fleur-tricolore"] .spellhint.is-neutral{color:var(--gold-soft);font-weight:600}
+html[data-theme-pack="fleur-tricolore"] .wsrc{font-size:11px;line-height:1.75;color:var(--ink-3);word-break:break-word}
+html[data-theme-pack="fleur-tricolore"] .wrow__pos--missing{font:600 10.5px/1.2 var(--font-fr);letter-spacing:.04em;color:var(--ink-4);opacity:.82}
+html[data-theme-pack="fleur-tricolore"] .wrow__pos--missing::before{display:none}
+html[data-theme-pack="fleur-tricolore"] .wrow__main b{font-family:var(--font-fr);letter-spacing:.01em}
+html[data-theme-pack="fleur-tricolore"] .wrow__mean{font-family:var(--font-zh-sans,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif);overflow-wrap:anywhere}
+html[data-theme-pack="fleur-tricolore"] .sec--source{border-top:1px dashed var(--line-2);padding-top:10px}
+html[data-theme-pack="fleur-tricolore"] .mcard:hover{border-color:rgba(47,95,179,.4);box-shadow:0 12px 24px -20px rgba(28,44,82,.55)}
+html[data-theme-pack="fleur-tricolore"] .ex__en,
+html[data-theme-pack="fleur-tricolore"] .phr__en{overflow-wrap:anywhere}
+html[data-theme-pack="fleur-tricolore"] .w-tok{border-bottom:1px dotted rgba(47,95,179,.32)}
+html[data-theme-pack="fleur-tricolore"] .w-tok--hl{border-bottom-color:var(--brand)}
+html[data-theme-pack="fleur-tricolore"] .btn--primary{background:linear-gradient(135deg,#3567bd,#244d98);color:#fffdf7;border-color:transparent}
+html[data-theme-pack="fleur-tricolore"] .btn--primary:hover{background:linear-gradient(135deg,#4277cf,#2b59ac)}
+
+/* ---------- English/French shared AI + calendar accents when this pack is active ---------- */
+html[data-theme-pack="fleur-tricolore"] .ai-page .fr-ai-seal{letter-spacing:.06em}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:900px){
+  html[data-theme-pack="fleur-tricolore"] .pcard{min-height:0}
+}
+@media (max-width:720px){
+  html[data-theme-pack="fleur-tricolore"] .rail{background:linear-gradient(180deg,var(--surface-2),var(--surface-1));box-shadow:0 -10px 30px -18px rgba(28,44,82,.45)}
+  html[data-theme-pack="fleur-tricolore"] .rail__item{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
+  html[data-theme-pack="fleur-tricolore"] .rail__item[data-theme-icon]{flex:0 0 54px}
+  html[data-theme-pack="fleur-tricolore"] .rail__item:not([data-theme-icon]) .rail__ico{display:none}
+  html[data-theme-pack="fleur-tricolore"] .rail__ico[data-theme-icon]{width:34px;height:34px;flex:none}
+  html[data-theme-pack="fleur-tricolore"] .rail__ico[data-theme-icon] svg{width:25px;height:25px}
+  html[data-theme-pack="fleur-tricolore"] .rail__t{font-size:10px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html[data-theme-pack="fleur-tricolore"] .rail__pick{flex:0 0 50px;margin:0;min-height:0;padding:3px 2px;justify-content:center}
+  html[data-theme-pack="fleur-tricolore"] .rail__pick-ico{width:32px;height:32px}
+  html[data-theme-pack="fleur-tricolore"] .rail__pick-t{display:none}
+  html[data-theme-pack="fleur-tricolore"] .content{padding:18px 16px 90px}
+  html[data-theme-pack="fleur-tricolore"] .wcard{padding:18px 18px 18px;min-height:0}
+  html[data-theme-pack="fleur-tricolore"] .packwrap{width:min(252px,calc(100vw - 82px));height:322px}
+  html[data-theme-pack="fleur-tricolore"] .pack{width:100%;height:100%}
+  html[data-theme-pack="fleur-tricolore"] .brand-emblem{width:30px;height:30px}
+  html[data-theme-pack="fleur-tricolore"] .ds-experience__backdrop svg{width:auto;height:100%;min-width:100%;max-width:none;margin-left:-32%}
+  html[data-theme-pack="fleur-tricolore"] .ds-experience__motif:nth-of-type(n+5){display:none}
+}
+@media (max-width:420px){
+  html[data-theme-pack="fleur-tricolore"] .slot{width:35px;height:48px;font-size:25px}
+  html[data-theme-pack="fleur-tricolore"] .spell-entry .slots{gap:4px}
+  html[data-theme-pack="fleur-tricolore"] .content{padding-left:12px;padding-right:12px}
+  html[data-theme-pack="fleur-tricolore"] .rail__pick{display:none}
+  html[data-theme-pack="fleur-tricolore"] .wcard__word{font-size:clamp(28px,10vw,42px);overflow-wrap:anywhere}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme-pack="fleur-tricolore"] *,
+  html[data-theme-pack="fleur-tricolore"] *::before,
+  html[data-theme-pack="fleur-tricolore"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  html[data-theme-pack="fleur-tricolore"] .packwrap,
+  html[data-theme-pack="fleur-tricolore"] .pack__star,
+  html[data-theme-pack="fleur-tricolore"] .slot.cur,
+  html[data-theme-pack="fleur-tricolore"] .slot.cur::before{animation:none!important}
+  html[data-theme-pack="fleur-tricolore"] .ds-experience__motif{display:none!important;animation:none!important}
+  html[data-theme-pack="fleur-tricolore"] .ds-experience__backdrop{transition:none}
+}
+
+/* French content gaps: the shared list has no localized hook for its hard-coded
+   "待补" column badge. The detail chip and each card still state "词性无来源";
+   hide only the repeated list badge (shared-layer fix requested in handoff). */
+html[data-lang="fr"] .wrow__pos--missing{display:none}
+html[data-lang="fr"] .wrow{grid-template-columns:34px minmax(0,1fr) minmax(120px,1.1fr) auto}
+/* Shared detail subtitle hard-codes an English feature list. Replace its text
+   on the French surface only with the R4 honesty statement; request an
+   adapter subtitle in the handoff. */
+html[data-lang="fr"] #content .pagehead:has(+ .wcard) .sub{font-size:0}
+html[data-lang="fr"] #content .pagehead:has(+ .wcard) .sub::after{content:"法语词条 · 词典与课程来源详见下方 · 自动抽取与匹配，未逐条人工核验";font-size:12px;color:var(--ink-3)}
+/* Multilingual dictionary labels such as "名词·FreeDict" are wider than the
+   shared 96px no-wrap POS chip. Let them wrap inside a slightly wider column
+   on French surfaces only; no data is clipped. */
+html[data-lang="fr"] .mean__pos{max-width:144px;white-space:normal;line-height:1.45}
+
+/* Shared word.css keeps #menuBtn visible while #sideOpen is already shown for
+   the collapsed mobile sidebar, giving two adjacent "☰" controls. On the
+   French surface keep only the accessible #sideOpen while collapsed; request
+   the same visibility rule in shared word.css/page (see handoff). */
+html[data-lang="fr"] #app.side-off #menuBtn{display:none}
+
+/* Shared review/random mode cards use an inline 3- or 4-column grid that
+   becomes cramped at 390px. Two columns on narrow French screens keep titles,
+   status badges and buttons readable without horizontal overflow. */
+@media (max-width:720px){
+  html[data-lang="fr"] #content .cards2{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+}
+
+/* R2 interaction stability (French theme only). Shared word.css/pages.css
+   still lift several controls by 1–4px on hover and replay a translate+scale
+   `fadein` on the whole `.page` for each practice re-render, so study cards
+   and practice options visibly jump. Keep the shared state feedback (color,
+   border, underline, shadow) but remove geometric movement on the French
+   surface; ask the shared layer to make these opt-in (see handoff). */
+html[data-theme-pack="fleur-tricolore"] .tab:hover,
+html[data-theme-pack="fleur-tricolore"] .gearbtn:hover,
+html[data-theme-pack="fleur-tricolore"] .opt:hover,
+html[data-theme-pack="fleur-tricolore"] .opt:active:not(:disabled),
+html[data-theme-pack="fleur-tricolore"] .modecard:hover,
+html[data-theme-pack="fleur-tricolore"] .modecard:hover .mcard__ic,
+html[data-theme-pack="fleur-tricolore"] .book:hover,
+html[data-theme-pack="fleur-tricolore"] .stat:hover,
+html[data-theme-pack="fleur-tricolore"] .opening__skip:hover,
+html[data-theme-pack="fleur-tricolore"] .gbook:hover,
+html[data-theme-pack="fleur-tricolore"] .gtopic:hover,
+html[data-theme-pack="fleur-tricolore"] .gopt:hover:not(:disabled),
+html[data-theme-pack="fleur-tricolore"] .rcard:hover{transform:none!important}
+html[data-theme-pack="fleur-tricolore"] .opt:active:not(:disabled){scale:1!important}
+html[data-theme-pack="fleur-tricolore"] #content .page{animation:none!important}

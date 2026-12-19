@@ -1,0 +1,873 @@
+{
+  "book": {
+    "id": "stage-c1",
+    "name": "CEFR C1 · 学术与精微语法",
+    "kind": "stage",
+    "level": "C1",
+    "description": "CEFR C1 学术与精微语法 12 讲：倒装进阶、虚拟语气进阶、分词与独立主格、名物化与学术写作、介词前置定语从句、名词性从句与同位语、复杂条件与含蓄条件、情态动词完成式辨析、倒装比较结构、让步倒装、强调与主题化、并列省略与替代，每讲配选择、填空、排序练习。原创学习草稿，待独立人工审校。",
+    "sort": 8
+  },
+  "topics": [
+    {
+      "slug": "c1-inversion-advanced",
+      "title": "倒装进阶：条件省略、only 与否定副词",
+      "kind": "grammar",
+      "category": "倒装",
+      "level": "C1",
+      "summary": "掌握省略 if 的虚拟条件倒装（Were it not for…, Had…, Should…），以及 only when、little、seldom、under no circumstances 等否定或限定成分置于句首的部分倒装。",
+      "symbol": "",
+      "section": "Unit 1 · 倒装与虚拟进阶",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "C1 阶段的倒装不仅是语法考点，更是议论文和学术写作中调整信息焦点、增强语气的重要手段。\n• 省略 if 的虚拟条件倒装：当虚拟条件句中有 were, had, should 时，可省略 if，把这三个词提到主语前。Were it not for your help, I would have failed.（= If it were not for your help…）/ Had we acted earlier, the crisis could have been avoided.（= If we had acted earlier…）/ Should you have any questions, please feel free to contact me.（= If you should have any questions…）\n• only + 状语（介词短语、副词、状语从句）置于句首，主句部分倒装。Only when we look beneath the surface can we truly understand the problem. / Only by working together can we overcome the crisis.\n• 否定副词或否定介词短语置于句首：little, seldom, rarely, scarcely, barely, hardly, never, under no circumstances, on no account, in no case, at no time, in no way。Little did we realize how much the decision would affect us. / Under no circumstances should personal data be shared without consent.\n• not until 置于句首，主句倒装：Not until the report was published did the public learn the truth.\n• not only…but also… 前倒后不倒；neither/nor 表示“也不”时也倒装：She didn't attend the meeting, nor did her assistant."
+          },
+          {
+            "type": "table",
+            "head": ["句首成分", "倒装方式", "例句"],
+            "rows": [
+              ["Were it not for…", "省略 if，were 提前", "Were it not for your support, we could not have finished it."],
+              ["Had + 主语 + done", "省略 if，had 提前", "Had she known the truth, she would have acted differently."],
+              ["Should + 主语 + do", "省略 if，should 提前", "Should you require further assistance, do not hesitate to ask."],
+              ["Only + 状语从句", "主句部分倒装", "Only when the data were analyzed did a clear pattern emerge."],
+              ["Only + 介词短语", "主句部分倒装", "Only in recent years have researchers begun to explore this field."],
+              ["否定副词 little/seldom/rarely", "部分倒装", "Seldom has the committee reached a decision so quickly."],
+              ["否定介词短语 under no circumstances", "部分倒装", "Under no circumstances should the results be falsified."],
+              ["Not until…", "主句倒装", "Not until 2019 did the company enter the international market."],
+              ["nor / neither + 助动词 + 主语", "表示“也不”", "He didn't sign the contract, nor did he explain why."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "Were it not for the generous funding, the research would have been suspended.", "zh": "要不是有这笔慷慨的资助，这项研究本来会被中止。"},
+              {"en": "Should you need any further information, please do not hesitate to contact us.", "zh": "如您需要更多信息，请随时与我们联系。"},
+              {"en": "Only when all the evidence had been examined did the jury reach a verdict.", "zh": "直到所有证据都审查完毕，陪审团才作出裁决。"},
+              {"en": "Little did the workers suspect that the factory would close within a year.", "zh": "工人们几乎没有料到工厂会在一年内关闭。"},
+              {"en": "Under no circumstances should the research data be altered.", "zh": "在任何情况下都不应篡改研究数据。"},
+              {"en": "Not until the results were replicated did the scientific community accept the claim.", "zh": "直到结果被重复验证，科学界才接受了这一主张。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "省略 if 的倒装只适用于条件句中有 were, had, should 的情况，不能把一般实义动词直接提前。部分倒装是“助动词/情态动词/be + 主语 + 实义动词”，而不是把整个谓语动词提前。only 修饰主语时不倒装：Only the manager has the key. little 表示“几乎没有”置于句首才倒装，作形容词修饰主语时不倒装。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ it not for the timely intervention of the government, the crisis would have escalated.",
+          "options": ["Were", "Was", "Had", "Should"],
+          "answer": [0],
+          "analysis": "Were it not for… 是省略 if 的虚拟条件倒装，相当于 If it were not for…；had 不能与 it not for 搭配，should 也不用于这一固定结构。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "Only after the experiment had been repeated three times ___ the researchers publish their findings.",
+          "options": [],
+          "answer": ["did"],
+          "analysis": "only + 时间状语从句置于句首，主句用部分倒装；从句用过去完成时，主句时态为一般过去时，助动词 did 提到主语前，实义动词 publish 用原形。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["the public", "Not until", "did", "the report", "was published", "learn the truth"],
+          "answer": [1, 3, 4, 2, 0, 5],
+          "analysis": "Not until + 从句置于句首时，主句用部分倒装：把助动词 did 提到主语 the public 前，实义动词 learn 用原形；not until 从句本身不倒装。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-subjunctive-advanced",
+      "title": "虚拟语气进阶",
+      "kind": "grammar",
+      "category": "虚拟语气",
+      "level": "C1",
+      "summary": "掌握 It is vital/imperative that…、were to 表示将来虚拟、as if/as though 以及 but for 等进阶虚拟结构。",
+      "symbol": "",
+      "section": "Unit 1 · 倒装与虚拟进阶",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "除条件句中的虚拟语气外，C1 还需要掌握以下进阶结构，它们在议论文、正式书信和学术写作中十分常见。\n• It is vital/essential/imperative/crucial/necessary that + 主语 + (should) + 动词原形：It is imperative that every applicant (should) submit the form before Friday.\n• were to + 动词原形：表示对将来情况的假设，通常暗示可能性极小或纯属想象。If the government were to raise taxes further, public opposition would grow. / Were the theory to be confirmed, it would transform the field.\n• as if / as though：表示“好像、仿佛”，与现在事实相反用一般过去时（be 用 were）；与过去事实相反用过去完成时。He talks as if he knew everything. / She looked as if she had seen a ghost.\n• but for / without：含蓄条件，表示“要不是……”。But for your timely advice, I might have made a wrong decision.\n• would rather + 从句：I would rather you had consulted me before making the final decision.\n• It is (high) time that + 主语 + 过去时（或 should do）：It is high time that we took action to protect the environment.\n• 注意：as if 后表示真实情况时也可用陈述语气：It looks as if it is going to rain."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "含义", "例句"],
+            "rows": [
+              ["It is vital that + (should) do", "至关重要", "It is vital that the data (should) be verified independently."],
+              ["were to do", "对将来的假设（可能性极小）", "If she were to resign, the project would be delayed."],
+              ["Were + 主语 + to do", "省略 if 的倒装形式", "Were an emergency to occur, call this number immediately."],
+              ["as if + 过去时 / were", "与现在事实相反", "He speaks as if he were the manager."],
+              ["as if + had done", "与过去事实相反", "They talked as though they had been friends for years."],
+              ["But for + 名词", "要不是……", "But for the scholarship, she could not have studied abroad."],
+              ["It is high time that + 过去时", "该做某事了（含催促）", "It is high time that we addressed this issue seriously."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "It is essential that all participants (should) be informed of the changes in advance.", "zh": "所有参与者都必须提前得知这些变动，这一点至关重要。"},
+              {"en": "If the company were to launch the product next month, it would need far more funding.", "zh": "如果公司下个月就要推出这款产品，它将需要多得多的资金。"},
+              {"en": "Were I to start my career again, I would choose a field I truly care about.", "zh": "如果能重新开始职业生涯，我会选择一个我真正热爱的领域。"},
+              {"en": "He treats the team as if it were his own family.", "zh": "他对待团队就像对待自己的家人一样。"},
+              {"en": "But for the referee's controversial decision, the outcome might have been different.", "zh": "要不是裁判那个有争议的判罚，结果可能就不一样了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "were to 表示将来不太可能实现的假设，主句通常用 would/could/might + 动词原形，不能与 had done 连用。as if 后的时态要根据“与什么时间的事实相反”来判断：与现在相反用过去时，与过去相反用过去完成时。It is vital that… 的从句中 should 可省略，但动词必须用原形，不能随主语变化。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "It is imperative that the report ___ before the deadline.",
+          "options": ["is submitted", "submits", "be submitted", "will be submitted"],
+          "answer": [2],
+          "analysis": "It is imperative that… 后的从句用虚拟语气 (should) + 动词原形；报告是被提交的，所以用被动形式 (should) be submitted，省略 should 后为 be submitted。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "If the government ___ (were to / raise) taxes further next year, public opposition would grow.",
+          "options": [],
+          "answer": ["were to raise"],
+          "analysis": "were to + 动词原形表示对将来的假设，暗示可能性很小；主句 would grow 也表明这是虚拟语气，所以填 were to raise。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["talks", "The little boy", "as if", "knew", "he", "everything"],
+          "answer": [1, 0, 2, 4, 3, 5],
+          "analysis": "as if 引导方式状语从句，表示与现在事实相反，从句用一般过去时 knew（be 动词则用 were）；主句 The little boy talks 用一般现在时。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-participle-clauses",
+      "title": "分词从句、悬垂结构与独立主格",
+      "kind": "grammar",
+      "category": "非谓语",
+      "level": "C1",
+      "summary": "掌握完成式分词 having done、分词构句的严密逻辑，避免悬垂分词，以及独立主格结构和 with 复合结构。",
+      "symbol": "",
+      "section": "Unit 2 · 分词结构与学术名物化",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "分词结构可以使句子更简洁，但在学术写作中必须保证分词短语的逻辑主语与主句主语一致，否则会产生“悬垂分词”（dangling participle）。\n• 分词作状语的时态与语态：doing 表示主动、与主句谓语同时或紧接发生；having done 表示主动且先于主句谓语发生；done 表示被动或状态；having been done 表示被动且先于主句谓语发生。\n  Having completed the survey, the researchers began to analyze the data.（主动，先发生）\n  Having been warned of the risks, the investors proceeded with caution.（被动，先发生）\n• 悬垂分词：分词短语的逻辑主语与主句主语不一致。× Walking through the park, the flowers looked beautiful. → ✓ Walking through the park, we found the flowers beautiful. 或 ✓ Seen from the park, the flowers looked beautiful.\n• 独立主格结构：当分词短语有自己的逻辑主语时，用“名词/代词主格 + 分词/形容词/副词/介词短语/不定式”构成独立主格，在句中作状语。Weather permitting, the ceremony will be held outdoors. / The work done, we went home. / There being no further questions, the meeting came to an end.\n• 常见的固定分词状语：considering, regarding, judging from, generally speaking, strictly speaking 等。Judging from the graph, the trend is upward.\n• with 复合结构：with + 宾语 + doing/done/形容词/介词短语。With the economy growing steadily, consumer confidence has improved."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "逻辑关系", "例句"],
+            "rows": [
+              ["doing（一般式）", "主动，与主句动作同时或紧接", "Seeing the results, the scientist smiled."],
+              ["having done（完成式）", "主动，先于主句动作", "Having analyzed the data, they drew a conclusion."],
+              ["done（过去分词）", "被动或状态", "Given more time, we could do it better."],
+              ["having been done", "被动，先于主句动作", "Having been criticized, he revised the plan."],
+              ["独立主格", "名词/代词主格 + 分词等", "The experiment finished, the team left the lab."],
+              ["with 复合结构", "with + 宾语 + doing/done/adj.", "With all the evidence collected, the case was reopened."],
+              ["固定分词状语", "独立于主句主语", "Generally speaking, the results are reliable."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "Having examined the evidence, the committee rejected the proposal.", "zh": "审查完证据后，委员会否决了这项提议。"},
+              {"en": "Not having received a reply, the applicant wrote to the company again.", "zh": "由于没有收到回复，申请人再次致信公司。"},
+              {"en": "The deadline approaching, the team decided to work through the weekend.", "zh": "截止日期临近，团队决定周末加班。"},
+              {"en": "There being no objections, the chairman declared the motion passed.", "zh": "由于没有人反对，主席宣布动议通过。"},
+              {"en": "With the population ageing rapidly, the country faces new challenges.", "zh": "随着人口迅速老龄化，这个国家面临新的挑战。"},
+              {"en": "Given the complexity of the issue, further research is required.", "zh": "鉴于问题的复杂性，还需要进一步研究。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "判断用现在分词还是过去分词，关键看逻辑主语与动词的主被动关系：The book written by him…（书被写）；The man writing a letter…（人主动写）。如果分词短语的逻辑主语不是主句主语，要么改写主句使其一致，要么改用独立主格结构。Not having done 是 having done 的否定形式，not 放在最前面。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ the report several times, she finally submitted it to the manager.",
+          "options": ["Checking", "Checked", "Having checked", "To check"],
+          "answer": [2],
+          "analysis": "check 是主语 she 主动发出的动作，且检查发生在提交之前，用现在分词的完成式 Having checked 作状语。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "We could have completed the project with higher quality, ___ (give) more time.",
+          "options": [],
+          "answer": ["given"],
+          "analysis": "we 与 give 是被动关系（被给予更多时间），用过去分词 given 作状语，相当于 If we had been given more time。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["done", "we", "The work", "home", "went"],
+          "answer": [2, 0, 1, 4, 3],
+          "analysis": "The work done 是独立主格结构，由名词 The work + 过去分词 done 构成，表示“工作做完之后”；主句 we went home 的主语与独立主格中的名词不同，不能改成普通分词短语。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-nominalization",
+      "title": "名物化与学术写作",
+      "kind": "grammar",
+      "category": "学术写作",
+      "level": "C1",
+      "summary": "学习把动词和形容词转化为名词（名物化），使学术表达更客观、凝练，同时避免过度名物化造成的晦涩。",
+      "symbol": "",
+      "section": "Unit 2 · 分词结构与学术名物化",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "名物化（nominalization）是把动词、形容词转化为名词性短语的表达方式，例如 decide → decision, analyze → analysis, arrive → arrival, fail → failure, possible → possibility。它是学术写作、政策文件和正式报告的重要特征，因为名物化可以淡化施事者，使论述显得客观、正式、信息密集。\n• 常见转换：动词 → 名词：evaluate → evaluation, investigate → investigation, develop → development, consume → consumption, discover → discovery, propose → proposal, fail → failure, analyze → analysis, conclude → conclusion, assume → assumption。形容词 → 名词：relevant → relevance, accurate → accuracy, efficient → efficiency, complex → complexity, diverse → diversity。\n• 名物化的功能：① 把动作变成概念，便于讨论和评价；② 省略动作执行者，使语气客观；③ 提高信息密度，衔接上文。\n• 改写示例：We analyzed the data carefully, and we found that consumption had increased. → A careful analysis of the data revealed an increase in consumption.\n• 学术表达常用框架：The findings suggest that… / There is growing evidence that… / An examination of… reveals… / The implementation of the policy resulted in…\n• 适度原则：过度名物化会使句子晦涩冗长。偏：The utilization of the methodology was conducted by the researchers. 佳：The researchers used the methodology."
+          },
+          {
+            "type": "table",
+            "head": ["动词化表达", "名物化表达", "例句"],
+            "rows": [
+              ["We decided to expand the program.", "the decision to expand the program", "The decision to expand the program was welcomed by the community."],
+              ["The economy grew rapidly.", "rapid economic growth", "Rapid economic growth has reduced unemployment in the region."],
+              ["They failed to reach an agreement.", "the failure to reach an agreement", "The failure to reach an agreement prolonged the negotiation."],
+              ["We evaluated the policy.", "an evaluation of the policy", "An evaluation of the policy revealed several weaknesses."],
+              ["People consume more energy.", "higher energy consumption", "Higher energy consumption has raised environmental concerns."],
+              ["The results are accurate.", "the accuracy of the results", "The accuracy of the results depends on the sample size."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "A thorough analysis of the survey data revealed a significant shift in consumer behavior.", "zh": "对调查数据的全面分析揭示了消费者行为的显著转变。"},
+              {"en": "The rapid expansion of urban areas has placed pressure on public services.", "zh": "城市区域的快速扩张给公共服务带来了压力。"},
+              {"en": "The failure of the experiment was attributed to inaccurate measurements.", "zh": "实验失败被归因于测量不准确。"},
+              {"en": "There is a growing awareness of the importance of mental health.", "zh": "人们越来越意识到心理健康的重要性。"},
+              {"en": "The implementation of the new policy led to a decline in carbon emissions.", "zh": "新政策的实施使碳排放量有所下降。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "名物化后常接 of 短语表示动作的对象，如 the analysis of the data, the development of the economy；如果原句用副词修饰动词，改为名词后常用相应形容词修饰，如 analyze carefully → a careful analysis。注意不要堆砌抽象名词导致句子晦涩，也不要把 analysis 的复数误写成 analysises（应为 analyses）。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "A careful ___ of the data revealed that carbon emissions had fallen.",
+          "options": ["analyze", "analysis", "analyzing", "analytical"],
+          "answer": [1],
+          "analysis": "空格前有冠词和形容词 A careful，需要名词作主语，analyze 的名词形式是 analysis；analytical 是形容词，analyzing 是动名词或现在分词。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The rapid ___ (grow) of the city has put pressure on public transport.",
+          "options": [],
+          "answer": ["growth"],
+          "analysis": "空格需要 grow 的名词形式，grow 的名词是 growth；the rapid growth of the city 意为“城市的快速发展”。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["revealed", "the survey", "The", "a clear trend", "of", "analysis"],
+          "answer": [2, 5, 4, 1, 0, 3],
+          "analysis": "名物化结构 The analysis of the survey 作主语，意为“对调查的分析”；谓语 revealed 后接宾语 a clear trend，整体是学术写作中常见的“研究发现”句式。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-preposition-relative",
+      "title": "介词 + whom/which 的定语从句",
+      "kind": "grammar",
+      "category": "从句",
+      "level": "C1",
+      "summary": "掌握“介词 + which/whom”引导的定语从句，以及 whose、whereby、in which case 等正式关系结构。",
+      "symbol": "",
+      "section": "Unit 3 · 关系从句与名词性结构",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "在正式文体中，关系代词作介词宾语时，常把介词提前到关系代词前，构成“介词 + which（指物）/ whom（指人）”结构。\n• 介词的选择：① 根据从句中动词的固定搭配：depend on → the factors on which the result depends；② 根据从句中形容词的搭配：be interested in → the subject in which she is interested；③ 根据先行词与介词的搭配：the rate at which, the extent to which, the degree to which, the reason for which。\n• 指人用 whom，指物用 which，不能用 who 或 that。The colleague with whom I share an office is on leave. / The theory on which the study is based has been widely debated.\n• 介词不提前时，可用 that/which/who/whom，并可省略：The theory (that/which) the study is based on…（口语中更常把介词留在句末）。\n• whose + 名词：指人或物，表示所属关系，可转换为 of which/of whom。a company whose profits have doubled = a company the profits of which have doubled。\n• 关系副词 where/in which, when/on which, why/for which 的转换。\n• 非限定性结构中，介词 + which 可指代整个主句：He was late again, for which he apologized. / He cited several studies, none of which supported his conclusion."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "用法", "例句"],
+            "rows": [
+              ["介词 + which", "指物，介词由从句搭配决定", "This is the method by which the problem can be solved."],
+              ["介词 + whom", "指人，介词由从句搭配决定", "The professor to whom I referred is an expert in linguistics."],
+              ["the extent/degree to which", "表示程度", "The extent to which social media affects teenagers remains controversial."],
+              ["the rate at which", "表示速度/比率", "The rate at which the climate is changing is alarming."],
+              ["the reason for which", "表示原因", "The reason for which the policy was introduced is not clear."],
+              ["whose + 名词", "所属关系（人/物）", "The company whose shares rose sharply announced a new investment."],
+              ["介词 + which（指代整句）", "非限定性从句", "The project was postponed, in which case the funding was at risk."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The research is based on a survey in which over 2,000 respondents participated.", "zh": "这项研究基于一项有 2000 多名受访者参与的调查。"},
+              {"en": "The extent to which the policy will succeed remains uncertain.", "zh": "该政策将在多大程度上取得成功仍不确定。"},
+              {"en": "The scientist with whom she collaborated won the Nobel Prize.", "zh": "与她合作的那位科学家获得了诺贝尔奖。"},
+              {"en": "The company, whose profits have declined for three consecutive years, is restructuring.", "zh": "这家公司已连续三年利润下滑，目前正在进行重组。"},
+              {"en": "He cited several studies, none of which supported his conclusion.", "zh": "他引用了几项研究，但没有一项支持他的结论。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "介词提前时，关系代词只能用 which 或 whom，不能用 that，也不能省略。判断介词要看从句谓语或先行词的固定搭配：depend on 对应 on which，be interested in 对应 in which。注意 the way in which / the way that / the way 后接定语从句时不能用 how：the way he solved the problem，而不是 the way how he solved it。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "The extent ___ climate change will affect coastal cities remains uncertain.",
+          "options": ["to which", "in which", "of which", "on that"],
+          "answer": [0],
+          "analysis": "the extent to which… 是固定搭配，表示“……的程度”；介词提前时关系代词只能用 which，不能用 that，故排除 on that。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The colleague with ___ I share an office is on holiday this week.",
+          "options": [],
+          "answer": ["whom"],
+          "analysis": "先行词 the colleague 指人，介词 with 提前后关系代词只能用 whom，不能用 who 或 that；with whom 意为“和我共用办公室的那位同事”。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["the problem", "This is", "can be solved", "the method", "by which", "efficiently"],
+          "answer": [1, 3, 4, 0, 2, 5],
+          "analysis": "先行词 the method 与 solve the problem by this method 中的介词 by 搭配，介词提前构成 by which 引导的限制性定语从句；efficiently 修饰 can be solved，置于句末。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-noun-clauses-appositive",
+      "title": "名词性从句与同位语结构",
+      "kind": "grammar",
+      "category": "从句",
+      "level": "C1",
+      "summary": "深入掌握 what/whatever/whoever 引导的名词性从句、that 与 what 的区别，以及同位语从句、同位语短语和插入语的用法。",
+      "symbol": "",
+      "section": "Unit 3 · 关系从句与名词性结构",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "同位语结构是对前面的名词或句子作进一步解释、说明的成分，可以是名词短语、同位语从句，也可以是插入语。准确使用同位语可以使学术表达更精确、更有层次。\n• 同位语从句：跟在 news, fact, idea, belief, view, claim, evidence, possibility, likelihood, assumption, conclusion, hope, doubt 等抽象名词后，用 that 引导，说明名词的具体内容。The assumption that consumers always act rationally has been challenged.\n• 同位语从句与定语从句的区别：同位语从句中 that 不作成分、不省略，从句内容等于前面名词的具体内容；定语从句中 that 作主语或宾语，是对先行词的限定或修饰。The news that he resigned surprised us.（同位语，that 不作成分）/ The news that he told us surprised us.（定语从句，that 作 told 的宾语，可省略）\n• 同位语短语：可以紧跟在名词后，用逗号、破折号隔开，或由 namely, that is (to say), such as, including, especially 引出。The two biggest polluters, China and the United States, have pledged to cut emissions. / Only one student, namely Tom, passed the test.\n• 插入式同位语：常由 such as, including, particularly, especially 引出，修饰前面的名词。Many cities, including Shanghai and Shenzhen, have introduced waste-sorting rules.\n• what 与 that 引导名词性从句的区别：that 不充当成分、无词义；what 相当于 the thing(s) that，在从句中作主语、宾语或表语。What matters is not the result but the process. / That he passed the exam encouraged his parents."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "功能", "例句"],
+            "rows": [
+              ["that 同位语从句", "解释抽象名词的内容，that 不作成分", "The evidence that the earth is warming is overwhelming."],
+              ["that 定语从句", "that 作成分，修饰先行词", "The evidence that they presented was convincing."],
+              ["同位语短语（逗号/破折号）", "补充说明身份、名称", "Mr. Smith, our new director, will give a speech."],
+              ["namely / that is", "即，也就是说", "Only one option, namely to delay the launch, was considered."],
+              ["such as / including", "例如，包括", "Several countries, including Japan and Norway, rely heavily on hydropower."],
+              ["what 名词性从句", "what = the thing(s) that，在从句中作成分", "What we need is a more flexible approach."],
+              ["that 主语从句", "that 不作成分，常作形式主语的真主语", "That she was chosen surprised nobody."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The claim that the new drug has no side effects requires further testing.", "zh": "“这种新药没有副作用”这一说法仍需进一步检验。"},
+              {"en": "The fact that so many young people are leaving rural areas worries the government.", "zh": "如此多的年轻人离开农村地区，这一事实令政府担忧。"},
+              {"en": "Several leading economists, including two Nobel laureates, attended the forum.", "zh": "几位顶尖经济学家出席了论坛，其中包括两位诺贝尔奖得主。"},
+              {"en": "What the report fails to address is the root cause of poverty.", "zh": "这份报告未能涉及的是贫困的根源。"},
+              {"en": "The question of whether the benefits outweigh the costs remains open.", "zh": "收益是否大于成本这个问题仍无定论。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "判断同位语从句还是定语从句：看 that 在从句中是否充当成分。同位语从句的 that 不作成分且不能省略，常可改写为“名词 + is + 从句”；定语从句的 that 作主语或宾语，作宾语时可省略。同位语短语要用逗号或破折号与前面的名词隔开，避免与修饰语混淆。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "The evidence ___ they presented at the trial was not convincing enough.",
+          "options": ["that", "what", "whether", "where"],
+          "answer": [0],
+          "analysis": "空格后 they presented 缺少宾语，that 引导定语从句并在从句中作 presented 的宾语，修饰先行词 the evidence；what 不能引导定语从句，whether 和 where 不符合此处意义和结构。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The assumption ___ consumers always act rationally has been challenged by recent research.",
+          "options": [],
+          "answer": ["that"],
+          "analysis": "空格后是成分完整的句子，用来解释 assumption 的具体内容，用 that 引导同位语从句；that 在从句中不作成分，不能省略。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["is", "What", "the root cause", "the report", "addresses", "of poverty"],
+          "answer": [1, 3, 4, 0, 2, 5],
+          "analysis": "What 引导主语从句并在从句中作 addresses 的宾语，What the report addresses 作整个句子的主语，谓语 is 后接表语 the root cause of poverty。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-complex-conditionals",
+      "title": "复杂条件与含蓄条件",
+      "kind": "grammar",
+      "category": "条件句",
+      "level": "C1",
+      "summary": "掌握含蓄条件句（but for, without, otherwise, or）、分词或不定式表示的条件，以及 only if、if only、unless 等结构的细微用法。",
+      "symbol": "",
+      "section": "Unit 4 · 条件与情态的精微表达",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "条件关系并不总是由 if 引导的从句表达。英语中常通过介词、副词、连词、非谓语形式或上下文含蓄地表达条件，这类结构在正式写作中尤为常见。\n• but for / without：要不是……。But for your guidance, I would have lost my way. / Without access to clean water, the community could not survive.\n• otherwise / or：否则。Go now, otherwise you will miss the train. / Take the medicine regularly, or the symptoms may return.\n• 含蓄条件：通过上下文或名词短语表达条件。A more careful driver would have avoided the accident. = If the driver had been more careful, he would have avoided the accident. / A person in your position would accept the offer.\n• 分词或不定式表示条件：Given more resources, the team could have finished the project. / To hear him speak, you would think he was an expert.\n• unless：除非，= if…not。Unless the issue is resolved, the dispute will continue. 注意 unless 后不再加否定词。\n• if 的省略与倒装：Had it not been for… / Were it not for… / Should it rain tomorrow…。\n• only if 与 if only：only if 表示“只有……才”，主句倒装；if only 表示“要是……就好了”，用虚拟语气。Only if you work hard will you succeed. / If only I had more time!"
+          },
+          {
+            "type": "table",
+            "head": ["结构", "含义", "例句"],
+            "rows": [
+              ["But for + 名词", "要不是……", "But for the warm weather, the harvest would have been poor."],
+              ["Without + 名词", "如果没有……", "Without sufficient sleep, concentration declines."],
+              ["otherwise / or", "否则", "We must act now, otherwise the opportunity will be lost."],
+              ["含蓄条件（名词短语）", "通过上下文表达条件", "A more ambitious plan would have required more funding."],
+              ["分词表示条件", "Given… / Provided…", "Given the right conditions, the seeds will germinate within a week."],
+              ["To hear him speak…", "如果听他说话……", "To hear him speak, you would think he had lived abroad for years."],
+              ["Only if + 从句", "只有……才（主句倒装）", "Only if we cut emissions will the temperature rise slow down."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "But for the scholarship, she would not have been able to attend university.", "zh": "要不是有奖学金，她就上不了大学。"},
+              {"en": "Without adequate investment in education, the economy will struggle to innovate.", "zh": "如果教育投入不足，经济将难以创新。"},
+              {"en": "A more tolerant society would treat these differences with respect.", "zh": "一个更包容的社会会尊重这些差异。"},
+              {"en": "Given the opportunity, he would gladly work abroad for a year.", "zh": "如果有机会，他会很乐意去国外工作一年。"},
+              {"en": "Only if all parties honor their commitments will the peace deal hold.", "zh": "只有各方都履行承诺，和平协议才能维持。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "含蓄条件句虽然表面没有 if，但主句仍要用虚拟语气（would/could/might + 动词原形或 have done），要与真实条件句区分开。only if 位于句首时主句要倒装，而 if only 引导感叹式的虚拟愿望，两者不可混淆。unless 本身含否定意义，从句中不要再加 not。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ more careful driving, the accident would have been avoided.",
+          "options": ["But for", "Only if", "Unless", "If only"],
+          "answer": [0],
+          "analysis": "空格后是名词短语 more careful driving，主句用 would have been avoided 表示与过去事实相反的假设，But for 表示“要不是”，符合句意；Only if 从句需用陈述语序且主句倒装，Unless 与 If only 均不符合结构和句意。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "We must act now, ___ (否则，填一个副词) the opportunity will be lost.",
+          "options": [],
+          "answer": ["otherwise"],
+          "analysis": "otherwise 表示“否则”，相当于 or else，是副词，可连接前后分句；or 虽然也表示“否则”，但它是连词，不符合“填一个副词”的要求。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["cut emissions", "Only if", "slow down", "we", "the temperature rise", "will"],
+          "answer": [1, 3, 0, 5, 4, 2],
+          "analysis": "only if 引导条件从句置于句首，主句用部分倒装：把助动词 will 提到主语 the temperature rise 前，构成 will the temperature rise slow down。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-modal-perfect-nuance",
+      "title": "情态动词完成式与推测细微差别",
+      "kind": "grammar",
+      "category": "情态动词",
+      "level": "C1",
+      "summary": "辨析 must have done、may/might have done、could have done、should/ought to have done、needn't have done、didn't need to do 等结构在推测、责备、遗憾和未实现可能性上的细微差别。",
+      "symbol": "",
+      "section": "Unit 4 · 条件与情态的精微表达",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "情态动词 + have done 是 C1 阶段必须精确掌握的结构，不同情态动词表达的推测强度、责任判断和情感色彩差别明显。\n• 推测的强度：must have done（一定做过，把握最大）> may/might/could have done（可能做过，把握较小）。The road is blocked. There must have been an accident.（一定有事故）/ The delay might have been caused by bad weather.（可能是天气）。\n• can't/couldn't have done：不可能做过。She can't have recognized me; she walked right past me.（她不可能认出我，她径直走过去了。）\n• could have done：本可以做而没做（未实现的可能性），并不一定表示责备。We could have taken the earlier train, but we didn't.\n• should/ought to have done：本应该做而没做（含责备或遗憾）。You should have checked the figures twice. / shouldn't have done：本不该做却做了。\n• needn't have done：本不必做却做了。You needn't have bought so much food; nobody was hungry. / didn't need to do：不必做，而且实际上没做。I didn't need to wait; the bus came at once.\n• might have done 还可表示“本可能发生而没发生”的遗憾：He might have been killed if he hadn't worn a helmet.\n• 其他相关结构：may/might as well do（不妨做）；would rather have done（宁愿当时做了）；must have been doing（对过去正在进行的动作的推测）。"
+          },
+          {
+            "type": "table",
+            "head": ["结构", "含义", "例句"],
+            "rows": [
+              ["must have done", "一定做过（肯定推测）", "The lights are off; they must have gone to bed."],
+              ["may/might/could have done", "也许做过（不确定推测）", "She might have missed the train; let's call her."],
+              ["can't/couldn't have done", "不可能做过（否定推测）", "He can't have finished the report so quickly."],
+              ["could have done", "本能够做而没做", "We could have bought the tickets online, but we didn't."],
+              ["should/ought to have done", "本应该做而没做（责备/遗憾）", "You should have told me that the meeting was cancelled."],
+              ["shouldn't have done", "本不该做却做了", "I shouldn't have trusted him."],
+              ["needn't have done", "本不必做却做了", "You needn't have brought an umbrella; it's sunny now."],
+              ["didn't need to do", "不必做，也没做", "We didn't need to book a table; the restaurant was empty."],
+              ["might have done（未实现可能）", "本可能……（而没发生）", "She might have won the race if she hadn't tripped."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The ground is covered with snow; it must have snowed heavily last night.", "zh": "地上覆盖着雪，昨晚一定下得很大。"},
+              {"en": "The package hasn't arrived. It might have been sent to the wrong address.", "zh": "包裹还没到，可能被寄错地址了。"},
+              {"en": "You shouldn't have shared the confidential document with others.", "zh": "你本不该把机密文件分享给别人。"},
+              {"en": "I needn't have worried so much about the interview; it was quite easy.", "zh": "我本不必那么担心面试，其实它相当简单。"},
+              {"en": "With more investment, the company could have avoided bankruptcy.", "zh": "如果当时有更多投资，公司本可以避免破产。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "must have done 只用于肯定推测；否定推测用 can't/couldn't have done。should have done 表明“本应做而未做”，带有批评或后悔意味；could have done 只强调“有能力或机会却没做”，不一定含责备。needn't have done（做了但没必要）与 didn't need to do（没必要也没做）含义不同，需根据动作是否已经发生来判断。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "You ___ so much food; nobody was hungry at the party.",
+          "options": ["needn't buy", "needn't have bought", "didn't need buy", "mustn't have bought"],
+          "answer": [1],
+          "analysis": "后半句说明食物已经买了，但本来没有必要买，用 needn't have done，即 needn't have bought；didn't need to buy 表示“没必要买，实际上也没买”，与语境矛盾。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The lights are still on. She ___ (must / forget) to turn them off when she left.",
+          "options": [],
+          "answer": ["must have forgotten"],
+          "analysis": "灯还亮着是现在的证据，对过去情况的肯定推测用 must have done；forget 的过去分词是 forgotten，所以填 must have forgotten。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["have", "You", "the figures", "should", "checked", "twice"],
+          "answer": [1, 3, 0, 4, 2, 5],
+          "analysis": "should have + 过去分词表示“本应该做而没做”，含有责备或遗憾；the figures 作 checked 的宾语，twice 是频度状语，置于句末。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-comparative-inversion",
+      "title": "需要倒装的比较结构",
+      "kind": "grammar",
+      "category": "比较结构",
+      "level": "C1",
+      "summary": "掌握“比较级 + than + 助动词 + 主语”的倒装比较结构、the more…the more…、so/such…that 倒装以及 not so much…as 等精微比较表达。",
+      "symbol": "",
+      "section": "Unit 5 · 比较结构与让步倒装",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "在正式文体中，than 或 as 引导的比较分句如果主语较长，常把助动词或 be 动词放在主语前，形成倒装；此外，部分比较结构本身也要求特定的倒装语序。\n• than/as 引导的倒装比较：主语较长时，为避免头重脚轻，可将助动词、情态动词或 be 动词置于主语前。The new model consumes far less energy than does its predecessor. / The results were more encouraging than had been expected.\n• the more…the more…：The more precisely a problem is defined, the easier it becomes to solve. 注意前后分句的连接与语序。\n• so + 形容词/副词 + that 的倒装：So rapidly did the technology develop that regulations could hardly keep up. / Such was the impact of the policy that the whole industry was reshaped.（Such + be + 主语 + that…）\n• no more…than / not any more than：意为“和……一样不”。He is no more qualified for the job than I am. / A whale is no more a fish than a horse is.\n• not so much…as…：与其说……不如说……。The problem is not so much a lack of funds as a lack of planning.\n• as…as 倒装：as + 形容词/副词 + as + be + 主语。He is as talented as are the best professionals in the field. 固定表达：as is often the case, as follows, as was mentioned above。"
+          },
+          {
+            "type": "table",
+            "head": ["结构", "功能", "例句"],
+            "rows": [
+              ["than + 助动词/be + 主语", "较长主语的比较倒装", "The country produces more solar power than does any other nation in the region."],
+              ["the + 比较级…, the + 比较级…", "越……越……", "The more carefully the data are examined, the more reliable the conclusions become."],
+              ["So + adj./adv. + 助动词 + 主语 + that…", "如此……以至于（倒装）", "So convincing was her argument that everyone agreed with her."],
+              ["Such + be + 主语 + that…", "如此……以至于（倒装）", "Such was the demand for tickets that the website crashed."],
+              ["no more…than…", "和……一样不", "He is no more careful than his brother."],
+              ["not so much A as B", "与其说是 A 不如说是 B", "The setback was not so much a failure as a lesson."],
+              ["as + be + 主语", "正如……（固定表达）", "As is often the case with new projects, costs exceeded the budget."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The new model consumes far less energy than does its predecessor.", "zh": "新型号的能耗远低于其前代产品。"},
+              {"en": "So significantly did the policy change the market that competitors had to respond quickly.", "zh": "该政策对市场的影响如此之大，以至于竞争对手不得不迅速作出反应。"},
+              {"en": "Such was the success of the campaign that it was extended to other cities.", "zh": "这次活动的成功如此之大，以至于被推广到了其他城市。"},
+              {"en": "The question is not so much whether we can afford it as whether we need it.", "zh": "问题与其说是我们能否负担得起，不如说是我们是否需要它。"},
+              {"en": "As is often the case in academic research, the initial hypothesis had to be revised.", "zh": "正如学术研究中常见的情况那样，最初的假设不得不被修正。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "than/as 后的倒装不是强制性的，当比较分句的主语较短时，用正常语序更自然：She speaks English better than I do。倒装比较结构中要注意助动词与前面分句的时态保持一致。so…that 倒装时，so 后面紧跟形容词或副词，助动词提到主语前；such 作表语时用 Such + be + 主语 + that 结构。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "So convincing ___ her argument that everyone in the room agreed with her.",
+          "options": ["was", "it was", "were", "her argument was"],
+          "answer": [0],
+          "analysis": "这是 so + 形容词 + that 引导的结果状语从句，so convincing 置于句首时主句用部分倒装，把 be 动词 was 提到主语 her argument 前。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The problem is not so much a lack of funds ___ a lack of planning.",
+          "options": [],
+          "answer": ["as"],
+          "analysis": "not so much A as B 是固定比较结构，意为“与其说是 A，不如说是 B”，因此填 as。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["did", "So rapidly", "develop", "that", "the technology", "regulations could hardly keep up"],
+          "answer": [1, 0, 4, 2, 3, 5],
+          "analysis": "so + 副词 rapidly 置于句首，主句用部分倒装：助动词 did 提到主语 the technology 前，实义动词 develop 用原形；that 引导结果状语从句。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-concession-inversion",
+      "title": "让步倒装与虚拟让步",
+      "kind": "grammar",
+      "category": "倒装",
+      "level": "C1",
+      "summary": "掌握 as/though 引导让步倒装（形容词/副词/分词/名词 + as + 主语 + 谓语）、however + 形容词、be it ever so 以及 whether…or… 等让步结构。",
+      "symbol": "",
+      "section": "Unit 5 · 比较结构与让步倒装",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "让步状语除了由 although, though, even though, even if, while 等连词引导外，还可以通过倒装、虚拟和特殊结构来表达，使语言更正式、更有力度。\n• as 引导让步倒装：把表语（形容词/分词）、状语（副词）或实义动词原形提到 as 前，构成“形容词/副词/分词/动词原形 + as + 主语 + 谓语”。Tired as he was, he continued working. / Much as I respect your opinion, I cannot agree with it. / Try as she might, she couldn't solve the problem.\n• though 也可以用于这种倒装结构：Brave though they were, they hesitated for a moment.\n• 名词置于句首时，倒装结构中通常不加冠词：Child as he is, he knows a great deal about astronomy.（= Though he is a child…）\n• however + 形容词/副词 + 主语 + 谓语；no matter how：However difficult the circumstances may be, we must remain optimistic.\n• be 开头的让步虚拟：Be it ever so humble, there is no place like home. / Be that as it may, we must move forward.（尽管情况如此，我们仍须前行。）\n• whether…or… 引导让步：Whether you agree or not, the decision has been made. / Whether rich or poor, everyone deserves respect.\n• even if / even though 的虚拟：Even if the world were to end tomorrow, I would still plant my apple tree today."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "例句", "说明"],
+            "rows": [
+              ["形容词 + as + 主语 + be", "Tired as she was, she finished the race.", "相当于 Although she was tired…"],
+              ["副词 + as + 主语 + 谓语", "Much as I admire his courage, I doubt his judgment.", "Much as = Although I admire… very much"],
+              ["动词原形 + as + 主语 + 情态动词", "Try as he might, he could not open the door.", "表示“无论怎么努力”"],
+              ["名词（无冠词）+ as + 主语 + be", "Child as he is, he understands complex ideas.", "相当于 Though he is a child…"],
+              ["however + adj./adv.", "However hard we try, we cannot change the past.", "= No matter how hard…"],
+              ["Be + 主语 + ever so + adj.", "Be the task ever so difficult, we must attempt it.", "= However difficult the task may be"],
+              ["Be that as it may", "Be that as it may, the plan must continue.", "固定表达：即便如此"],
+              ["whether…or…", "Whether we like it or not, change is inevitable.", "让步状语从句"]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "Young as he is, he has already published three papers.", "zh": "尽管他很年轻，却已经发表了三篇论文。"},
+              {"en": "Much as I would like to help, I have to leave for the airport now.", "zh": "尽管我很想帮忙，但我现在得去机场了。"},
+              {"en": "Patient as she was, she finally lost her temper.", "zh": "尽管她很有耐心，最后还是发了脾气。"},
+              {"en": "However persuasive the argument may sound, it lacks solid evidence.", "zh": "无论这个论点听起来多么有说服力，它都缺乏确凿的证据。"},
+              {"en": "Whether the results are positive or negative, they must be reported honestly.", "zh": "无论结果是积极的还是消极的，都必须如实报告。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "as 引导让步倒装时，如果提前的是单数可数名词，要去掉冠词：Child as he is，而不是 A child as he is。much as 表示“尽管非常……”，不要理解为“像……一样多”。though 可以用于这种倒装，但 although 不能：Tired though/as he was 正确，Tired although he was 错误。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ as he is, he knows a great deal about ancient history.",
+          "options": ["A child", "Child", "The child", "Children"],
+          "answer": [1],
+          "analysis": "as 引导让步倒装时，提前的单数可数名词要省略冠词，构成 Child as he is，相当于 Though he is a child；因此选 Child。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "Change is inevitable, ___ we like it or not.",
+          "options": [],
+          "answer": ["whether"],
+          "analysis": "whether…or not 引导让步状语从句，意为“无论……与否”，此处置于主句之后，用 whether。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["as", "Tom", "is", "Young", "he has already published", "three papers"],
+          "answer": [3, 0, 1, 2, 4, 5],
+          "analysis": "as 引导让步倒装，把表语形容词 Young 提到 as 前，构成 Young as Tom is，相当于 Although Tom is young；主句为正常语序。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-cleft-fronting",
+      "title": "强调与主题化 fronting",
+      "kind": "grammar",
+      "category": "强调与主题化",
+      "level": "C1",
+      "summary": "掌握 It-强调句的进阶变体、What-强调句、倒装式强调以及主题化前置（fronting）等信息结构手段。",
+      "symbol": "",
+      "section": "Unit 6 · 主题化与省略替代",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "强调（emphasis）和主题化（fronting）都是通过调整语序来突出信息重点、控制信息流的语篇手段。C1 阶段要能从“强调什么、为什么这样安排”的角度理解和运用它们。\n• It-强调句的进阶：可以强调介词短语、状语从句、not until 结构等。It was only after the meeting that the disagreement became apparent. / It was not until she read the letter that she understood the truth.\n• What-强调句（pseudo-cleft）：用 What 引导的主语从句把被强调成分放在句末的 be 后，形成“What + 主语 + 谓语 + is/was + 被强调部分”。What the company needs most is a clear strategy. / What surprised the researchers was the speed of the decline.\n• The thing/reason/place… + that/who… + be 结构：The reason why he failed was that he underestimated the difficulty.\n• 主题化前置（fronting）：把宾语、表语、状语或不定式提到句首，加以突出或衔接上文。This problem we can solve only through cooperation. / Especially remarkable is the team's commitment to innovation.（表语前置引起倒装）/ Only through sustained effort can real change be achieved.\n• 左移位（left-dislocation）：口语中常用于突出话题。The new policy—I think it will benefit young families most.\n• it 句与 there 存在句的强调差异：It was the manager who approved the plan.（强调人）/ It was the plan that the manager approved.（强调物）。"
+          },
+          {
+            "type": "table",
+            "head": ["手段", "结构", "例句"],
+            "rows": [
+              ["It-强调句", "It is/was + 被强调部分 + that/who…", "It was her persistence that impressed the committee most."],
+              ["强调状语从句", "It is/was + 状语从句 + that…", "It was only after the meeting that the disagreement became apparent."],
+              ["What-强调句", "What… + be + 被强调部分", "What impressed me most was her calmness under pressure."],
+              ["The reason…is that", "原因强调/表语从句", "The reason why the project failed was that it lacked funding."],
+              ["宾语前置", "宾语 + 主语 + 谓语", "This proposal the committee rejected without discussion."],
+              ["表语/状语前置（倒装）", "表语/状语 + 助动词/be + 主语 + 谓语", "Especially noteworthy is the study's use of longitudinal data."],
+              ["Only + 状语前置", "only + 状语 + 助动词 + 主语 + 谓语", "Only through dialogue can misunderstandings be resolved."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "It was not until the final minutes that the team scored the winning goal.", "zh": "直到最后几分钟，球队才攻入制胜一球。"},
+              {"en": "What distinguishes this study from earlier ones is its use of longitudinal data.", "zh": "这项研究与早期研究的不同之处在于它使用了纵向数据。"},
+              {"en": "This proposal the committee rejected without discussion.", "zh": "这项提议委员会没有经过讨论就否决了。"},
+              {"en": "More important than the result is the method by which it was obtained.", "zh": "比结果更重要的是获得结果的方法。"},
+              {"en": "This is the very question that the committee has failed to address.", "zh": "这正是委员会未能解决的问题。"},
+              {"en": "Only in recent decades have scientists begun to understand the scale of the problem.", "zh": "直到近几十年，科学家才开始认识到这一问题的规模。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "强调句要突出的是已经存在的信息，改写后去掉 It is/was…that 句子仍完整。What-强调句中的 what 相当于 the thing(s) that，在从句中必须充当宾语或主语，不能省略。宾语前置时人称代词一般不能前置，且常用于对比或衔接；表语前置若主语较长常引起倒装。very 可以强调名词：the very question；the only, the last 也可加强语气。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "What the company needs most ___ a clear strategy for the coming decade.",
+          "options": ["are", "is", "were", "being"],
+          "answer": [1],
+          "analysis": "What 引导的主语从句表示单一概念，谓语通常用单数 is；a clear strategy 是表语，被强调部分放在 is 之后。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "It was ___ after the meeting that the disagreement became apparent. (只有……才……；填一个词)",
+          "options": [],
+          "answer": ["only"],
+          "analysis": "It was only after…that… 是强调句，强调时间状语 only after the meeting，意为“直到会议之后……才……”。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["impressed", "What", "most", "the committee", "was", "her calmness", "under pressure"],
+          "answer": [1, 0, 3, 2, 4, 5, 6],
+          "analysis": "这是 What 引导的主语从句构成的强调句：What impressed the committee most 作主语，was 后接被强调的表语部分 her calmness under pressure。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "c1-ellipsis-substitution",
+      "title": "并列、省略与替代",
+      "kind": "grammar",
+      "category": "省略与替代",
+      "level": "C1",
+      "summary": "掌握并列结构中的省略（ellipsis）和替代（substitution）：so do I、neither/nor、do so、one/ones、that/those，以及状语从句和不定式后的省略。",
+      "symbol": "",
+      "section": "Unit 6 · 主题化与省略替代",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "为了避免重复、使行文简洁连贯，英语中广泛使用省略（ellipsis）和替代（substitution）。省略是删去上文已出现的成分，替代则是用替代词代替重复成分。\n• 并列句中的省略：相同的主语、谓语或宾语可以省略。He ordered coffee and I (ordered) tea. / She was reading a novel and her brother (was reading) a magazine.\n• so + 助动词 + 主语：表示“也是如此”（肯定）。She speaks three languages, and so does her brother. / neither/nor + 助动词 + 主语：表示“也不”。He didn't attend the meeting, and neither did I.\n• 替代词：do so 替代前面的动词短语（He asked me to leave, and I did so.）；one/ones 替代可数名词（I lost my pen, so I bought a new one.）；that/those 替代特指的名词，常带后置定语（The climate here is milder than that of my hometown.）；the same, the former, the latter。\n• 不定式符号 to 后的省略：保留 to，省略后面的动词。I asked him to join us, but he didn't want to. / Would you like to come? — I'd love to.\n• 状语从句中的省略：当从句主语与主句主语一致且含 be 动词时，可省略主语和 be。When (she was) asked about her plans, she smiled. / If (it is) necessary, we will postpone the meeting. / Though (he was) exhausted, he kept working.\n• 比较结构中的省略：She sings better than I (do)."
+          },
+          {
+            "type": "table",
+            "head": ["手段", "形式", "例句"],
+            "rows": [
+              ["并列省略", "并列分句中省略相同的谓语或宾语", "He ordered coffee and I tea."],
+              ["so + 助动词 + 主语", "也是这样（肯定）", "She has finished her part, and so have I."],
+              ["neither/nor + 助动词 + 主语", "也不这样（否定）", "He didn't sign the contract, nor did his partner."],
+              ["do so / do that", "替代动词短语", "He promised to fix the problem, and he did so promptly."],
+              ["one / ones", "替代可数名词（泛指）", "This chair is broken; could you bring me another one?"],
+              ["that / those", "替代特指名词（常带后置定语）", "The population of Tokyo is larger than that of New York."],
+              ["不定式省略（保留 to）", "to 后动词省略", "I asked her to stay, but she refused to."],
+              ["状语从句省略", "连词 + 分词/形容词", "Although exhausted, the team kept working."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "She has never been to Japan, and neither has her husband.", "zh": "她从未去过日本，她丈夫也没去过。"},
+              {"en": "The price of oil has risen sharply, and so has the cost of transport.", "zh": "油价大幅上涨，运输成本也随之上升。"},
+              {"en": "A: Would you like to join us for dinner? B: I'd be glad to.", "zh": "——你愿意和我们一起吃晚饭吗？——我很乐意。"},
+              {"en": "The buildings in this district are much older than those in the new town.", "zh": "这个城区的建筑比新城的建筑古老得多。"},
+              {"en": "If (it is) properly maintained, the machine can last for a decade.", "zh": "如果维护得当，这台机器可以用十年。"},
+              {"en": "He said he would submit the report by Friday, and he did so.", "zh": "他说会在周五前提交报告，他确实照做了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "so/neither/nor 置于句首表示“也是如此/也不”时，要用倒装语序：so + 助动词 + 主语；如果只是简单回应、表示确认，则不倒装：— She is a doctor. — So she is.（她确实是。）that/those 替代名词时通常要带后置定语，单数或不可数用 that，复数用 those。省略状语从句的主语和 be 动词的前提是从句主语与主句主语一致。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "The climate in Kunming is much milder than ___ in Harbin in winter.",
+          "options": ["it", "one", "that", "those"],
+          "answer": [2],
+          "analysis": "替代前面提到的不可数名词 the climate，表示特指并带有后置定语 in Harbin，用 that；one 替代泛指的单数可数名词，those 替代复数名词。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She has never been to Paris, and neither ___ her sister.",
+          "options": [],
+          "answer": ["has"],
+          "analysis": "neither 置于句首表示“也不”时，句子用部分倒装：neither + 助动词 + 主语；前句用 has been，所以填 has。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["did so", "He", "to submit", "and", "the report", "promised", "by Friday"],
+          "answer": [1, 5, 2, 4, 6, 3, 0],
+          "analysis": "did so 替代前面出现的动词短语 promised to submit the report，避免重复；by Friday 是时间状语，and 连接两个并列谓语 promised 与 did so。",
+          "audio_text": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+/*
+ * Theme pack: 樱与鸟居 (sakura-torii).
+ * Activated by the shared runtime's data-theme-pack attribute, never by a
+ * language branch in page logic. The art sits behind the app and is inert.
+ */
+html[data-theme-pack="sakura-torii"]{
+  --font-jp:"Yu Gothic UI","Yu Gothic","Hiragino Sans","Noto Sans CJK JP",sans-serif;
+  --font-jp-serif:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP","MS PMincho",serif;
+  --font:var(--font-zh-sans,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif);
+  --ja-petal:#d77e89;
+  --ja-sun:#c84b3d;
+  --ja-backdrop-opacity:.92;
+}
+html[data-theme-pack="sakura-torii"] body{
+  background:var(--ja-page-bg);
+  background-attachment:fixed;
+}
+html[data-theme-pack="sakura-torii"]{
+  --ja-page-bg:
+    radial-gradient(46% 38% at 90% 2%,rgba(228,143,132,.24),transparent 70%),
+    radial-gradient(42% 36% at 4% 96%,rgba(219,178,112,.20),transparent 72%),
+    repeating-linear-gradient(118deg,rgba(124,74,52,.028) 0 1px,transparent 1px 9px),
+    linear-gradient(178deg,#fbf2e7 0%,#fff9f1 48%,#f5e8dc 100%);
+  --bg:#f7ede1; --bg-2:#fff9f1;
+  --ink:#33211e; --ink-2:#4e342d; --ink-3:#6f5148; --ink-4:#80645b;
+  --brand:#ad392e; --brand-lift:#d45b49; --gold:#9d6424; --gold-soft:#85511a;
+  --line:rgba(111,66,53,.15); --line-2:rgba(111,66,53,.24); --line-3:rgba(111,66,53,.40);
+  --surface-1:rgba(255,250,244,.72); --surface-2:rgba(255,251,246,.93); --surface-3:rgba(173,57,46,.13);
+  --gold-wash:rgba(190,132,62,.20); --focus-ring:0 0 0 3px rgba(173,57,46,.28);
+  --paper:#fffaf3; --paper-2:#fbf0e3; --paper-ink:#33211e; --paper-ink-2:#4e342d; --paper-ink-3:#6f5148; --paper-ink-4:#80645b;
+  --paper-line:#ddc6b1; --paper-edge:#c5a488; --stamp:#a43b2f; --danger:#a33328; --ok:#267056;
+  --ok-bg:#e4f3e9; --ok-bd:#8ac6a8; --ok-ink:#18503c; --bad-bg:#fbe5df; --bad-bd:#e0a095; --bad-ink:#741e16;
+  --pos-noun:#8b332c; --pos-verb:#2c6a54; --pos-adj:#8f5a1d;
+  --foil-1:#e98773; --foil-2:#b23c31; --foil-3:#5b1e24; --seal:#7b2228;
+  --opening-bg:#2b141b;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.9) inset,0 20px 44px -28px rgba(103,49,37,.38),0 4px 10px -6px rgba(103,49,37,.15);
+  --shadow-float:0 30px 60px -30px rgba(80,36,28,.45),0 10px 22px -14px rgba(80,36,28,.28);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.8) inset,0 6px 12px -8px rgba(103,49,37,.4);
+  --sky-glow:none; --dot-art:none;
+}
+html[data-theme-pack="sakura-torii"][data-theme="dark"]{
+  --ja-petal:#e6a1ad;
+  --ja-sun:#e47768;
+  --ja-backdrop-opacity:.82;
+  --ja-page-bg:
+    radial-gradient(48% 40% at 88% 0%,rgba(212,104,91,.20),transparent 70%),
+    radial-gradient(42% 38% at 4% 98%,rgba(91,73,137,.28),transparent 72%),
+    repeating-linear-gradient(118deg,rgba(255,222,204,.02) 0 1px,transparent 1px 10px),
+    linear-gradient(178deg,#17121b 0%,#211825 52%,#15111b 100%);
+  --bg:#17121b; --bg-2:#211825;
+  --ink:#faece2; --ink-2:#e6cec2; --ink-3:#c3a59a; --ink-4:#ae9087;
+  --brand:#dd7762; --brand-lift:#f09b87; --gold:#e7bb77; --gold-soft:#f1cd93;
+  --line:rgba(245,215,201,.14); --line-2:rgba(245,215,201,.24); --line-3:rgba(245,215,201,.40);
+  --surface-1:rgba(39,29,47,.66); --surface-2:rgba(48,35,56,.87); --surface-3:rgba(221,119,98,.18);
+  --gold-wash:rgba(231,187,119,.16); --focus-ring:0 0 0 3px rgba(240,155,135,.34);
+  --paper:#241a2b; --paper-2:#1d1524; --paper-ink:#faece2; --paper-ink-2:#e6cec2; --paper-ink-3:#c3a59a; --paper-ink-4:#ae9087;
+  --paper-line:rgba(233,190,175,.25); --paper-edge:rgba(233,190,175,.42); --stamp:#f1b878; --danger:#ff9d90; --ok:#69d3af;
+  --ok-bg:rgba(105,211,175,.13); --ok-bd:rgba(105,211,175,.44); --ok-ink:#c2f5e2; --bad-bg:rgba(249,126,112,.15); --bad-bd:rgba(249,126,112,.48); --bad-ink:#ffd2cb;
+  --pos-noun:#f4a28f; --pos-verb:#78d5b4; --pos-adj:#eac37d;
+  --foil-1:#f2a48e; --foil-2:#b93f39; --foil-3:#2d1728; --seal:#8d2d35;
+  --opening-bg:#130e18;
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 54px -28px rgba(0,0,0,.86),0 6px 16px -10px rgba(0,0,0,.64);
+  --shadow-float:0 34px 70px -30px rgba(0,0,0,.92),0 10px 24px -14px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px -8px rgba(0,0,0,.8);
+  --sky-glow:none; --dot-art:none;
+}
+
+/* ---------- inert experience layer ---------- */
+.ds-experience{
+  position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+  user-select:none; -webkit-user-select:none; contain:strict;
+}
+.ds-experience__backdrop{position:absolute;inset:0;opacity:var(--ja-backdrop-opacity,.9);transition:opacity .35s ease}
+.ds-experience__backdrop svg{display:block;width:100%;height:100%}
+:root[data-theme="dark"] .ds-experience__backdrop{filter:hue-rotate(-5deg) saturate(1.08) brightness(.94)}
+.ds-experience__motif{
+  position:absolute;left:var(--x,50%);top:0;display:block;width:var(--s,12px);height:var(--s,12px);
+  color:var(--ja-petal,#d77e89);opacity:.5;will-change:transform;
+  animation:ja-petal-drift var(--dur,24s) linear var(--d,0s) infinite;
+}
+.ds-experience__motif svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes ja-petal-drift{
+  0%{transform:translate3d(0,-12vh,0) rotate(0deg)}
+  35%{transform:translate3d(3.5vw,32vh,0) rotate(120deg)}
+  70%{transform:translate3d(-2.5vw,76vh,0) rotate(240deg)}
+  100%{transform:translate3d(4vw,114vh,0) rotate(360deg)}
+}
+html[data-theme-pack="sakura-torii"] .app{z-index:2;background:transparent}
+html[data-theme-pack="sakura-torii"] .rail,
+html[data-theme-pack="sakura-torii"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(255,255,255,0) 76%)}
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .rail,
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .side{background:linear-gradient(180deg,var(--surface-1),rgba(20,14,25,.24) 78%)}
+html[data-theme-pack="sakura-torii"] .top{background:var(--surface-1)}
+html[data-theme-pack="sakura-torii"] .content{background:transparent}
+html[data-theme-pack="sakura-torii"] .side::before{background:radial-gradient(80% 100% at 20% 0%,rgba(206,92,77,.16),transparent 70%)}
+html[data-theme-pack="sakura-torii"] .rail__pick-ico,
+html[data-theme-pack="sakura-torii"] .rail__item--active .rail__ico{box-shadow:0 10px 18px -10px rgba(116,42,36,.78)}
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .nav__item--active,
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .rail__item--active .rail__ico,
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .rail__pick-ico{color:#1e121a}
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .nav__item--active .b{color:#1e121a;border-color:rgba(30,18,26,.3)}
+html[data-theme-pack="sakura-torii"] .book--on{border-color:rgba(173,57,46,.5);background:linear-gradient(160deg,rgba(215,107,91,.15),var(--surface-1))}
+html[data-theme-pack="sakura-torii"] .mcard__ic{box-shadow:0 6px 12px -10px rgba(116,42,36,.8)}
+
+/* ---------- torii icons ---------- */
+.ja-motif{width:100%;height:100%;display:block;overflow:visible}
+.ja-motif .ja-sun{fill:var(--ja-sun,#c84b3d);fill-opacity:.24;stroke:currentColor;stroke-opacity:.5}
+.ja-motif .ja-blossom{fill:currentColor;fill-opacity:.24;stroke:currentColor}
+.rail__ico[data-theme-icon]{color:inherit}
+.rail__ico[data-theme-icon] svg{width:27px;height:27px;stroke-width:1.25}
+.rail__ico[data-theme-icon] .ja-motif .ja-sun{fill:currentColor;fill-opacity:.25;stroke:currentColor;stroke-opacity:.25}
+.rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#c64b3d,#8c2930);color:#fff7eb}
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .rail__item--active .rail__ico[data-theme-icon]{background:linear-gradient(150deg,#e88b74,#a84a4a);color:#23121a}
+.rail__pick-ico[data-theme-icon]{background:linear-gradient(150deg,#d56250,#9e302e);color:#fff5e8}
+.rail__pick-ico[data-theme-icon] svg{width:23px;height:23px}
+.brand-emblem{
+  display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;
+  color:#a7352d;border:1px solid rgba(167,53,45,.28);background:linear-gradient(150deg,rgba(255,248,239,.92),rgba(244,222,204,.78));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 16px -12px rgba(95,35,30,.55);
+}
+.brand-emblem svg{width:25px;height:25px}
+:root[data-theme="dark"] .brand-emblem{color:#f3ad98;border-color:rgba(245,187,170,.3);background:linear-gradient(150deg,rgba(70,48,72,.9),rgba(42,29,52,.86));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 16px -12px rgba(0,0,0,.8)}
+.brandrow .brand{display:flex;align-items:center;gap:10px}
+.brandrow .brand > span:last-child{display:flex;flex-direction:column}
+.brandrow .brand small{white-space:nowrap;letter-spacing:.06em;font-size:8.5px}
+.brandrow .brand > span:last-child{white-space:nowrap;min-width:0}
+.ja-seal{padding:3px 8px;border:1px solid rgba(167,53,45,.35);border-radius:6px;color:var(--brand);font-size:10.5px;font-weight:700;letter-spacing:.08em;background:rgba(255,248,240,.5)}
+:root[data-theme="dark"] .ja-seal{border-color:rgba(240,160,140,.34);background:rgba(54,36,56,.5);color:#f3ad98}
+.ja-side-note{font-size:11px;line-height:1.75;color:var(--ink-3);margin:0 2px}
+.ja-side-note b{color:var(--ink-2)}
+.side__foot{line-height:1.7}
+
+/* ---------- pack re-skinned as a vermilion shrine omamori ---------- */
+html[data-theme-pack="sakura-torii"] .packwrap{animation-duration:9s}
+html[data-theme-pack="sakura-torii"] .pack__star{display:none}
+html[data-theme-pack="sakura-torii"] .pack__foil{
+  background-image:
+    linear-gradient(98deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 10%,rgba(255,255,255,0) 26%,rgba(255,255,255,.12) 32%,rgba(255,255,255,0) 44%,rgba(0,0,0,0) 74%,rgba(0,0,0,.16) 93%,rgba(255,255,255,.22) 97%),
+    repeating-linear-gradient(45deg,rgba(255,241,210,.055) 0 2px,transparent 2px 9px),
+    linear-gradient(170deg,#e37a64 0%,#b33c32 44%,#5c1d25 100%);
+  box-shadow:inset 2px 0 2px rgba(255,237,207,.42),inset -3px 0 3px rgba(0,0,0,.28),inset 0 2px 2px rgba(255,231,196,.35);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.32)) drop-shadow(0 18px 22px rgba(74,24,26,.38)) drop-shadow(0 40px 60px rgba(74,24,26,.3));
+}
+html[data-theme-pack="sakura-torii"] .pack__body{padding:16px 18px 64px}
+html[data-theme-pack="sakura-torii"] .pack__word{display:flex;align-items:center;justify-content:center;letter-spacing:.14em;min-height:22px}
+html[data-theme-pack="sakura-torii"] .pack__mon{
+  display:inline-grid;place-items:center;width:128px;height:128px;margin-top:4px;color:#fff2dc;
+  filter:drop-shadow(0 4px 10px rgba(70,19,25,.35));
+}
+html[data-theme-pack="sakura-torii"] .pack__mon svg{width:100%;height:100%;overflow:visible}
+html[data-theme-pack="sakura-torii"] .pack__mon .ja-sun{fill:#ffd991;fill-opacity:.55;stroke:#fff1d8;stroke-opacity:.75}
+html[data-theme-pack="sakura-torii"] .pack__title{font-family:var(--font-jp);letter-spacing:.16em;margin-top:0;font-size:24px;text-shadow:0 1px 12px rgba(66,15,22,.35)}
+html[data-theme-pack="sakura-torii"] .pack__meta{letter-spacing:.16em}
+html[data-theme-pack="sakura-torii"] .pack::before{background:linear-gradient(90deg,rgba(255,225,174,0),rgba(255,225,174,.64) 18%,rgba(255,244,222,.94) 50%,rgba(255,225,174,.64) 82%,rgba(255,225,174,0))}
+html[data-theme-pack="sakura-torii"] .pack__pull[data-state="ready"]{background:linear-gradient(135deg,#ffe1a6,#efbf73);color:#3f2116}
+
+/* ---------- Japanese typography and stable learning surfaces ---------- */
+html[data-theme-pack="sakura-torii"] .wcard__word{font-family:var(--font-jp);font-weight:800;letter-spacing:.03em;line-height:1.15}
+html[data-theme-pack="sakura-torii"] .pcard{min-height:540px}
+html[data-theme-pack="sakura-torii"] .wcard{min-height:268px}
+html[data-theme-pack="sakura-torii"] .pcard__word,
+html[data-theme-pack="sakura-torii"] .pword{font-family:var(--font-jp);font-weight:800;letter-spacing:.04em}
+html[data-theme-pack="sakura-torii"] .slot{width:42px;height:52px;font-family:var(--font-jp);font-size:30px;font-weight:600;letter-spacing:0;line-height:1}
+html[data-theme-pack="sakura-torii"] .spell-entry .slots{gap:8px;flex-wrap:wrap;align-content:flex-end;min-height:54px}
+html[data-theme-pack="sakura-torii"] .slot.cur::before{background:var(--brand)}
+html[data-theme-pack="sakura-torii"] .spell-entry.is-composing .slot{border-bottom-color:var(--gold);color:var(--paper-ink)}
+html[data-theme-pack="sakura-torii"] .spell-entry.is-composing .slot.cur{animation:none}
+html[data-theme-pack="sakura-torii"] .spell-entry.is-composing .slot.cur::before{background:var(--gold);animation:none}
+html[data-theme-pack="sakura-torii"] .spellhint{color:var(--paper-ink-3)}
+html[data-theme-pack="sakura-torii"] .spellhint.is-neutral{color:var(--gold-soft);font-weight:600}
+html[data-theme-pack="sakura-torii"] .wsrc{font-size:11px;line-height:1.75;color:var(--ink-3);word-break:break-word}
+html[data-theme-pack="sakura-torii"] .wrow__pos--missing{font:600 10.5px/1 var(--font-jp);letter-spacing:.08em;color:var(--ink-4);opacity:.78}
+html[data-theme-pack="sakura-torii"] .wrow__pos--missing::before{display:none}
+html[data-theme-pack="sakura-torii"] .wrow__main b{font-family:var(--font-jp);letter-spacing:.02em}
+html[data-theme-pack="sakura-torii"] .wrow__mean{font-family:var(--font-zh-sans,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif)}
+html[data-theme-pack="sakura-torii"] .sec--pending .syn{color:var(--ink-3)}
+html[data-theme-pack="sakura-torii"] .sec--source{border-top:1px dashed var(--line-2);padding-top:10px}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:900px){
+  html[data-theme-pack="sakura-torii"] .pcard{min-height:0}
+}
+@media (max-width:720px){
+  html[data-theme-pack="sakura-torii"] .rail{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface-1));
+    box-shadow:0 -10px 30px -18px rgba(84,38,30,.45);
+  }
+  html[data-theme-pack="sakura-torii"] .rail__item{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}
+  html[data-theme-pack="sakura-torii"] .rail__item[data-theme-icon]{flex:0 0 54px}
+  html[data-theme-pack="sakura-torii"] .rail__item:not([data-theme-icon]) .rail__ico{display:none}
+  html[data-theme-pack="sakura-torii"] .rail__ico[data-theme-icon]{width:34px;height:34px;flex:none}
+  html[data-theme-pack="sakura-torii"] .rail__ico[data-theme-icon] svg{width:25px;height:25px}
+  html[data-theme-pack="sakura-torii"] .rail__t{font-size:10px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html[data-theme-pack="sakura-torii"] .rail__pick{flex:0 0 50px;margin:0;min-height:0;padding:3px 2px;justify-content:center}
+  html[data-theme-pack="sakura-torii"] .rail__pick-ico{width:32px;height:32px}
+  html[data-theme-pack="sakura-torii"] .rail__pick-t{display:none}
+  html[data-theme-pack="sakura-torii"] .content{padding:18px 16px 90px}
+  html[data-theme-pack="sakura-torii"] .wcard{padding:18px 18px 18px;min-height:0}
+  html[data-theme-pack="sakura-torii"] .packwrap{width:min(252px,calc(100vw - 82px));height:322px}
+  html[data-theme-pack="sakura-torii"] .pack{width:100%;height:100%}
+  html[data-theme-pack="sakura-torii"] .brand-emblem{width:30px;height:30px}
+  html[data-theme-pack="sakura-torii"] .ds-experience__backdrop svg{width:auto;height:100%;min-width:100%;max-width:none;margin-left:-28%}
+  html[data-theme-pack="sakura-torii"] .ds-experience__motif:nth-of-type(n+5){display:none}
+}
+@media (max-width:420px){
+  html[data-theme-pack="sakura-torii"] .slot{width:36px;height:48px;font-size:26px}
+  html[data-theme-pack="sakura-torii"] .spell-entry .slots{gap:5px}
+  html[data-theme-pack="sakura-torii"] .content{padding-left:12px;padding-right:12px}
+  html[data-theme-pack="sakura-torii"] .rail__pick{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme-pack="sakura-torii"] *,
+  html[data-theme-pack="sakura-torii"] *::before,
+  html[data-theme-pack="sakura-torii"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  html[data-theme-pack="sakura-torii"] .packwrap,
+  html[data-theme-pack="sakura-torii"] .pack__star,
+  html[data-theme-pack="sakura-torii"] .slot.cur,
+  html[data-theme-pack="sakura-torii"] .slot.cur::before{animation:none!important}
+  html[data-theme-pack="sakura-torii"] .ds-experience__motif{display:none!important;animation:none!important}
+  html[data-theme-pack="sakura-torii"] .ds-experience__backdrop{transition:none}
+}
+/* Active nav badge contrast (shared word nav's later generic badge rule otherwise overrides it) */
+html[data-theme-pack="sakura-torii"] .nav__item--active .b{color:rgba(255,248,238,.95);border-color:rgba(255,255,255,.45);background:transparent}
+html[data-theme-pack="sakura-torii"] .nav__item--active{box-shadow:0 10px 20px -12px rgba(134,39,38,.6),0 1px 0 rgba(255,255,255,.3) inset}

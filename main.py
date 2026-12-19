@@ -1,0 +1,137 @@
+# -*- coding: utf-8 -*-
+"""FastAPI 应用入口：建 app + 注册系统路由与业务模块路由 + 挂静态目录。
+
+目录约定（参考生产项目 app/common、app/core、app/infra、app/modules）：
+- app/common/     跨模块通用工具（JSON 等）
+- app/core/       配置、数据库、系统路由（健康检查与页面入口）
+- app/infra/      外部能力适配（语音合成 / 语音识别）
+- app/modules/    业务模块，每个模块一个子包，内部固定：
+    models.py      数据结构
+    repository.py  数据访问（SQL）
+    service.py     业务逻辑
+    schemas.py     接口请求/响应模型
+    router.py      HTTP 路由
+"""
+from __future__ import annotations
+
+import os
+import threading
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from starlette.requests import Request
+
+from app.core.config import (
+    APP_VERSION,
+    WEB_DIR,
+    ensure_runtime_data,
+    pick_free_port,
+)
+from app.core import system
+
+# 迁移前先确保数据目录与初始数据库就位（便携版首次启动会从 seed_data 复制）
+ensure_runtime_data()
+
+from app.core.database import migrate  # noqa: E402
+from app.modules.aichat.router import router as aichat_router  # noqa: E402
+from app.modules.ai.router import router as ai_router  # noqa: E402
+from app.modules.ai.workbench_router import router as ai_workbench_router  # noqa: E402
+from app.modules.grammar.router import router as grammar_router  # noqa: E402
+from app.modules.learning import service as learning_service  # noqa: E402
+from app.modules.learning.router import router as learning_router  # noqa: E402
+from app.modules.study.router import router as study_router  # noqa: E402
+from app.modules.update.router import router as update_router  # noqa: E402
+from app.modules.voice.router import router as voice_router  # noqa: E402
+from app.modules.word.router import router as word_router  # noqa: E402
+
+# 启动时补齐数据库结构（幂等）
+migrate()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # 启动后按节流触发一次自动备份（若用户已开启）
+    learning_service.schedule_auto_backup()
+    # Preload the local CPU voice in the background so the first word is snappy.
+    from app.infra import tts_neural
+    threading.Thread(target=tts_neural.warmup, name="ds-tts-warmup", daemon=True).start()
+    yield
+
+
+app = FastAPI(title="深空 DeepSpace", version=APP_VERSION, lifespan=lifespan)
+app.include_router(system.router)
+app.include_router(learning_router)
+app.include_router(word_router)
+app.include_router(grammar_router)
+app.include_router(ai_router)
+app.include_router(ai_workbench_router)
+app.include_router(aichat_router)
+app.include_router(voice_router)
+app.include_router(study_router)
+app.include_router(update_router)
+
+
+@app.middleware("http")
+async def auto_backup_middleware(request: Request, call_next):
+    response = await call_next(request)
+    try:
+        if (
+            request.method in ("POST", "PUT", "PATCH", "DELETE")
+            and request.url.path.startswith("/api/")
+            and not request.url.path.startswith("/api/learning/backup")
+        ):
+            learning_service.schedule_auto_backup()
+    except Exception:
+        # 自动备份失败不能影响业务请求
+        pass
+    return response
+
+
+@app.middleware("http")
+async def persistent_shell_middleware(request: Request, call_next):
+    """Browser page requests boot the persistent shell; frame requests pass."""
+    if request.method in ("GET", "HEAD") and not request.url.path.startswith("/api/"):
+        from app.core.shell import serve_page_or_shell
+
+        shell = serve_page_or_shell(request.url.path, request.url.query)
+        if shell is not None:
+            return shell
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def static_revalidate_middleware(request: Request, call_next):
+    """Always revalidate static front-end assets.
+
+    The desktop app is updated in place while the browser profile survives.
+    A module wrapper or script may keep the same URL (or even the same query
+    version) across an update, so ``no-cache`` is required here: the browser
+    may keep the bytes but must check ETag/Last-Modified before reusing them.
+    Unchanged files still return a cheap 304 instead of being re-downloaded.
+    """
+    response = await call_next(request)
+    if request.method in ("GET", "HEAD") and request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        if request.url.path.endswith(".html"):
+            response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# 前端资源（css / js / 图片）统一走 /static
+app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = pick_free_port()
+    os.environ.setdefault("DEEPSPACE_PORT", str(port))
+    print(f"[DeepSpace] 本地服务：http://127.0.0.1:{port}/  (数据目录：{ensure_runtime_data()})")
+    # 默认关闭 reload（打包环境无效）；开发时设置 DEEPSPACE_RELOAD=1
+    uvicorn.run(
+        "main:app",
+        host="127.0.0.1",
+        port=port,
+        reload=os.environ.get("DEEPSPACE_RELOAD") == "1",
+    )

@@ -1,0 +1,376 @@
+{
+  "timestamp": "2026-12-18 17:28:36",
+  "mode": "DEEPSPACE_RELEASE=0（开发/测试环境，使用测试通道 deepseek-account；发行版无用户 Key 时此通道被禁用）",
+  "checks": [
+    {
+      "name": "status",
+      "passed": true,
+      "detail": "ready=True channel=test provider=deepseek-account model=deepseek-chat release=False",
+      "sample": null
+    },
+    {
+      "name": "韩语·用错词造句（真实模型）",
+      "passed": true,
+      "detail": "HTTP 200, 3 条例句, lang=ko",
+      "sample": {
+        "sentences": [
+          {
+            "word": "먹다",
+            "sentence": "아침에 빵을 먹어요.",
+            "translation": "早上吃面包。"
+          },
+          {
+            "word": "날씨",
+            "sentence": "오늘 날씨가 좋아요.",
+            "translation": "今天天气很好。"
+          },
+          {
+            "word": "도서관",
+            "sentence": "도서관에서 책을 읽어요.",
+            "translation": "在图书馆看书。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "韩语·对话工坊生成（真实模型）",
+      "passed": true,
+      "detail": "HTTP 200, 6 行",
+      "sample": {
+        "title": "图书馆借书",
+        "lines": [
+          {
+            "speaker": "A",
+            "ko": "안녕하세요, 책을 빌리고 싶어요.",
+            "zh": "你好，我想借书。"
+          },
+          {
+            "speaker": "B",
+            "ko": "네, 학생증이 있어요?",
+            "zh": "好的，你有学生证吗？"
+          },
+          {
+            "speaker": "A",
+            "ko": "네, 여기 있어요. 몇 권까지 빌릴 수 있어요?",
+            "zh": "有，在这里。可以借几本？"
+          },
+          {
+            "speaker": "B",
+            "ko": "다섯 권까지 빌릴 수 있어요. 이 책은 일주일 후에 반납하세요.",
+            "zh": "可以借五本。这本书请一周后归还。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "韩语·AI 助手会话创建+对话（真实模型）",
+      "passed": true,
+      "detail": "会话 lang=ko, HTTP chat=200, reply 含谚文=True",
+      "sample": {
+        "reply": "도서관에 자주 가시는군요! 도서관에서 보통 무엇을 하세요?",
+        "evaluation": {
+          "score": 95,
+          "corrected": "",
+          "feedback": "문장이 자연스럽고 문법도 정확해요. 자기소개와 습관을 잘 표현했어요."
+        }
+      }
+    },
+    {
+      "name": "韩语·会话持久化",
+      "passed": true,
+      "detail": "回读消息数=3",
+      "sample": null
+    },
+    {
+      "name": "韩语·AI 阅读生成（真实模型）",
+      "passed": true,
+      "detail": "HTTP 200, 9 句, article.lang=ko",
+      "sample": {
+        "title": "우리 동네 도서관",
+        "first": [
+          "우리 동네에 작은 도서관이 있어요.",
+          "도서관은 아침 아홉 시에 열어요.",
+          "저는 주말마다 도서관에 가요."
+        ]
+      }
+    },
+    {
+      "name": "韩语·句式讲解（真实模型）",
+      "passed": true,
+      "detail": "HTTP 200, translation=我们小区里有一个小图书馆。, points=7",
+      "sample": {
+        "translation": "我们小区里有一个小图书馆。",
+        "structure": "우리 동네에(地点状语) + 작은 도서관이(主语) + 있어요(谓语：有/在)"
+      }
+    },
+    {
+      "name": "韩语·对话工坊评判（真实模型）",
+      "passed": true,
+      "detail": "HTTP 200, score=92, corrected_lines=3",
+      "sample": {
+        "score": 92,
+        "overall": "整体表达清楚、语法基本正确，问候语和自我介绍都符合礼貌体，适合A2水平。第二句的助词和动词形态使用正确，只是“저는 학생이에요”稍显生硬，可更自然地说成“저는 학생이에요”或“저는 학생입니다”。",
+        "corrected_lines": [
+          "안녕하세요.",
+          "저는 학생이에요."
+        ],
+        "tips": [
+          "自我介绍时可以用“저는 학생이에요.”，如果想更正式可用“저는 학생입니다.”。",
+          "“도서관에서 책을 읽어요.”中的“에서”表示动作发生的场所，使用正确，继续保持。",
+          "注意句尾统一使用해요체，如“이에요/읽어요”，不要混用반말。"
+        ]
+      }
+    },
+    {
+      "name": "韩语·AI 对话页 ai-chat（真实模型）",
+      "passed": true,
+      "detail": "HTTP 200/200, 回复含谚文=True, 含假名=False",
+      "sample": {
+        "reply": "네, 좋아요! 한국어로 말해도 돼요. 😊\n\n문장을 아주 잘 쓰셨어요. 다만 한 가지 작은 부분만 다듬어 볼게요:\n\n- **도서관에서 책을 읽는 것을 좋아해요.** → 자연스러워요. 더 간단하게는 **도서관에서 책 읽는 걸 좋아해요.** 라고도 많이 말해요. (`-는 것을` → 회화에서는 `-는 걸`로 줄여 자주 써요.)\n\n- **제가 한국어로 말해도 될까요?** → 문법적으로 맞아요. 다만 `제가`는 조금 강조된 느낌이라, 자연스럽게는 **한국어로 말해도 될까요?** 또는 **제가 한국어로 말해도 괜찮을까요?** 가 더 부드러워요.\n\n앞으로도 편하게 한국어로 이야기해요! 궁금한 점 있으면 언제든 물어보세요."
+      }
+    },
+    {
+      "name": "缺语种不默认英语",
+      "passed": true,
+      "detail": "HTTP 400: 无法确定当前学习语种（学习档案未设置 learning_language），已停止本次 AI 调用，不会回退到英语或日语。",
+      "sample": null
+    },
+    {
+      "name": "缺语种不默认英语·对话生成",
+      "passed": true,
+      "detail": "HTTP 400: 无法确定当前学习语种（学习档案未设置 learning_language），已停止本次 AI 调用，不会回退到英语或日语。",
+      "sample": null
+    },
+    {
+      "name": "不支持语种明确提示",
+      "passed": true,
+      "detail": "HTTP 400: AI 目前仅支持英语、日语、韩语、法语、德语、西班牙语；该语种暂不支持，不会回退到英语。",
+      "sample": null
+    },
+    {
+      "name": "输出守卫·拦截韩语任务返回日语",
+      "passed": true,
+      "detail": "原因：混入了日语假名",
+      "sample": null
+    }
+  ],
+  "summary": {
+    "passed": 13,
+    "total": 13
+  },
+  "other_languages": {
+    "timestamp": "2026-12-18 17:29:02",
+    "note": "开发/测试环境测试通道（deepseek-account），真实模型；发行版禁用此通道",
+    "languages": [
+      {
+        "lang": "en",
+        "assistant_sentences": {
+          "http": 200,
+          "lang": "en",
+          "count": 3,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "word": "library",
+              "sentence": "I read books in the library.",
+              "translation": "我在图书馆里看书。"
+            },
+            {
+              "word": "weather",
+              "sentence": "The weather is nice today.",
+              "translation": "今天天气很好。"
+            }
+          ]
+        },
+        "dialogue_generate": {
+          "http": 200,
+          "count": 4,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "speaker": "A",
+              "en": "Hi, I want to borrow this book. Where should I go?",
+              "zh": "你好，我想借这本书。我应该去哪里？"
+            },
+            {
+              "speaker": "B",
+              "en": "You can go to the front desk. They will help you.",
+              "zh": "你可以去前台。他们会帮助你。"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "lang": "ja",
+        "assistant_sentences": {
+          "http": 200,
+          "lang": "ja",
+          "count": 3,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "word": "図書館",
+              "sentence": "図書館で本を読みます。",
+              "translation": "在图书馆看书。"
+            },
+            {
+              "word": "天気",
+              "sentence": "今日は天気がいいです。",
+              "translation": "今天天气很好。"
+            }
+          ]
+        },
+        "dialogue_generate": {
+          "http": 200,
+          "count": 4,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "speaker": "A",
+              "ja": "すみません、本を借りたいです。",
+              "zh": "不好意思，我想借书。"
+            },
+            {
+              "speaker": "B",
+              "ja": "はい、カードはありますか。",
+              "zh": "好的，你有卡吗？"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "lang": "fr",
+        "assistant_sentences": {
+          "http": 200,
+          "lang": "fr",
+          "count": 3,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "word": "bibliothèque",
+              "sentence": "Je vais à la bibliothèque pour lire.",
+              "translation": "我去图书馆看书。"
+            },
+            {
+              "word": "temps",
+              "sentence": "Je n'ai pas le temps aujourd'hui.",
+              "translation": "我今天没有时间。"
+            }
+          ]
+        },
+        "dialogue_generate": {
+          "http": 200,
+          "count": 4,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "speaker": "A",
+              "fr": "Bonjour, je cherche un roman français.",
+              "zh": "你好，我在找一本法国小说。"
+            },
+            {
+              "speaker": "B",
+              "fr": "Ils sont au premier étage, près de la fenêtre.",
+              "zh": "它们在二楼，靠近窗户。"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "lang": "de",
+        "assistant_sentences": {
+          "http": 200,
+          "lang": "de",
+          "count": 3,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "word": "Bibliothek",
+              "sentence": "Ich gehe heute in die Bibliothek.",
+              "translation": "我今天去图书馆。"
+            },
+            {
+              "word": "Wetter",
+              "sentence": "Das Wetter ist heute schön.",
+              "translation": "今天天气很好。"
+            }
+          ]
+        },
+        "dialogue_generate": {
+          "http": 200,
+          "count": 4,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "speaker": "A",
+              "de": "Guten Tag! Ich möchte dieses Buch ausleihen.",
+              "zh": "你好！我想借这本书。"
+            },
+            {
+              "speaker": "B",
+              "de": "Gerne. Haben Sie einen Bibliotheksausweis?",
+              "zh": "好的。您有图书馆借书证吗？"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "lang": "es",
+        "assistant_sentences": {
+          "http": 200,
+          "lang": "es",
+          "count": 3,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "word": "biblioteca",
+              "sentence": "Voy a la biblioteca por la tarde.",
+              "translation": "我下午去图书馆。"
+            },
+            {
+              "word": "tiempo",
+              "sentence": "No tengo tiempo para ver la televisión.",
+              "translation": "我没有时间看电视。"
+            }
+          ]
+        },
+        "dialogue_generate": {
+          "http": 200,
+          "count": 4,
+          "script_ok": true,
+          "guard_rejected": [],
+          "sample": [
+            {
+              "speaker": "A",
+              "es": "Hola, ¿dónde está la sección de novelas?",
+              "zh": "你好，小说区在哪里？"
+            },
+            {
+              "speaker": "B",
+              "es": "Está en la segunda planta, a la derecha.",
+              "zh": "在二楼，右边。"
+            }
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "summary": {
+      "passed": 5,
+      "total": 5
+    }
+  }
+}

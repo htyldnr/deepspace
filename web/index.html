@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深空 DeepSpace</title>
+<style>
+:root{
+  --bg:#24201a;
+  --ink:#f5f1e8;
+  --ink-2:#d6cdbb;
+  --ink-3:#a29886;
+  --ink-4:#6f6857;
+  --gold:#d4af37;
+  --gold-soft:#efdfa8;
+  --brand:#1a32c8;
+  --brand-lift:#3a52e8;
+  --line:rgba(245,241,232,.09);
+  --line-2:rgba(245,241,232,.16);
+
+  /* 铝箔 / 封条（票根） */
+  --foil-1:#243ce0;
+  --foil-2:#1a32c8;
+  --foil-3:#141f89;
+  --seal:#2236b8;
+
+  /* 暗房表面阶梯：层级靠 2%→6% 的提亮，不靠阴影堆 */
+  --surface-1:rgba(255,255,255,.02);
+  --surface-2:rgba(255,255,255,.04);
+  --surface-3:rgba(255,255,255,.06);
+  --gold-wash:rgba(212,175,55,.16);
+  --focus-ring:0 0 0 3px rgba(212,175,55,.15);
+
+  /* 纸面（卡与卡册）：暗底上唯一的亮面 */
+  --paper:#fbf9f3;
+  --paper-2:#f4f0e4;
+  --paper-ink:#17161a;
+  --paper-ink-2:#3b3934;
+  --paper-ink-3:#8d887c;
+  --paper-ink-4:#9a958a;
+  --paper-line:#ddd8ca;
+  --paper-edge:#cdc6b4;
+  --stamp:#8a6d16;
+
+  /* 词性色：只出现在纸面与词库左侧条 */
+  --pos-noun:#1a32c8;
+  --pos-verb:#0e7a4e;
+  --pos-adj:#b5860b;
+
+  /* 字体 / 圆角 / 节奏 */
+  --font:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  --font-mono:ui-monospace,Consolas,monospace;
+  --r-xs:6px;
+  --r-s:8px;
+  --r-m:14px;
+  --r-l:16px;
+  --r-pill:999px;
+  --dur-fast:.18s;
+  --dur-base:.28s;
+  --dur-slow:.5s;
+  --ease:cubic-bezier(.22,.68,.32,1);
+
+  /* 阴影 */
+  --shadow-card:inset 0 1px 0 rgba(255,255,255,.8),0 3px 0 var(--paper-edge),0 3px 0 1px rgba(0,0,0,.16),0 16px 24px -14px rgba(0,0,0,.72),0 6px 10px -6px rgba(0,0,0,.4);
+  --shadow-card-hover:inset 0 1px 0 rgba(255,255,255,.8),0 4px 0 var(--paper-edge),0 4px 0 1px rgba(0,0,0,.16),0 26px 34px -16px rgba(0,0,0,.78),0 8px 14px -8px rgba(0,0,0,.42);
+  --shadow-dock:0 18px 40px -18px rgba(0,0,0,.85);
+  /* 撕裂锯齿：56px 一组的固定贴图（不规则缺口），只重复不平铺缩放 —— 齿不会随拖动变大 */
+  --teeth-up:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='12'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.5' stop-color='%23e9f0ff'/><stop offset='1' stop-color='%23a9b8e6'/></linearGradient></defs><path d='M0 12 L3 5 L7 10 L12 2 L17 8 L22 4 L27 11 L31 3 L36 9 L41 2 L45 8 L50 5 L56 12 Z' fill='url(%23g)'/><path d='M0 12 L3 5 L7 10 L12 2 L17 8 L22 4 L27 11 L31 3 L36 9 L41 2 L45 8 L50 5 L56 12' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linejoin='round'/></svg>");
+  --teeth-dn:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='6'><path d='M0 0 L2 5 L4 0 L6 5 L8 0 Z' fill='%23fff'/></svg>");
+  /* 被揭起那片的下沿：与袋口同一条撕裂边，朝下 */
+  --teeth-edge:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='12'><defs><linearGradient id='g2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='.5' stop-color='%23e9f0ff'/><stop offset='1' stop-color='%23a9b8e6'/></linearGradient></defs><path d='M0 0 L3 7 L7 2 L12 10 L17 4 L22 8 L27 1 L31 9 L36 3 L41 10 L45 4 L50 7 L56 0 Z' fill='url(%23g2)'/><path d='M0 0 L3 7 L7 2 L12 10 L17 4 L22 8 L27 1 L31 9 L36 3 L41 10 L45 4 L50 7 L56 0' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linejoin='round'/></svg>");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow-x:clip}
+body{
+  background:
+    radial-gradient(58% 44% at 50% -4%, rgba(255,232,186,.20) 0%, transparent 60%),
+    radial-gradient(80% 54% at 50% 2%, #2c2620 0%, transparent 56%),
+    radial-gradient(100% 70% at 50% 112%, rgba(0,0,0,.55) 0%, transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font:400 14px/1.65 var(--font);
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.app{flex:1;display:flex;flex-direction:column;min-height:0;padding-bottom:92px}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+.view[hidden]{display:none}
+
+/* ---------- 今日 ---------- */
+.stage{flex:1;display:grid;place-items:center;padding:56px 48px 24px;position:relative}
+.stage__inner{position:relative;width:100%;max-width:1020px;display:grid;place-items:center;min-height:540px}
+
+/* 卡包：--tear（px）由拖拽手势写入，全部撕拉视觉都挂在它上面 */
+.pack{
+  position:relative;width:252px;height:322px;cursor:grab;--tear:0px;--tearP:0;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  transition:transform var(--dur-slow) var(--ease),opacity .45s var(--ease);
+}
+.pack.is-dragging{cursor:grabbing}
+.pack:focus-visible{outline:2px solid var(--gold);outline-offset:16px;border-radius:var(--r-s)}
+.pack__foil{
+  position:absolute;inset:0;z-index:1;
+  border-radius:16px 16px 12px 12px / 26px 26px 18px 18px;
+  background-image:
+    linear-gradient(98deg,
+      rgba(255,255,255,.333) 0%,rgba(0,0,0,0) 8%,rgba(0,0,0,0) 25%,
+      rgba(255,255,255,.07) 30%,rgba(0,0,0,0) 40%,rgba(0,0,0,0) 75%,
+      rgba(0,0,0,.133) 92%,rgba(255,255,255,.2) 97%),
+    linear-gradient(170deg,var(--foil-1) 0%,var(--foil-2) 38%,var(--foil-3) 100%);
+  clip-path:polygon(0 30px,100% 30px,100% 40%,98.5% 61%,100% 100%,0 100%,1.5% 74%,0 48%);
+  box-shadow:
+    inset 2px 0 2px rgba(255,255,255,.408),
+    inset -3px 0 3px rgba(0,0,0,.267),
+    inset 0 2px 2px rgba(255,255,255,.267);
+  filter:
+    drop-shadow(0 2px 4px rgba(0,0,0,.55))
+    drop-shadow(0 18px 22px rgba(0,0,0,.45))
+    drop-shadow(0 40px 60px rgba(0,0,0,.35));
+}
+.pack__foil::after{
+  content:"";position:absolute;left:12%;top:6%;bottom:8%;width:15%;
+  border-radius:50%;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));
+  filter:blur(7px);pointer-events:none;
+}
+/* 撕开的缺口：封条被撕走的那段不再有任何底色，直接透出页面背景（袋口是真的豁开了） */
+.pack__tear{
+  position:absolute;left:0;top:0;height:30px;width:calc(var(--tear,0px) + 10px);
+  z-index:4;pointer-events:none;overflow:hidden;
+}
+/* 袋口的撕裂边：不规则固定贴图（56px 重复），带亮描边；只随撕开长度延长，不会变形 */
+.pack__tear::after{
+  content:"";position:absolute;left:0;bottom:0;width:100%;height:12px;
+  background-image:var(--teeth-up);background-repeat:repeat-x;background-size:56px 12px;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));
+}
+.pack__seal{
+  position:absolute;left:-9px;right:-9px;height:30px;
+  background-color:var(--seal);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.28));
+  border-radius:7px;z-index:3;
+}
+.pack__seal--top{top:0;left:0;right:0;background:none;z-index:5}
+.pack__seal--bottom{bottom:0}
+.pack__seal--bottom::after{
+  content:"";position:absolute;left:0;right:0;top:-8px;height:8px;
+  background:inherit;
+  clip-path:polygon(0 0,100% 0,100% 45%,97% 100%,94% 45%,91% 100%,88% 45%,85% 100%,82% 45%,79% 100%,76% 45%,73% 100%,70% 45%,67% 100%,64% 45%,61% 100%,58% 45%,55% 100%,52% 45%,49% 100%,46% 45%,43% 100%,40% 45%,37% 100%,34% 45%,31% 100%,28% 45%,25% 100%,22% 45%,19% 100%,16% 45%,13% 100%,10% 45%,7% 100%,4% 45%,0 100%);
+  transform:rotate(180deg);
+}
+/* 上封条：左片被撕起（宽度=撕开长度），右片还贴在袋口上 */
+.seal__peel,
+.seal__rest{
+  position:absolute;top:0;height:30px;
+  background-color:var(--seal);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.28));
+  will-change:transform;
+}
+.seal__peel::after,
+.seal__rest::after{
+  content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;
+  background:inherit;
+  -webkit-mask-image:var(--teeth-dn);-webkit-mask-size:8px 6px;-webkit-mask-repeat:repeat-x;
+  mask-image:var(--teeth-dn);mask-size:8px 6px;mask-repeat:repeat-x;
+}
+/* 被撕起来的那片：以断口（右端）为轴，撕开一点点就抬离袋口往左上掀，把撕口让出来 */
+.seal__peel{
+  --lift:max(min(calc((var(--tearP,0) - 0.01) * 14),1),0);
+  left:-9px;width:min(calc(19px + var(--tear,0px)),100%);
+  border-radius:7px 0 0 7px;
+  transform-origin:100% 100%;
+  transform:
+    translate3d(0,calc(var(--lift) * -6px),0)
+    rotate(calc(var(--lift) * 12deg));
+  filter:drop-shadow(2px 6px 7px rgba(0,0,0,.5));
+}
+/* 被揭起那片的下沿 = 同一条撕裂边（亮描边、不规则齿） */
+.seal__peel::after{
+  bottom:-12px;height:12px;
+  background:var(--teeth-edge) repeat-x 0 0 / 56px 12px;
+  -webkit-mask-image:none;mask-image:none;
+  opacity:calc(var(--tearP,0) * 24);
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));
+}
+/* 还贴在袋口上的那片：左端随撕裂微微翘起 */
+.seal__rest{
+  left:min(calc(10px + var(--tear,0px)),100%);right:-9px;
+  border-radius:0 7px 7px 0;
+  transform-origin:0 100%;
+  transform:translate3d(0,calc(var(--tearP,0) * -1.5px),0) rotate(calc(var(--tearP,0) * 2.2deg));
+}
+/* 撕开不可逆：只有「已撕长度」在长，没有回弹 */
+.pack__body{
+  position:absolute;inset:30px 0 30px;z-index:3;
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 20px 50px;overflow:hidden;
+}
+.pack__word{font-size:13px;font-weight:800;letter-spacing:.16em;color:#fff;text-shadow:0 0 20px rgba(255,255,255,.55)}
+.pack__title{margin-top:3px;font-size:23px;font-weight:800;letter-spacing:.04em;color:#fff}
+.pack__star{
+  width:118px;height:140px;margin-top:4px;flex:0 0 auto;
+  background-size:100% 100%;background-repeat:no-repeat;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23fffce8'/%3E%3Cstop offset='.2' stop-color='%23def9c6'/%3E%3Cstop offset='.37' stop-color='%23869dd4'/%3E%3Cstop offset='.5' stop-color='%23f8e6fd'/%3E%3Cstop offset='.69' stop-color='%237ebbb9'/%3E%3Cstop offset='.83' stop-color='%23e7edff'/%3E%3Cstop offset='1' stop-color='%23a09dcc'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23effaff'/%3E%3Cstop offset='.4' stop-color='%239cafc0'/%3E%3Cstop offset='1' stop-color='%233e5c85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M80 9 Q89 61 147 80 Q94 90 80 150 Q66 95 13 80 Q66 63 80 9Z' fill='url(%23m)' stroke='%23e8f5e8' stroke-width='1.3'/%3E%3Cpath d='M80 9 81 79 147 80 90 87 80 150 73 89 13 80 72 73Z' fill='url(%23s)' opacity='.68'/%3E%3Cpath d='M80 9 73 73 13 80 65 64Z' fill='%23ffffeb' opacity='.85'/%3E%3Cpath d='M81 79 80 150 90 87 147 80Z' fill='%236f73ac' opacity='.5'/%3E%3Cellipse cx='68' cy='83' rx='3.6' ry='5.1' fill='%23293849'/%3E%3Cellipse cx='91' cy='83' rx='3.6' ry='5.1' fill='%23293849'/%3E%3Ccircle cx='66.9' cy='81' r='1.15' fill='%23fff' opacity='.9'/%3E%3Ccircle cx='89.9' cy='81' r='1.15' fill='%23fff' opacity='.9'/%3E%3Cellipse cx='61' cy='91' rx='5' ry='2.5' fill='%23ef9abb' opacity='.6'/%3E%3Cellipse cx='99' cy='91' rx='5' ry='2.5' fill='%23ef9abb' opacity='.6'/%3E%3Cpath d='M74 97 Q80 102 86 97' stroke='%23293849' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.pack__meta{margin-top:auto;font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.8)}
+.pack__meta-sub{margin-top:3px;font-size:9px;letter-spacing:.06em;color:rgba(255,255,255,.5)}
+.pack__pull{
+  position:absolute;left:50%;bottom:12px;translate:-50% 0;z-index:6;
+  padding:8px 18px;border-radius:var(--r-pill);background:#fff;color:#10121c;
+  font-size:12px;font-weight:700;box-shadow:0 8px 20px -6px rgba(0,0,0,.6);
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
+  pointer-events:none;white-space:nowrap;
+}
+.pack__pull[data-state="ready"]{background:var(--gold);color:#1a1713}
+.pack[data-open="true"]{transform:translateY(-24px) scale(.82);opacity:0;pointer-events:none}
+
+/* 撕到底：撕起的那片往上飘走，剩下那片也甩出去 */
+.pack[data-tear="1"] .seal__peel{animation:peel-off .60s var(--ease) forwards}
+.pack[data-tear="1"] .seal__rest{animation:rest-off .56s var(--ease) .04s forwards}
+@keyframes peel-off{
+  0%{opacity:1}
+  100%{transform:translate3d(-48px,-104px,0) rotate(-34deg);opacity:0}
+}
+@keyframes rest-off{
+  0%{opacity:1}
+  100%{transform:translate3d(58px,-80px,0) rotate(18deg);opacity:0}
+}
+
+/* 纸屑：一次一层，金白 + 品牌蓝 */
+.confetti{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.confetti i{
+  position:absolute;left:var(--x);top:var(--y);
+  width:6px;height:10px;border-radius:1px;background:var(--c,var(--gold));
+  opacity:0;
+  animation:confetti .95s var(--ease) var(--d,0ms) forwards;
+}
+@keyframes confetti{
+  0%{opacity:0;transform:translate3d(-50%,-50%,0) rotate(0) scale(.6)}
+  14%{opacity:1}
+  100%{opacity:0;transform:translate3d(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,120px)),0) rotate(var(--r,180deg)) scale(1)}
+}
+
+.deck{
+  position:absolute;inset:0;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;align-content:center;padding:0 4px;
+  pointer-events:none;
+}
+.card{
+  position:relative;aspect-ratio:3/3.25;
+  background:var(--paper);border-radius:10px;
+  padding:16px 14px 56px;
+  display:flex;flex-direction:column;justify-content:center;
+  color:var(--paper-ink);
+  box-shadow:var(--shadow-card);
+  opacity:0;
+  transform:translateY(40px) scale(.9) rotate(var(--rot,0deg));
+  transition:transform var(--dur-base) var(--ease),box-shadow var(--dur-base) var(--ease);
+  pointer-events:auto;
+  cursor:pointer;
+}
+/* 发牌：从卡包中心（--dx/--dy）错峰飞到自己的格子 */
+.card[data-in="true"]{
+  opacity:1;
+  transform:translateY(0) rotate(var(--rot,0deg));
+  animation:deal .68s var(--ease) backwards;
+  animation-delay:var(--delay,0ms);
+}
+.card[data-in="true"]:hover{
+  transform:translateY(-5px) rotate(var(--rot,0deg));
+  box-shadow:var(--shadow-card-hover);
+}
+@keyframes deal{
+  0%{opacity:0;transform:translate3d(var(--dx,0px),var(--dy,36px),0) scale(.56) rotate(0deg)}
+  58%{opacity:1}
+  80%{transform:translate3d(0,-6px,0) scale(1.02) rotate(var(--rot,0deg))}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(var(--rot,0deg))}
+}
+.card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  border-radius:10px 0 0 10px;background:var(--pos,var(--brand));
+}
+.card__art{
+  position:absolute;inset:0;border-radius:10px;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 44%,transparent 64%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 44%,transparent 64%);
+}
+.card__art[data-p="0"]{background-image:repeating-linear-gradient(38deg,var(--pos) 0 1px,transparent 1px 10px);opacity:.11}
+.card__art[data-p="1"]{background-image:repeating-radial-gradient(circle at 50% 26%,var(--pos) 0 1px,transparent 1px 13px);opacity:.14}
+.card__art[data-p="2"]{background-image:radial-gradient(circle,var(--pos) .9px,transparent 1.3px);background-size:11px 11px;opacity:.22}
+.card__art[data-p="3"]{background-image:repeating-linear-gradient(0deg,var(--pos) 0 1px,transparent 1px 11px),repeating-linear-gradient(90deg,var(--pos) 0 1px,transparent 1px 11px);opacity:.10}
+.card__no{position:absolute;top:13px;right:14px;font:500 10px/1 var(--font-mono);color:var(--paper-ink-4);letter-spacing:.04em}
+.card__level{position:absolute;left:15px;top:13px;font:600 9px/1 var(--font-mono);letter-spacing:.06em;color:var(--paper-ink-4)}
+.card__word{font-size:26px;font-weight:750;letter-spacing:-.01em;line-height:1.1;word-break:break-word}
+.card__phon{margin-top:7px;font:400 11px/1.4 var(--font-mono);color:var(--paper-ink-3)}
+.card__mean{margin-top:10px;font-size:12.5px;line-height:1.55;color:var(--paper-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card__acts{position:absolute;left:14px;right:14px;bottom:11px;display:flex;gap:6px}
+.card__act{
+  flex:1;padding:8px 0;border:1px solid var(--paper-line);border-radius:7px;
+  background:#fff;color:var(--paper-ink-2);font:600 11px/1 inherit;
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
+}
+.card__act:hover{background:var(--paper-2)}
+.card__act:active{transform:translateY(1px)}
+.card__act:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card__act[data-act="yes"]{background:var(--paper-ink);border-color:var(--paper-ink);color:var(--paper)}
+.card__act[data-act="yes"]:hover{background:#2c2a30}
+.card[data-known="true"]::after{
+  content:"已掌握";position:absolute;top:13px;right:11px;padding:4px 9px;
+  border:1.5px solid var(--gold);border-radius:4px;color:var(--stamp);
+  font:700 10px/1 inherit;letter-spacing:.08em;transform:rotate(-6deg);
+  background:rgba(212,175,55,.10);pointer-events:none;z-index:3;
+}
+.card[data-known="true"] .card__acts,
+.card[data-known="false"] .card__acts{opacity:0;pointer-events:none}
+.card[data-known="true"] .card__no{opacity:0}
+.card[data-known="false"]{opacity:.5}
+
+.stage__foot{
+  display:flex;align-items:center;justify-content:center;gap:18px;
+  padding:0 48px 18px;font-size:12px;color:var(--ink-3);
+}
+.kbd{padding:3px 7px;border:1px solid var(--line-2);border-radius:5px;font:500 10px/1 var(--font-mono);color:var(--ink-2)}
+.sep{width:1px;height:12px;background:var(--line-2)}
+.reset{
+  padding:3px 10px;border:1px solid var(--line-2);border-radius:5px;
+  background:transparent;font:500 11px/1.5 var(--font);
+  color:var(--ink-2);cursor:pointer;
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
+}
+.reset:hover{background:var(--surface-3);color:var(--ink)}
+.reset:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- 词库 ---------- */
+.page{flex:1;padding:48px 48px 20px;overflow:auto;display:flex;flex-direction:column;align-items:center}
+.page__inner{width:100%;max-width:760px;animation:pageIn var(--dur-base) var(--ease) both;transform-origin:center}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+.page__head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  padding-bottom:14px;margin-bottom:24px;border-bottom:1px solid var(--line);
+}
+.page__title{font-size:20px;font-weight:700;letter-spacing:.04em}
+.page__meta{font:500 11px/1 var(--font-mono);color:var(--ink-4);letter-spacing:.08em}
+.search{margin-bottom:20px}
+.search input{
+  width:100%;padding:11px 15px;border-radius:var(--r-s);
+  border:1px solid var(--line-2);background:var(--surface-2);
+  color:var(--ink);font:inherit;outline:none;
+}
+.search input::placeholder{color:var(--ink-4)}
+.search input:focus-visible{border-color:var(--gold);box-shadow:var(--focus-ring)}
+.ledger{border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface-1);overflow:hidden}
+.ledger__row{
+  position:relative;
+  display:grid;grid-template-columns:44px 170px minmax(0,1fr) 118px;
+  gap:12px;align-items:center;
+  padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;
+}
+.ledger__row:last-child{border-bottom:0}
+.ledger__row::before{
+  content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--pos,var(--brand));opacity:.9;
+}
+.ledger__empty{padding:26px 18px;text-align:center;color:var(--ink-3);font-size:12.5px}
+.ledger__row:hover{background:var(--surface-2)}
+.ledger__lv{font:600 10px/1 var(--font-mono);color:var(--ink-3);letter-spacing:.05em}
+.ledger__w{font-weight:600}
+.ledger__m{color:var(--ink-3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ledger__p{font:400 11px/1 var(--font-mono);color:var(--ink-4);text-align:right}
+
+/* ---------- 空态 ---------- */
+.empty{flex:1;display:grid;place-items:center;padding:40px 48px}
+.empty__box{max-width:400px;text-align:center}
+.empty__mark{
+  width:54px;height:54px;margin:0 auto 20px;border-radius:15px;
+  border:1px dashed var(--line-2);display:grid;place-items:center;color:var(--ink-3);
+}
+.empty__t{font-size:17px;font-weight:700;margin-bottom:7px}
+.empty__d{font-size:13px;color:var(--ink-3);line-height:1.75}
+.page .empty{flex:none;padding:64px 0 40px}
+
+/* ---------- 设置 ---------- */
+.setting{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:17px 20px;border:1px solid var(--line);border-radius:var(--r-m);
+  background:var(--surface-1);margin-bottom:10px;
+}
+.setting__t{font-size:13.5px;font-weight:600}
+.setting__d{font-size:12px;color:var(--ink-4);margin-top:3px}
+.seg{display:flex;border:1px solid var(--line-2);border-radius:var(--r-s);overflow:hidden}
+.seg button{padding:7px 13px;font-size:12px;color:var(--ink-3);transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1a1713;font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* ---------- 底部 dock ---------- */
+.dock{
+  position:fixed;left:50%;bottom:26px;translate:-50% 0;
+  display:flex;align-items:center;gap:4px;
+  padding:7px;
+  border:1px solid var(--line-2);
+  border-radius:var(--r-pill);
+  background:rgba(26,23,19,.82);
+  backdrop-filter:blur(14px);
+  box-shadow:var(--shadow-dock);
+  z-index:20;
+}
+.dock__item{
+  display:flex;align-items:center;gap:7px;
+  padding:9px 15px;border-radius:var(--r-pill);font-size:12.5px;color:var(--ink-3);
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
+}
+.dock__item:hover{color:var(--ink);background:var(--surface-3)}
+.dock__item:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.dock__item[aria-current="page"]{background:var(--gold-wash);color:var(--gold-soft)}
+.dock__dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+.dock__group{position:relative}
+.dock__flyout{
+  position:absolute;left:50%;bottom:calc(100% + 12px);translate:-50% 0;
+  display:flex;flex-direction:column;gap:2px;min-width:172px;padding:6px;
+  border:1px solid var(--line-2);border-radius:12px;
+  background:rgba(26,23,19,.94);backdrop-filter:blur(14px);box-shadow:var(--shadow-dock);
+  z-index:30;
+}
+.dock__flyout[hidden]{display:none}
+.dock__sub:active{transform:scale(.96)}
+.dock__sub{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;border-radius:8px;font:500 12.5px/1.2 var(--font);
+  color:var(--ink-2);text-decoration:none;transition:background var(--dur-fast),color var(--dur-fast),transform var(--dur-fast) var(--ease);
+}
+.dock__sub:hover{background:var(--surface-3);color:var(--ink)}
+.dock__sub--on{background:var(--gold-wash);color:var(--gold-soft)}
+.dock__sub small{font-size:10px;color:var(--ink-4);font-weight:500}
+.dock__sub--off{color:var(--ink-4);cursor:default}
+.dock__sub--off:hover{background:none;color:var(--ink-4)}
+.dock__sub--off em{font-style:normal;font-size:9px;padding:1px 5px;border:1px solid var(--line-2);border-radius:4px}
+
+/* 降低动效：不做撕飞与发牌，直接落终态，功能不减 */
+@media (prefers-reduced-motion:reduce){
+  .card{opacity:1;transform:none;animation:none!important}
+  .page__inner{animation:none!important}
+  .pack,.seal__peel,.seal__rest,.pack__tear,.pack__body{transition:none!important;animation:none!important}
+  .confetti{display:none}
+  .pack[data-tear="1"] .seal__peel,
+  .pack[data-tear="1"] .seal__rest{opacity:0}
+}
+</style>
+<script src="/static/ds-shared.js?v=20261218-r24"></script>
+</head>
+<body>
+<div class="app">
+
+  <section class="view" data-view="today">
+    <div class="stage">
+      <div class="stage__inner">
+        <button class="pack" id="pack" type="button" aria-label="撕开今日词卡包：按住封口向右拖，或点击、空格打开" aria-describedby="hint">
+          <span class="pack__foil" aria-hidden="true"></span>
+          <span class="pack__seal pack__seal--bottom" aria-hidden="true"></span>
+          <span class="pack__tear" aria-hidden="true"></span>
+          <span class="pack__seal pack__seal--top" aria-hidden="true">
+            <span class="seal__peel"></span>
+            <span class="seal__rest"></span>
+          </span>
+          <span class="pack__body">
+            <span class="pack__word">DEEPSPACE</span>
+            <span class="pack__title">今日词卡</span>
+            <span class="pack__star" aria-hidden="true"></span>
+            <span class="pack__meta">8 张 · A1—B2</span>
+          </span>
+          <span class="pack__pull" id="pullTag" aria-hidden="true">按住拖动</span>
+        </button>
+        <div class="deck" id="deck" aria-live="polite"></div>
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="stage__foot">
+      <span class="kbd">拖动</span><span id="hint">按住封口向右撕开</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="kbd">空格</span><span>或点击也可</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span id="count">0 / 8 已翻开</span>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="reset" id="reset" type="button">重新来</button>
+    </div>
+  </section>
+
+  <section class="view" data-view="wordbook" hidden>
+    <div class="page">
+      <div class="page__inner">
+        <div class="page__head">
+          <h2 class="page__title">词库</h2>
+          <span class="page__meta" id="wbMeta">8 词</span>
+        </div>
+        <div class="search">
+          <input id="q" type="search" placeholder="搜索单词、释义或例句" aria-label="搜索单词">
+        </div>
+        <div class="ledger" id="ledger"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" data-view="review" hidden>
+    <div class="page">
+      <div class="page__inner">
+        <div class="page__head">
+          <h2 class="page__title">复习</h2>
+          <span class="page__meta">今天 0 个到期</span>
+        </div>
+        <div class="empty">
+          <div class="empty__box">
+            <div class="empty__mark">
+              <svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5V5h-2.5"/></svg>
+            </div>
+            <div class="empty__t">今天没有要复习的词</div>
+            <div class="empty__d">复习按遗忘曲线排期，到期的词会自己回来。<br>先把今天这一包翻完。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" data-view="settings" hidden>
+    <div class="page">
+      <div class="page__inner">
+        <div class="page__head">
+          <h2 class="page__title">设置</h2>
+          <span class="page__meta">本地偏好</span>
+        </div>
+        <div class="setting">
+          <div>
+            <div class="setting__t">每日新词</div>
+            <div class="setting__d">每天新学的单词数量</div>
+          </div>
+          <div class="seg" id="segDaily">
+            <button type="button" aria-pressed="false">10</button>
+            <button type="button" aria-pressed="true">20</button>
+            <button type="button" aria-pressed="false">30</button>
+          </div>
+        </div>
+        <div class="setting">
+          <div>
+            <div class="setting__t">界面主题</div>
+            <div class="setting__d">深色卡册为默认，浅色版后续提供</div>
+          </div>
+          <div class="seg" id="segTheme">
+            <button type="button" aria-pressed="true">深色</button>
+            <button type="button" aria-pressed="false">浅色</button>
+            <button type="button" aria-pressed="false">跟随系统</button>
+          </div>
+        </div>
+        <div class="setting">
+          <div>
+            <div class="setting__t">自动发音</div>
+            <div class="setting__d">翻卡时自动读一遍</div>
+          </div>
+          <div class="seg" id="segAudio">
+            <button type="button" aria-pressed="true">开</button>
+            <button type="button" aria-pressed="false">关</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="dock" aria-label="主导航">
+  <button class="dock__item" data-nav="today" aria-current="page"><span class="dock__dot" aria-hidden="true"></span>今日</button>
+  <div class="dock__group">
+    <button class="dock__item" id="learnBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="dock__dot" aria-hidden="true"></span>学习</button>
+    <div class="dock__flyout" id="learnFlyout" role="menu" hidden>
+      <a class="dock__sub dock__sub--on" role="menuitem" href="word-module.html">单词 <small>词表 · 练习</small></a>
+      <a class="dock__sub dock__sub--on" role="menuitem" href="grammar-module.html?kind=grammar">语法 <small>讲解 · 练习</small></a>
+<a class="dock__sub dock__sub--on" role="menuitem" href="ai-module.html">AI 阅读 <small>阅读 · 点词</small></a>
+<a class="dock__sub dock__sub--on" role="menuitem" href="/app/en/ai">AI 对话 <small>课程同步 · 统一助手</small></a>
+      <span class="dock__sub dock__sub--off" role="menuitem" aria-disabled="true">题库 <em>待做</em></span>
+      <a class="dock__sub dock__sub--on" role="menuitem" href="grammar-module.html?kind=phonetic">音标 <small>48 音标 · 练习</small></a>
+    </div>
+  </div>
+  <button class="dock__item" data-nav="wordbook"><span class="dock__dot" aria-hidden="true"></span>词库</button>
+  <button class="dock__item" data-nav="review"><span class="dock__dot" aria-hidden="true"></span>复习</button>
+  <button class="dock__item" data-nav="settings"><span class="dock__dot" aria-hidden="true"></span>设置</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var WORDS = [
+    { w:"resilience", p:"/rɪˈzɪliəns/", m:"n. 韧性；恢复力", lv:"B2", pos:"noun" },
+    { w:"negotiate",  p:"/nɪˈɡəʊʃieɪt/", m:"v. 谈判，磋商",   lv:"B1", pos:"verb" },
+    { w:"fragile",    p:"/ˈfrædʒaɪl/",  m:"adj. 脆弱的；易碎的", lv:"B1", pos:"adj" },
+    { w:"habit",      p:"/ˈhæbɪt/",     m:"n. 习惯；习性",     lv:"A2", pos:"noun" },
+    { w:"gentle",     p:"/ˈdʒentl/",    m:"adj. 温和的；轻柔的", lv:"A2", pos:"adj" },
+    { w:"economy",    p:"/ɪˈkɒnəmi/",   m:"n. 经济；节约",     lv:"B1", pos:"noun" },
+    { w:"abandon",    p:"/əˈbændən/",   m:"v. 放弃；抛弃",     lv:"B1", pos:"verb" },
+    { w:"acute",      p:"/əˈkjuːt/",    m:"adj. 敏锐的；急性的", lv:"B2", pos:"adj" }
+  ];
+  var POS_COLOR = { noun:"#1a32c8", verb:"#0e7a4e", adj:"#b5860b" };
+  var ROT = [-1.6,1.2,-.8,1.7,-1.2,.9,-1.7,1.4];
+  var SLOP = 4;      /* 小于这个位移算点击 */
+  var EMIT_STEP = 26;/* 每新撕开这么多像素，断口喷一次纸屑 */
+
+  var pack = document.getElementById("pack");
+  var deck = document.getElementById("deck");
+  var count = document.getElementById("count");
+  var hint = document.getElementById("hint");
+  var pullTag = document.getElementById("pullTag");
+  var confetti = document.getElementById("confetti");
+
+  var opened = 0, known = 0, dealt = false;
+  var pulling = false, moved = false, startX = 0, startY = 0, tearAtDown = 0;
+  var tearPx = 0, lastEmit = 0;
+  var suppressClick = 0, openTimer = 0, dealTimer = 0;
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener) {
+    window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function(e){
+      reduceMotion = e.matches;
+    });
+  }
+
+  function show(name){
+    document.querySelectorAll(".view").forEach(function(v){
+      v.hidden = v.dataset.view !== name;
+    });
+    document.querySelectorAll("[data-nav]").forEach(function(b){
+      if (b.dataset.nav === name) b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
+    });
+  }
+  document.querySelectorAll("[data-nav]").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.dataset.nav); });
+  });
+
+  /* ---------- 学习 ▸ 单词 下拉 ---------- */
+  var learnBtn = document.getElementById("learnBtn");
+  var learnFlyout = document.getElementById("learnFlyout");
+  function closeFlyout(){
+    if (!learnBtn || !learnFlyout) return;
+    learnFlyout.hidden = true;
+    learnBtn.setAttribute("aria-expanded", "false");
+  }
+  if (learnBtn && learnFlyout) {
+    learnBtn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var opening = learnFlyout.hidden;
+      learnFlyout.hidden = !opening;
+      learnBtn.setAttribute("aria-expanded", String(opening));
+    });
+    document.addEventListener("click", function(e){
+      if (e.target && e.target.closest && e.target.closest(".dock__group")) return;
+      closeFlyout();
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape") closeFlyout();
+    });
+  }
+
+  /* ---------- 撕拉手势：--tear（像素）= 撕开了多长，全部视觉挂在它上面 ---------- */
+
+  function packWidth(){ return pack.getBoundingClientRect().width || 252; }
+
+  // 撕开长度只增不减：物理世界撕开了就是撕开了，往回拖也合不上
+  function paintTear(px){
+    var w = packWidth();
+    tearPx = Math.max(tearPx, Math.min(px, w));
+    pack.style.setProperty("--tear", tearPx.toFixed(1) + "px");
+    pack.style.setProperty("--tearP", (tearPx / w).toFixed(3));
+    var p = tearPx / w;
+    if (p >= 0.94) {
+      pullTag.textContent = "松手撕开";
+      pullTag.dataset.state = "ready";
+      hint.textContent = "松手就撕开了";
+    } else if (p >= 0.03) {
+      pullTag.textContent = "继续撕";
+      pullTag.dataset.state = "";
+      hint.textContent = "继续按住往右撕到底";
+    } else {
+      pullTag.textContent = "按住拖动";
+      pullTag.dataset.state = "";
+      hint.textContent = "按住封口向右撕开";
+    }
+    // 只要新撕开了一段，断口就往外喷一点
+    if (tearPx - lastEmit >= EMIT_STEP) {
+      lastEmit = tearPx;
+      puff(tearPx);
+    }
+  }
+
+  function onDown(e){
+    if (dealt) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pulling = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    tearAtDown = tearPx;            // 从当前撕口继续，不是从头重来
+    pack.classList.add("is-dragging");
+    try { pack.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+
+  function onMove(e){
+    if (!pulling || dealt) return;
+    var dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > SLOP) moved = true;
+    if (!moved) return;
+    if (e.cancelable) e.preventDefault();
+    paintTear(tearAtDown + dx);
+    // 撕到另一侧边沿：直接撕断，不用等松手
+    if (tearPx >= packWidth() - 1.5) tear();
+  }
+
+  function onUp(e){
+    if (!pulling) return;
+    pulling = false;
+    pack.classList.remove("is-dragging");
+    try { pack.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (dealt) return;
+    if (!moved) { tear(); return; }                        // 原地按下 = 点击
+    if (tearPx >= packWidth() * 0.86) { tear(); return; }  // 快撕到底了：松手把剩下的一并撕开
+    // 撕到一半松手：保持这个撕口，不回弹、不闭合；再按住可以从这里接着撕
+    suppressClick = Date.now() + 620;
+    hint.textContent = "撕到这了，继续按住往右撕";
+  }
+
+  function onCancel(){
+    if (!pulling) return;
+    pulling = false;
+    pack.classList.remove("is-dragging");
+    suppressClick = Date.now() + 620;
+  }
+
+  pack.addEventListener("pointerdown", onDown);
+  pack.addEventListener("pointermove", onMove);
+  pack.addEventListener("pointerup", onUp);
+  pack.addEventListener("pointercancel", onCancel);
+  pack.addEventListener("click", function(){
+    if (Date.now() < suppressClick) return;
+    tear();
+  });
+  document.addEventListener("keydown", function(e){
+    if (dealt) return;
+    if (e.code === "Space" && !/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      tear();
+    }
+  });
+
+  /* ---------- 撕开 → 发牌 ---------- */
+
+  function tear(){
+    if (dealt) return;
+    dealt = true;
+    pulling = false;
+    pack.classList.remove("is-dragging");
+    pack.style.pointerEvents = "none";
+    paintTear(packWidth());
+    pullTag.hidden = true;
+    hint.textContent = "撕开了，一张一张翻开";
+
+    var r = pack.getBoundingClientRect();
+    var origin = { x: r.left + r.width / 2, y: r.top + 32 };
+    pack.dataset.tear = "1";
+
+    if (reduceMotion) {
+      pack.dataset.open = "true";
+      deal(origin, true);
+      return;
+    }
+    burst(origin, 14, 1);
+    openTimer = setTimeout(function(){ pack.dataset.open = "true"; }, 320);
+    dealTimer = setTimeout(function(){ deal(origin, false); }, 390);
+  }
+
+  /* ---------- 重新来：把页面拨回初始状态，方便反复测撕拉 ---------- */
+  function resetAll(){
+    clearTimeout(openTimer);
+    clearTimeout(dealTimer);
+    pulling = false; moved = false;
+    tearPx = 0; lastEmit = 0;
+    opened = 0; known = 0; dealt = false;
+    suppressClick = Date.now() + 300;
+    pack.classList.remove("is-dragging");
+    delete pack.dataset.tear;
+    delete pack.dataset.open;
+    pack.style.removeProperty("--tear");
+    pack.style.removeProperty("--tearP");
+    pack.style.pointerEvents = "";
+    pullTag.hidden = false;
+    pullTag.textContent = "按住拖动";
+    pullTag.dataset.state = "";
+    hint.textContent = "按住封口向右撕开";
+    count.textContent = "0 / " + WORDS.length + " 已翻开";
+    deck.textContent = "";
+    confetti.textContent = "";
+  }
+  document.getElementById("reset").addEventListener("click", resetAll);
+
+  // 断口往外的纸屑：拖动时每撕开一段喷一小撮，撕断时喷一大簇
+  function puff(atPx){
+    if (reduceMotion || !confetti) return;
+    var r = pack.getBoundingClientRect();
+    burst({ x: r.left + atPx, y: r.top + 24 }, 3 + Math.round(Math.random() * 2), 0.5, -14);
+  }
+
+  function burst(origin, amount, power, bias){
+    if (reduceMotion || !confetti) return;
+    var rect = confetti.getBoundingClientRect();
+    var rootStyle = getComputedStyle(document.documentElement);
+    var palette = ["--gold","--gold-soft","--brand","--paper"].map(function(k){
+      return rootStyle.getPropertyValue(k).trim();
+    });
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < amount; i++){
+      var bit = document.createElement("i");
+      var angle = (-166 + Math.random() * 150) * Math.PI / 180;
+      var dist = (34 + Math.random() * 150) * (power || 1);
+      bit.style.setProperty("--x", (origin.x - rect.left).toFixed(1) + "px");
+      bit.style.setProperty("--y", (origin.y - rect.top).toFixed(1) + "px");
+      bit.style.setProperty("--tx", (Math.cos(angle) * dist).toFixed(1) + "px");
+      bit.style.setProperty("--ty", (Math.sin(angle) * dist + (bias === undefined ? 90 : bias) * (power || 1)).toFixed(1) + "px");
+      bit.style.setProperty("--r", (Math.round(Math.random() * 720 - 360)) + "deg");
+      bit.style.setProperty("--d", (Math.round(Math.random() * 70)) + "ms");
+      bit.style.setProperty("--c", palette[(Math.random() * palette.length) | 0]);
+      bit.addEventListener("animationend", function(){ this.remove(); });
+      frag.appendChild(bit);
+    }
+    confetti.appendChild(frag);
+  }
+
+  function deal(origin, instant){
+    var cards = [];
+    WORDS.forEach(function(word, i){
+      var card = document.createElement("article");
+      card.className = "card";
+      card.style.setProperty("--pos", POS_COLOR[word.pos] || POS_COLOR.noun);
+      card.style.setProperty("--rot", ROT[i] + "deg");
+      card.style.setProperty("--delay", (instant ? 0 : i * 70) + "ms");
+
+      var art = document.createElement("div");
+      art.className = "card__art";
+      art.dataset.p = String(i % 4);
+      art.setAttribute("aria-hidden","true");
+
+      var lv = document.createElement("span");
+      lv.className = "card__level";
+      lv.textContent = word.lv;
+
+      var no = document.createElement("div");
+      no.className = "card__no";
+      no.textContent = "#" + String(i + 1).padStart(3,"0");
+
+      var h = document.createElement("h3");
+      h.className = "card__word";
+      h.textContent = word.w;
+
+      var phon = document.createElement("div");
+      phon.className = "card__phon";
+      phon.textContent = word.p;
+
+      var mean = document.createElement("p");
+      mean.className = "card__mean";
+      mean.textContent = word.m;
+
+      var acts = document.createElement("div");
+      acts.className = "card__acts";
+      [["no","不认识"],["yes","认识"]].forEach(function(pair){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "card__act";
+        b.dataset.act = pair[0];
+        b.textContent = pair[1];
+        b.addEventListener("click", function(e){
+          e.stopPropagation();
+          if (card.dataset.known) return;
+          card.dataset.known = pair[0] === "yes" ? "true" : "false";
+          opened += 1;
+          if (pair[0] === "yes") known += 1;
+          count.textContent = opened + " / " + WORDS.length + " 已翻开";
+        });
+        acts.append(b);
+      });
+
+      card.append(art, lv, no, h, phon, mean, acts);
+      deck.append(card);
+      cards.push(card);
+    });
+
+    // 用 offsetLeft/offsetTop 量布局位置，不受此刻 transform 影响
+    var dr = deck.getBoundingClientRect();
+    cards.forEach(function(card, i){
+      if (!instant && origin) {
+        var cx = dr.left + card.offsetLeft + card.offsetWidth / 2;
+        var cy = dr.top + card.offsetTop + card.offsetHeight / 2;
+        card.style.setProperty("--dx", (origin.x - cx).toFixed(1) + "px");
+        card.style.setProperty("--dy", (origin.y - cy).toFixed(1) + "px");
+      } else {
+        card.style.setProperty("--dx", "0px");
+        card.style.setProperty("--dy", "18px");
+      }
+    });
+    requestAnimationFrame(function(){
+      cards.forEach(function(card){ card.dataset.in = "true"; });
+    });
+    count.textContent = "0 / " + WORDS.length + " 已翻开";
+  }
+
+  /* ---------- 词库 / 设置 ---------- */
+
+  var ledger = document.getElementById("ledger");
+  var wbMeta = document.getElementById("wbMeta");
+  function renderLedger(filter){
+    var raw = (filter || "").trim();
+    var q = raw.toLowerCase();
+    ledger.textContent = "";
+    var list = WORDS.filter(function(w){
+      return !q || w.w.toLowerCase().indexOf(q) >= 0 || w.m.indexOf(q) >= 0;
+    });
+    list.forEach(function(w){
+      var row = document.createElement("div");
+      row.className = "ledger__row";
+      row.style.setProperty("--pos", POS_COLOR[w.pos] || POS_COLOR.noun);
+
+      var lv = document.createElement("span");
+      lv.className = "ledger__lv";
+      lv.textContent = w.lv;
+
+      var word = document.createElement("span");
+      word.className = "ledger__w";
+      word.textContent = w.w;
+
+      var mean = document.createElement("span");
+      mean.className = "ledger__m";
+      mean.textContent = w.m;
+
+      var phon = document.createElement("span");
+      phon.className = "ledger__p";
+      phon.textContent = w.p;
+
+      row.append(lv, word, mean, phon);
+      ledger.append(row);
+    });
+    if (!list.length) {
+      var none = document.createElement("div");
+      none.className = "ledger__empty";
+      none.textContent = "没有匹配「" + raw + "」的词";
+      ledger.append(none);
+    }
+    if (wbMeta) wbMeta.textContent = list.length + " / " + WORDS.length + " 词";
+  }
+  renderLedger("");
+  document.getElementById("q").addEventListener("input", function(e){
+    renderLedger(e.target.value);
+  });
+
+  document.querySelectorAll(".seg").forEach(function(seg){
+    seg.addEventListener("click", function(e){
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      seg.querySelectorAll("button").forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+
+  show("today");
+})();
+</script>
+</body>
+</html>

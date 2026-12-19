@@ -1,0 +1,286 @@
+/*
+ * Theme-pack adapter for the shared AI runtime — 韩语 · 丹青与花窗.
+ * Loaded only after ai-base.css by the Korean thin shell. No AI business logic
+ * lives here; colours, Korean seal and narrow-screen chrome only.
+ */
+html[data-theme-pack="dancheong-changho"] body{
+  background:var(--ko-page-bg);
+  background-attachment:fixed;
+  color:var(--ink);
+}
+html[data-theme-pack="dancheong-changho"] .app{
+  z-index:2;
+  isolation:isolate;
+}
+html[data-theme-pack="dancheong-changho"] .rail,
+html[data-theme-pack="dancheong-changho"] .side{
+  background:linear-gradient(180deg,var(--surface-1),rgba(255,255,255,0) 78%);
+  border-color:var(--line);
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .rail,
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .side{
+  background:linear-gradient(180deg,var(--surface-1),rgba(10,22,24,.26) 80%);
+}
+html[data-theme-pack="dancheong-changho"] .top{
+  background:var(--surface-1);
+  border-color:var(--line);
+}
+html[data-theme-pack="dancheong-changho"] .content{
+  background:transparent;
+}
+html[data-theme-pack="dancheong-changho"] .rail__brand{
+  color:var(--ink-2);
+  font-family:var(--font-zh-sans,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif);
+}
+html[data-theme-pack="dancheong-changho"] .rail__item{
+  color:var(--ink-3);
+}
+html[data-theme-pack="dancheong-changho"] .rail__item:hover{
+  background:var(--surface-2);
+}
+html[data-theme-pack="dancheong-changho"] .rail__item--active{
+  background:linear-gradient(160deg,var(--surface-2),var(--surface-1));
+  border-color:var(--line-2);
+  color:var(--ink);
+  box-shadow:var(--shadow-panel);
+}
+html[data-theme-pack="dancheong-changho"] .rail__item--active::before{
+  background:linear-gradient(180deg,var(--brand),var(--gold));
+}
+html[data-theme-pack="dancheong-changho"] .rail .rail__item .rail__ico{
+  display:inline-grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  flex:none;
+  border-radius:11px;
+  background:var(--surface-1);
+  border:1px solid var(--line);
+  color:inherit;
+}
+html[data-theme-pack="dancheong-changho"] .rail__item--active .rail__ico{
+  background:linear-gradient(150deg,#2d8a84,#195a5c);
+  border-color:transparent;
+  color:#fff9ea;
+  box-shadow:0 10px 18px -10px rgba(18,74,71,.78);
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .rail__item--active .rail__ico{
+  background:linear-gradient(150deg,#76d1c6,#2b8a86);
+  color:#0c2021;
+}
+html[data-theme-pack="dancheong-changho"] .rail__ico svg{
+  width:20px;
+  height:20px;
+  stroke-width:1.6;
+}
+html[data-theme-pack="dancheong-changho"] .brand-emblem{
+  font:800 16px/1 var(--font-ko);
+  letter-spacing:-.04em;
+  color:#1e6e6c;
+  border:1px solid rgba(30,110,108,.3);
+  background:linear-gradient(150deg,rgba(255,251,240,.96),rgba(230,239,227,.84));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 16px -12px rgba(18,70,68,.55);
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .brand-emblem{
+  color:#83d8cd;
+  border-color:rgba(131,216,205,.3);
+  background:linear-gradient(150deg,rgba(24,58,60,.94),rgba(14,36,40,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 16px -12px rgba(0,0,0,.8);
+}
+html[data-theme-pack="dancheong-changho"] .brandrow .brand{
+  font-family:var(--font-zh-sans,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif);
+}
+html[data-theme-pack="dancheong-changho"] .brandrow .brand small{
+  color:var(--ink-4);
+}
+html[data-theme-pack="dancheong-changho"] .side__foot{
+  border-color:var(--line);
+}
+html[data-theme-pack="dancheong-changho"] .ko-side-note{
+  margin:0 2px;
+  color:var(--ink-3);
+  font-size:11px;
+  line-height:1.72;
+}
+html[data-theme-pack="dancheong-changho"] .ko-side-note b{
+  color:var(--ink-2);
+}
+html[data-theme-pack="dancheong-changho"] .nav__item--active{
+  background:linear-gradient(135deg,#1f716d,#2e928c);
+  color:#fff9ea;
+  box-shadow:0 10px 20px -12px rgba(22,86,82,.64),0 1px 0 rgba(255,255,255,.28) inset;
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .nav__item--active{
+  background:linear-gradient(135deg,#76d1c6,#2b8a86);
+  color:#0c2021;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.26) inset;
+}
+html[data-theme-pack="dancheong-changho"] .nav__item--active .b{
+  color:rgba(255,250,238,.95);
+  border-color:rgba(255,255,255,.45);
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .nav__item--active .b{
+  color:#0c2021;
+  border-color:rgba(12,32,33,.3);
+}
+html[data-theme-pack="dancheong-changho"] .ko-seal{
+  padding:3px 7px;
+  border:1px solid rgba(171,62,52,.35);
+  border-radius:6px;
+  color:#a63a30;
+  background:rgba(255,250,240,.5);
+  font:700 10px/1.2 var(--font-ko);
+  letter-spacing:.04em;
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .ko-seal{
+  color:#f0a594;
+  border-color:rgba(235,127,109,.34);
+  background:rgba(29,55,57,.55);
+}
+html[data-theme-pack="dancheong-changho"] .panel{
+  border-color:var(--line);
+  background:linear-gradient(180deg,var(--surface-2),var(--surface-1));
+  box-shadow:var(--shadow-panel);
+}
+html[data-theme-pack="dancheong-changho"] .subtab.on{
+  background:linear-gradient(135deg,#1f716d,#2e928c);
+  color:#fff9ea;
+  box-shadow:0 8px 16px -10px rgba(22,86,82,.64);
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .subtab.on{
+  background:linear-gradient(135deg,#76d1c6,#2b8a86);
+  color:#0c2021;
+}
+html[data-theme-pack="dancheong-changho"] .btn--gold{
+  background:linear-gradient(135deg,#1f716d,#2e928c);
+  color:#fff9ea;
+  border-color:transparent;
+  font-weight:700;
+  box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 12px 22px -12px rgba(22,86,82,.7);
+}
+html[data-theme-pack="dancheong-changho"] .btn--gold:hover{
+  background:linear-gradient(135deg,#195f5c,#267f7a);
+  color:#fff9ea;
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .btn--gold{
+  background:linear-gradient(135deg,#76d1c6,#2b8a86);
+  color:#0c2021;
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 12px 22px -12px rgba(0,0,0,.75);
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .btn--gold:hover{
+  background:linear-gradient(135deg,#8bdcd2,#35a09a);
+  color:#0c2021;
+}
+html[data-theme-pack="dancheong-changho"] .statusbox.bad{
+  border-color:var(--bad-bd);
+  background:var(--bad-bg);
+  color:var(--bad-ink);
+}
+html[data-theme-pack="dancheong-changho"] .statusbox.ok{
+  border-color:var(--ok-bd);
+  background:var(--ok-bg);
+  color:var(--ok-ink);
+}
+html[data-theme-pack="dancheong-changho"] .statusbox .dot{
+  background:var(--line-3);
+}
+html[data-theme-pack="dancheong-changho"] .statusbox.ok .dot{
+  background:var(--ok);
+}
+html[data-theme-pack="dancheong-changho"] .statusbox.bad .dot{
+  background:var(--bad);
+}
+html[data-theme-pack="dancheong-changho"] .toast{
+  background:var(--ink);
+  color:var(--paper);
+  box-shadow:var(--shadow-float);
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .toast{
+  background:var(--surface-2);
+  color:var(--ink);
+  border:1px solid var(--line-2);
+}
+
+@media (max-width:720px){
+  /* The shared Korean word theme hides rail icons on narrow screens; keep the
+     AI bottom rail equally light so five module labels fit 390px. */
+  html[data-theme-pack="dancheong-changho"] .rail{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface-1));
+    border-top-color:var(--line);
+    box-shadow:0 -10px 30px -18px rgba(16,58,56,.45);
+    padding:6px 8px;
+    gap:4px;
+  }
+  html[data-theme-pack="dancheong-changho"] .rail .rail__item{
+    flex:1 1 0;
+    min-width:0;
+    padding:7px 2px;
+    border-radius:11px;
+    overflow:hidden;
+  }
+  html[data-theme-pack="dancheong-changho"] .rail .rail__item .rail__ico{
+    display:none;
+  }
+  html[data-theme-pack="dancheong-changho"] .rail .rail__item--active{
+    background:var(--surface-2);
+    border-color:var(--line-2);
+    box-shadow:var(--shadow-panel);
+  }
+  html[data-theme-pack="dancheong-changho"] .rail__item--active::before{
+    display:none;
+  }
+  html[data-theme-pack="dancheong-changho"] .rail__item:hover{
+    transform:none;
+  }
+  html[data-theme-pack="dancheong-changho"] .rail__t{
+    font-size:11px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:100%;
+  }
+  html[data-theme-pack="dancheong-changho"] .content{
+    padding:14px 12px 86px;
+  }
+  html[data-theme-pack="dancheong-changho"] .top{
+    padding-right:96px;
+  }
+  html[data-theme-pack="dancheong-changho"] .top #crumb{
+    display:none;
+  }
+  /* Shared settings FAB becomes a round top-right control like the JA shell. */
+  html[data-theme-pack="dancheong-changho"] .dss-fab#dsSharedFab{
+    left:auto;
+    right:52px;
+    top:11px;
+    bottom:auto;
+    width:34px;
+    height:34px;
+    padding:0;
+    border-radius:50%;
+    gap:0;
+    font-size:0;
+    z-index:65;
+  }
+  html[data-theme-pack="dancheong-changho"] .dss-fab#dsSharedFab span{
+    display:none;
+  }
+  html[data-theme-pack="dancheong-changho"] .dss-fab#dsSharedFab svg{
+    width:15px;
+    height:15px;
+  }
+  html[data-theme-pack="dancheong-changho"] .side{
+    background:var(--surface-2);
+  }
+  html[data-theme-pack="dancheong-changho"] .top__r{
+    gap:6px;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme-pack="dancheong-changho"] .rail__item,
+  html[data-theme-pack="dancheong-changho"] .rail__ico,
+  html[data-theme-pack="dancheong-changho"] .page{
+    transition:none!important;
+    animation:none!important;
+  }
+}

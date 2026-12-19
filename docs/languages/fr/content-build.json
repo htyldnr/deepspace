@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "sourceCommit": "8b93061",
+  "payloadSha256": "483a300ee6426b1e3aeffb6281f7f66eb0aa5b3888e6ff9f10a90e0ae1da92de",
+  "payloadBytes": 1461675,
+  "gzipBytes": 210350,
+  "base64Bytes": 280468,
+  "words": 1872,
+  "groups": 9,
+  "phrases": 65,
+  "grammar": 30,
+  "readings": 9,
+  "books": 4,
+  "proofread": "2026-12-18 learner-facing course names simplified to plain language+level; no word/grammar/reading changes."
+}

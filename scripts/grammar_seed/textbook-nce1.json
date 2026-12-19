@@ -1,0 +1,1122 @@
+{
+  "book": {
+    "id": "textbook-nce1",
+    "name": "新概念英语 · 1",
+    "kind": "textbook",
+    "level": "A1",
+    "description": "新概念英语第一册 A1 语法点精选，按 Lesson 1–50 分组，复用阶段语法讲解与练习。",
+    "sort": 4
+  },
+  "topics": [
+    {
+      "slug": "be-verb",
+      "title": "be 动词",
+      "kind": "grammar",
+      "category": "词法",
+      "level": "A1",
+      "summary": "am/is/are 的用法：I 用 am，he/she/it 用 is，you/we/they 用 are。",
+      "symbol": "",
+      "section": "Lesson 1–10",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "be 动词有 am、is、are 三种现在形式，表示“是”或某种状态。第一人称单数 I 用 am，第三人称单数 he/she/it 用 is，第二人称和复数用 are。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "主语",
+              "be 动词"
+            ],
+            "rows": [
+              [
+                "I",
+                "am"
+              ],
+              [
+                "he / she / it",
+                "is"
+              ],
+              [
+                "you / we / they",
+                "are"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "I am a student.",
+                "zh": "我是一名学生。"
+              },
+              {
+                "en": "She is my teacher.",
+                "zh": "她是我的老师。"
+              },
+              {
+                "en": "They are my friends.",
+                "zh": "他们是我的朋友。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "主语和 be 动词要配对：I am、you are、he is；变否定只需在 be 动词后加 not，如 She is not (isn't) my sister."
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "My father ___ a doctor.",
+          "options": [
+            "am",
+            "is",
+            "are",
+            "be"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "主语 My father 是第三人称单数，be 动词用 is。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "I ___ a middle school student.",
+          "options": [],
+          "answer": [
+            "am"
+          ],
+          "analysis": "主语是 I，be 动词用 am。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "are",
+            "My parents",
+            "teachers"
+          ],
+          "answer": [
+            1,
+            0,
+            2
+          ],
+          "analysis": "主语 My parents 是复数，be 动词用 are，表语 teachers 放最后，构成 My parents are teachers。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "present-continuous",
+      "title": "现在进行时",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A1",
+      "summary": "表示此刻正在进行的动作，结构为 be + 动词-ing。",
+      "symbol": "",
+      "section": "Lesson 1–10",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "现在进行时表示此刻正在进行的动作，或现阶段正在做的事。结构是 am/is/are + 动词-ing，be 动词要随主语变化。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "主语",
+              "结构"
+            ],
+            "rows": [
+              [
+                "I",
+                "am + doing"
+              ],
+              [
+                "he / she / it",
+                "is + doing"
+              ],
+              [
+                "you / we / they",
+                "are + doing"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "Look! The children are playing basketball.",
+                "zh": "看！孩子们正在打篮球。"
+              },
+              {
+                "en": "She is reading a book now.",
+                "zh": "她现在正在看书。"
+              },
+              {
+                "en": "I am watching TV.",
+                "zh": "我正在看电视。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "别漏掉 be 动词：不能说 She reading，要说 She is reading；以重读闭音节结尾的动词要双写尾字母再加 -ing，如 run → running，swim → swimming。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "Look! The boy ___ in the river.",
+          "options": [
+            "swim",
+            "swims",
+            "is swimming",
+            "swimming"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "Look! 提示动作正在进行，用现在进行时；主语 The boy 是第三人称单数，用 is swimming，swim 变 ing 时双写 m。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "Listen! They ___ (sing) a song.",
+          "options": [],
+          "answer": [
+            "are singing"
+          ],
+          "analysis": "Listen! 提示动作此刻正在进行；主语 They 是复数，用 are + singing。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "am",
+            "I",
+            "my homework",
+            "doing"
+          ],
+          "answer": [
+            1,
+            0,
+            3,
+            2
+          ],
+          "analysis": "主语 I 后接 be 动词 am，再接 doing，宾语 my homework 放最后，构成 I am doing my homework。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "there-be",
+      "title": "there be 句型",
+      "kind": "grammar",
+      "category": "句型",
+      "level": "A1",
+      "summary": "表示“某处有某物/某人”，be 动词由后面的名词决定。",
+      "symbol": "",
+      "section": "Lesson 11–20",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "there be 句型表示“某处有某物或某人”。be 动词用 is 还是 are，由紧跟其后的名词单复数决定，而不是由 there 决定。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "后面的名词",
+              "be 动词"
+            ],
+            "rows": [
+              [
+                "单数名词 / 不可数名词",
+                "is"
+              ],
+              [
+                "复数名词",
+                "are"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "There is a book on the desk.",
+                "zh": "书桌上有一本书。"
+              },
+              {
+                "en": "There are two cats under the tree.",
+                "zh": "树下有两只猫。"
+              },
+              {
+                "en": "There is some milk in the glass.",
+                "zh": "杯子里有一些牛奶。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "be 动词看后面的名词：a book 用 is，two cats 用 are；否定在 be 后加 not，疑问把 be 提前：Is there a park near here?"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "There ___ two apples on the table.",
+          "options": [
+            "is",
+            "are",
+            "have",
+            "has"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "空格后的 two apples 是复数，there be 句型用 are；have/has 不用于 there be 句型表示存在。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "There ___ a pen in my bag.",
+          "options": [],
+          "answer": [
+            "is"
+          ],
+          "analysis": "空格后 a pen 是单数，there be 句型用 is。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "is",
+            "There",
+            "a park",
+            "near my home"
+          ],
+          "answer": [
+            1,
+            0,
+            2,
+            3
+          ],
+          "analysis": "There be 句型结构为 There + be + 名词 + 地点状语；a park 是单数，用 is。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "prepositions-time-place",
+      "title": "时间地点介词",
+      "kind": "grammar",
+      "category": "词法",
+      "level": "A1",
+      "summary": "时间介词 at/on/in 与地点介词 in/on/at 的基本用法。",
+      "symbol": "",
+      "section": "Lesson 11–20",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "介词用来表示时间、地点、方式等关系。时间上 at 用于具体时刻，on 用于具体某天，in 用于年、月、季节或较长时段；地点上 in 表示内部，on 表示表面，at 表示具体地点或点。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "用法",
+              "介词",
+              "例子"
+            ],
+            "rows": [
+              [
+                "具体时刻",
+                "at",
+                "at seven o'clock"
+              ],
+              [
+                "具体某天 / 星期",
+                "on",
+                "on Monday, on May 1st"
+              ],
+              [
+                "年、月、季节、上午下午晚上",
+                "in",
+                "in 2026, in May, in the morning"
+              ],
+              [
+                "内部 / 大地点",
+                "in",
+                "in the classroom, in Beijing"
+              ],
+              [
+                "表面",
+                "on",
+                "on the desk"
+              ],
+              [
+                "具体地点 / 点",
+                "at",
+                "at the door, at school"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "We have English class at eight o'clock.",
+                "zh": "我们八点上英语课。"
+              },
+              {
+                "en": "My birthday is on May 1st.",
+                "zh": "我的生日在五月一日。"
+              },
+              {
+                "en": "There is a map on the wall.",
+                "zh": "墙上有一张地图。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "at 用于“点”，on 用于“面”，in 用于“空间/范围”；时间上 at 点、on 天、in 段。固定搭配要记：in the morning, on Sunday morning, at night."
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "I usually get up at 6:30 ___ the morning.",
+          "options": [
+            "in",
+            "on",
+            "at",
+            "for"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "in the morning 是固定搭配，表示“在上午”；at 用于具体时刻，如 at 6:30。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "My birthday is ___ October 1st.",
+          "options": [],
+          "answer": [
+            "on"
+          ],
+          "analysis": "October 1st 是具体某一天，时间介词用 on。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "on",
+            "The book",
+            "is",
+            "the desk"
+          ],
+          "answer": [
+            1,
+            2,
+            0,
+            3
+          ],
+          "analysis": "主语 The book + is + 介词短语 on the desk，表示“书在书桌上”。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "present-simple",
+      "title": "一般现在时",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A1",
+      "summary": "表示经常性、习惯性的动作或现在的状态、事实。",
+      "symbol": "",
+      "section": "Lesson 21–30",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "一般现在时表示经常性、习惯性的动作，或现在的状态、事实。主语是第三人称单数（he/she/it 或单个人名）时，动词要用第三人称单数形式，通常加 -s/-es。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "主语",
+              "动词形式"
+            ],
+            "rows": [
+              [
+                "I / you / we / they",
+                "动词原形"
+              ],
+              [
+                "he / she / it",
+                "动词 + s/es"
+              ],
+              [
+                "be 动词",
+                "am / is / are"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "She works in a hospital.",
+                "zh": "她在医院工作。"
+              },
+              {
+                "en": "I get up at seven every day.",
+                "zh": "我每天七点起床。"
+              },
+              {
+                "en": "They play football on Sundays.",
+                "zh": "他们星期天踢足球。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "看到 he/she/it 别忘加 -s/-es；否定和疑问用助动词 do/does，如 Does she work here? 后面的动词要还原成原形。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "选出正确的选项：My sister ___ to school by bike.",
+          "options": [
+            "go",
+            "goes",
+            "going",
+            "went"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "主语 My sister 是第三人称单数，一般现在时动词用 goes；go 是原形，going 需与 be 动词连用，went 是过去式。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She ___ (work) in a hospital every day.",
+          "options": [],
+          "answer": [
+            "works"
+          ],
+          "analysis": "一般现在时，主语 She 是第三人称单数，work 后加 -s 变为 works。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "plays",
+            "He",
+            "football",
+            "every Sunday"
+          ],
+          "answer": [
+            1,
+            0,
+            2,
+            3
+          ],
+          "analysis": "先说主语 He，再接谓语 plays football，时间状语 every Sunday 放句末；主语 He 是第三人称单数，play 变为 plays。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "simple-past",
+      "title": "一般过去时",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A1",
+      "summary": "表示过去发生的动作或状态，动词用过去式。",
+      "symbol": "",
+      "section": "Lesson 21–30",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "一般过去时表示过去某个时间发生的动作或存在的状态。规则动词在词尾加 -ed，不规则动词要单独记忆，如 go → went、see → saw、is → was。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "动词类型",
+              "变化"
+            ],
+            "rows": [
+              [
+                "规则动词",
+                "原形 + ed，如 worked, played"
+              ],
+              [
+                "以 e 结尾",
+                "加 d，如 liked, lived"
+              ],
+              [
+                "辅音字母 + y 结尾",
+                "变 y 为 i 加 ed，如 study → studied"
+              ],
+              [
+                "不规则动词",
+                "逐一记忆，如 go → went, is → was"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "I visited my grandparents last weekend.",
+                "zh": "我上周末看望了祖父母。"
+              },
+              {
+                "en": "She went to Beijing yesterday.",
+                "zh": "她昨天去了北京。"
+              },
+              {
+                "en": "We were at home last night.",
+                "zh": "我们昨晚在家。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "看到 yesterday、last week、ago 等过去时间状语，动词要用过去式；did 后面动词要还原：Did you go? 不是 Did you went?"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "I ___ my homework yesterday evening.",
+          "options": [
+            "finish",
+            "finishes",
+            "finished",
+            "finishing"
+          ],
+          "answer": [
+            2
+          ],
+          "analysis": "yesterday evening 表示过去，动词用过去式 finished。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She ___ (go) to the zoo last Sunday.",
+          "options": [],
+          "answer": [
+            "went"
+          ],
+          "analysis": "last Sunday 表示过去，go 的过去式是不规则的 went。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "visited",
+            "We",
+            "the museum",
+            "last week"
+          ],
+          "answer": [
+            1,
+            0,
+            2,
+            3
+          ],
+          "analysis": "一般过去时句子结构为主语 + 动词过去式 + 宾语 + 时间状语；visited 是 visit 的过去式。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "wh-questions",
+      "title": "特殊疑问句",
+      "kind": "grammar",
+      "category": "句型",
+      "level": "A1",
+      "summary": "疑问词 + 一般疑问句语序，询问具体信息。",
+      "symbol": "",
+      "section": "Lesson 31–40",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "特殊疑问句以疑问词开头，用来询问具体信息。常见疑问词有 what（什么）、who（谁）、where（哪里）、when（何时）、why（为什么）、how（怎样）。结构通常是“疑问词 + 一般疑问句语序”。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "疑问词",
+              "询问内容",
+              "例句"
+            ],
+            "rows": [
+              [
+                "what",
+                "事物",
+                "What is this?"
+              ],
+              [
+                "who",
+                "人",
+                "Who is that girl?"
+              ],
+              [
+                "where",
+                "地点",
+                "Where is my bag?"
+              ],
+              [
+                "when",
+                "时间",
+                "When do you get up?"
+              ],
+              [
+                "why",
+                "原因",
+                "Why are you late?"
+              ],
+              [
+                "how",
+                "方式、程度",
+                "How do you go to school?"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "What time does the shop open?",
+                "zh": "这家商店几点开门？"
+              },
+              {
+                "en": "Where does your father work?",
+                "zh": "你爸爸在哪里工作？"
+              },
+              {
+                "en": "How do you go to school every day?",
+                "zh": "你每天怎么去上学？"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "实义动词的特殊疑问句要用助动词 do/does，后面动词还原：Where does he live?（不是 Where does he lives?）"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ is your English teacher? — Mr. Wang.",
+          "options": [
+            "What",
+            "Who",
+            "Where",
+            "When"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "回答 Mr. Wang 指的是人，询问人用 Who。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "___ do you go to school? — By bus. （根据回答补全疑问词）",
+          "options": [],
+          "answer": [
+            "How"
+          ],
+          "analysis": "回答 By bus 表示方式，询问方式用 How。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "does",
+            "Where",
+            "work",
+            "your mother"
+          ],
+          "answer": [
+            1,
+            0,
+            3,
+            2
+          ],
+          "analysis": "特殊疑问句语序：疑问词 Where + 助动词 does + 主语 your mother + 动词原形 work；主语 your mother 是第三人称单数，用 does。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "modal-verbs",
+      "title": "情态动词 can/must",
+      "kind": "grammar",
+      "category": "词法",
+      "level": "A1",
+      "summary": "can 表能力或许可，must 表必须，后接动词原形。",
+      "symbol": "",
+      "section": "Lesson 31–40",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "情态动词 can 表示能力或允许，must 表示必须；它们后面都要接动词原形，而且没有人称变化。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "情态动词",
+              "含义",
+              "例句"
+            ],
+            "rows": [
+              [
+                "can",
+                "能、会；可以",
+                "I can swim."
+              ],
+              [
+                "can't",
+                "不能、不会",
+                "She can't drive."
+              ],
+              [
+                "must",
+                "必须",
+                "You must wear a helmet."
+              ],
+              [
+                "mustn't",
+                "禁止、不准",
+                "You mustn't run in the hall."
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "I can play the piano.",
+                "zh": "我会弹钢琴。"
+              },
+              {
+                "en": "You must finish your homework first.",
+                "zh": "你必须先完成作业。"
+              },
+              {
+                "en": "We mustn't play football in the street.",
+                "zh": "我们不准在街上踢足球。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "can/must 后接动词原形，不加 -s 或 to：She can swim（不是 She can swims）；mustn't 表示“禁止”，needn't 表示“不必”，意思不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "My sister ___ swim very well.",
+          "options": [
+            "can",
+            "cans",
+            "can to",
+            "to can"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "can 是情态动词，没有人称变化，后接动词原形 swim，所以用 can。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "You ___ finish your homework before dinner. （表示“必须”）",
+          "options": [],
+          "answer": [
+            "must"
+          ],
+          "analysis": "表示“必须”用情态动词 must，后接动词原形 finish。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "can",
+            "I",
+            "the piano",
+            "play"
+          ],
+          "answer": [
+            1,
+            0,
+            3,
+            2
+          ],
+          "analysis": "主语 I + 情态动词 can + 动词原形 play + 宾语 the piano；play the piano 是固定搭配。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "comparatives",
+      "title": "形容词比较级",
+      "kind": "grammar",
+      "category": "词法",
+      "level": "A1",
+      "summary": "两者比较用比较级，常与 than 连用。",
+      "symbol": "",
+      "section": "Lesson 41–50",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "比较级用于两者之间的比较，表示“一个比另一个更……”，常与 than 连用。单音节形容词一般加 -er，多音节形容词前加 more。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "类型",
+              "变化与例子"
+            ],
+            "rows": [
+              [
+                "单音节词",
+                "加 -er：tall → taller, small → smaller"
+              ],
+              [
+                "以 e 结尾",
+                "加 -r：nice → nicer"
+              ],
+              [
+                "辅音 + y 结尾",
+                "变 y 为 i 加 -er：easy → easier"
+              ],
+              [
+                "重读闭音节",
+                "双写尾字母加 -er：big → bigger"
+              ],
+              [
+                "多音节词",
+                "前加 more：beautiful → more beautiful"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "My brother is taller than me.",
+                "zh": "我哥哥比我高。"
+              },
+              {
+                "en": "This question is easier than that one.",
+                "zh": "这道题比那道容易。"
+              },
+              {
+                "en": "English is more interesting than maths for me.",
+                "zh": "对我来说，英语比数学更有趣。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "比较级后接 than；不能同时用 more 和 -er，如不能说 more taller。不规则变化：good → better, bad → worse, many/much → more。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "My bag is ___ than yours.",
+          "options": [
+            "heavy",
+            "heavier",
+            "heaviest",
+            "more heavy"
+          ],
+          "answer": [
+            1
+          ],
+          "analysis": "heavy 以辅音字母 + y 结尾，比较级变 y 为 i 加 -er，即 heavier；than 提示用比较级。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "Tom is ___ (tall) than his father.",
+          "options": [],
+          "answer": [
+            "taller"
+          ],
+          "analysis": "than 是比较级标志，tall 加 -er 变为 taller。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "bigger",
+            "is",
+            "This room",
+            "than that one"
+          ],
+          "answer": [
+            2,
+            1,
+            0,
+            3
+          ],
+          "analysis": "主语 This room + is + 比较级 bigger + than that one，构成 This room is bigger than that one。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "imperatives",
+      "title": "祈使句",
+      "kind": "grammar",
+      "category": "句型",
+      "level": "A1",
+      "summary": "祈使句以动词原形开头，否定用 Don't + 动词原形。",
+      "symbol": "",
+      "section": "Lesson 41–50",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "祈使句用来表示命令、请求、建议或指示，通常省略主语 you。肯定祈使句以动词原形开头，否定祈使句以 Don't + 动词原形开头。"
+          },
+          {
+            "type": "table",
+            "head": [
+              "类型",
+              "结构",
+              "例句"
+            ],
+            "rows": [
+              [
+                "肯定",
+                "动词原形 + …",
+                "Open the door."
+              ],
+              [
+                "否定",
+                "Don't + 动词原形 + …",
+                "Don't be late."
+              ],
+              [
+                "委婉请求",
+                "Please + 动词原形 + …",
+                "Please sit down."
+              ],
+              [
+                "Let's 型",
+                "Let's + 动词原形 + …",
+                "Let's go home."
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "en": "Please open the window.",
+                "zh": "请打开窗户。"
+              },
+              {
+                "en": "Don't run in the classroom.",
+                "zh": "不要在教室里跑。"
+              },
+              {
+                "en": "Let's go to the park this afternoon.",
+                "zh": "我们今天下午去公园吧。"
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "否定祈使句用 Don't，不用 No：Don't talk here.（不是 No talk here）；Let's 后接动词原形。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "___ in the library, please.",
+          "options": [
+            "Don't talk",
+            "No talk",
+            "Not talk",
+            "Doesn't talk"
+          ],
+          "answer": [
+            0
+          ],
+          "analysis": "否定祈使句用 Don't + 动词原形，Don't talk 表示“不要说话”。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "___ (not / be) late for school.",
+          "options": [],
+          "answer": [
+            "Don't be|Do not be"
+          ],
+          "analysis": "否定祈使句用 Don't + 动词原形；be 动词的否定形式是 Don't be / Do not be。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列单词连成正确的句子",
+          "options": [
+            "Please",
+            "the door",
+            "open"
+          ],
+          "answer": [
+            0,
+            2,
+            1
+          ],
+          "analysis": "祈使句以动词原形 open 开头，Please 可放在句首表客气，宾语 the door 跟在 open 后。",
+          "audio_text": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,886 @@
+{
+  "de": {
+    "books": [
+      {
+        "id": "de-b2",
+        "name": "德语 B2 · 语法",
+        "stage": "B2",
+        "level": "B2",
+        "desc": "12 条 B2 语法：被动替代形式、分词定语、间接引语与虚拟式、名词化与功能动词、双部连接词、关系从句与不定式进阶、书面语连接词及介词宾语。"
+      },
+      {
+        "id": "de-c1",
+        "name": "德语 C1 · 语法",
+        "stage": "C1",
+        "level": "C1",
+        "desc": "12 条 C1 语法：扩展分词定语、非现实比较与条件句、名词化风格、高阶功能动词结构、学术语篇被动替代、篇章衔接、让步转折、间接引语完成时、介词格变体、构词法与后场外置。"
+      }
+    ],
+    "topics": [
+      {
+        "id": "g-b2-37",
+        "book": "de-b2",
+        "title": "被动替代形式：sich lassen 与 sein + zu + Infinitiv",
+        "desc": "被动意义的替代形式：sich lassen + Infinitiv 意为“可以被……”，表可能；sein + zu + Infinitiv 意为“必须、应当被……”，表必要或义务。注意 sich lassen 通常不表“必须”，sein + zu 后的不定式须用主动形式。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Das Problem lässt sich mit wenigen Worten erklären.",
+            "zh": "这个问题可以用几句话解释清楚。"
+          },
+          {
+            "text": "Die Rechnung ist bis Freitag zu bezahlen.",
+            "zh": "这张账单必须在周五前付清。"
+          },
+          {
+            "text": "Diese Regel lässt sich nicht auf alle Fälle anwenden.",
+            "zh": "这条规则不能适用于所有情况。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Die Rechnung ist bis Freitag ___.",
+          "options": [
+            "bezahlen",
+            "zu bezahlt",
+            "zu bezahlen",
+            "bezahlt zu sein"
+          ],
+          "answerNumber": 2,
+          "explain": "sein + zu + Infinitiv 表被动义务，相当于 „Die Rechnung muss bis Freitag bezahlt werden.“；不定式须用主动形式 zu bezahlen，bezahlen 缺少 zu，zu bezahlt 与 bezahlt zu sein 均不合语法。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-38",
+        "book": "de-b2",
+        "title": "分词作定语：Partizip I 与 Partizip II",
+        "desc": "第一分词（Infinitiv + d）作定语表主动、同时进行的动作，如 das lachende Kind；第二分词多表已完成的被动结果，如 das gekaufte Auto。分词须按形容词变格；但 der angekommene Zug 这类不及物动词分词表主动完成，不是被动。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Die lachenden Kinder spielen im großen Garten.",
+            "zh": "笑着的孩子们在大花园里玩耍。"
+          },
+          {
+            "text": "Das gekaufte Auto steht in der Garage.",
+            "zh": "买来的汽车停在车库里。"
+          },
+          {
+            "text": "Der bellende Hund weckte die ganze Nachbarschaft.",
+            "zh": "那只狂吠的狗吵醒了整个街区的邻居。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Der ___ Brief liegt auf dem Tisch.",
+          "options": [
+            "schreibende",
+            "geschriebene",
+            "geschriebener",
+            "schreiben"
+          ],
+          "answerNumber": 1,
+          "explain": "Brief 是阳性单数主格，定冠词 der 后形容词词尾为 -e。信是“被写”的且动作已完成，须用第二分词 geschrieben，故为 der geschriebene Brief；schreibende 表主动（正在写的信），语义不通，其余选项词形错误。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-39",
+        "book": "de-b2",
+        "title": "间接引语：Konjunktiv I 的时态与替代形式",
+        "desc": "Konjunktiv I 多用于间接引语：第三人称单数常加 -e（er sage），sein 为 sei，haben 为 habe。完成时用 habe/sei + 第二分词，将来时用 werde + Infinitiv；若与直陈式同形（如 sie sagen），改用 Konjunktiv II。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Der Politiker erklärte, die Reform sei dringend notwendig.",
+            "zh": "这位政治家表示，改革十分迫切。"
+          },
+          {
+            "text": "Die Zeugin sagte aus, sie habe den Mann nicht erkannt.",
+            "zh": "女证人作证说，她没有认出那名男子。"
+          },
+          {
+            "text": "Die Firma teilte mit, sie werde die Preise nicht erhöhen.",
+            "zh": "该公司通知说，不会提高价格。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Die Ministerin sagte, sie ___ die Reform noch in diesem Jahr umsetzen.",
+          "options": [
+            "wird",
+            "wurde",
+            "werden",
+            "werde"
+          ],
+          "answerNumber": 3,
+          "explain": "间接引语表将来，用 Konjunktiv I：第三人称单数 werde + 不定式 umsetzen。wird 是直陈式现在时，wurde 是直陈式过去时，werden 与主语 sie（单数）不一致。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-40",
+        "book": "de-b2",
+        "title": "虚拟式过去式：hätte/wäre + Partizip II",
+        "desc": "对过去未实现的事作非现实假设或遗憾，用 hätte/wäre + 第二分词。多数动词用 hätte，表移动或状态变化的 sein 动词用 wäre；情态动词用 hätte + 第二分词 + 不定式（hätte gehen müssen）。注意 hätte/wäre 不可换成 hatte/war。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Wenn ich von dem Treffen gewusst hätte, wäre ich sofort gekommen.",
+            "zh": "要是我当时知道这次会面，我就马上来了。"
+          },
+          {
+            "text": "Sie hätte die Prüfung bestimmt bestanden, wenn sie mehr gelernt hätte.",
+            "zh": "要是她再多学一点，肯定就通过考试了。"
+          },
+          {
+            "text": "Ohne deine Hilfe hätte ich die Aufgabe nicht rechtzeitig geschafft.",
+            "zh": "没有你的帮助，我就无法按时完成这项任务。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Wenn ich von dem Treffen gewusst ___, wäre ich sofort gekommen.",
+          "options": [
+            "hätte",
+            "wäre",
+            "wurde",
+            "habe"
+          ],
+          "answerNumber": 0,
+          "explain": "对过去作非现实假设，用 hätte/wäre + 第二分词。wissen 的完成时用 haben，故从句为 gewusst hätte；主句 wäre ... gekommen 用 sein 作助动词，因为 kommen 表位置移动。wurde 是直陈式过去时，habe 是 Konjunktiv I，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-41",
+        "book": "de-b2",
+        "title": "名词化与功能动词搭配（基础）",
+        "desc": "动词不定式大写可构成中性名词（das Lesen），加 -ung 多构成阴性名词（die Entwicklung）。功能动词搭配语义重心在名词，如 eine Entscheidung treffen（作决定）、eine Rolle spielen（起作用），应整块记忆，不可随意替换动词。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Das tägliche Lesen erweitert den Wortschatz.",
+            "zh": "每天阅读能扩大词汇量。"
+          },
+          {
+            "text": "Die Regierung traf eine wichtige Entscheidung.",
+            "zh": "政府作出了一项重要决定。"
+          },
+          {
+            "text": "Der neue Mitarbeiter steht uns bei Fragen jederzeit zur Verfügung.",
+            "zh": "这位新员工在我们有问题时随时可以提供帮助。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Wir müssen bis morgen eine Entscheidung ___.",
+          "options": [
+            "machen",
+            "stellen",
+            "treffen",
+            "geben"
+          ],
+          "answerNumber": 2,
+          "explain": "eine Entscheidung treffen 是固定功能动词搭配，意为“作出决定”；machen、stellen、geben 都不能与 Entscheidung 构成这一标准搭配。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-42",
+        "book": "de-b2",
+        "title": "双部连接词：nicht nur … sondern auch、zwar … aber 等",
+        "desc": "双部连接词须成对：nicht nur … sondern auch、sowohl … als auch、zwar … aber、entweder … oder、weder … noch。两部分不可缺一；weder … noch 已含否定，不加 nicht；aber 不占句位，后接主句语序。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Sie spricht nicht nur Englisch, sondern auch Französisch.",
+            "zh": "她不仅会说英语，还会说法语。"
+          },
+          {
+            "text": "Er wollte zwar kommen, aber er hatte an diesem Abend keine Zeit.",
+            "zh": "他本来确实想来，但那天晚上没有时间。"
+          },
+          {
+            "text": "Entweder wir nehmen den Zug, oder wir fahren mit dem Auto.",
+            "zh": "我们要么坐火车，要么开车去。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Er ist ___ sehr beschäftigt, ___ er hat dennoch Zeit für seine Familie.",
+          "options": [
+            "weder … noch",
+            "zwar … aber",
+            "entweder … oder",
+            "sowohl … als auch"
+          ],
+          "answerNumber": 1,
+          "explain": "前后是让步转折关系：他确实很忙，但还是有时间陪家人，用 zwar … aber。weder … noch 表双重否定，entweder … oder 表选择，sowohl … als auch 表并列，均不合句意；aber 后接主句语序 er hat ..."
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-43",
+        "book": "de-b2",
+        "title": "关系从句进阶：介词 + 关系代词与 was/wo",
+        "desc": "关系代词前可加介词，格由介词决定，不可按从句动作需要随意更换。was 用于 alles、nichts、etwas 等不定代词及中性最高级之后（alles, was er sagt）；wo 可替代表地点的介词 + 关系代词（die Stadt, wo ich wohne）。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Das ist die Kollegin, mit der ich das Projekt leite.",
+            "zh": "这就是和我一起负责这个项目的女同事。"
+          },
+          {
+            "text": "Alles, was er auf der Konferenz sagte, klang überzeugend.",
+            "zh": "他在会上说的一切听起来都很有说服力。"
+          },
+          {
+            "text": "Wir fahren in das Dorf, wo meine Großeltern ein kleines Haus haben.",
+            "zh": "我们要去那个村子，我的祖父母在那里有一栋小房子。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Das ist der Freund, ___ ich gestern ins Kino gegangen bin.",
+          "options": [
+            "mit dem",
+            "mit der",
+            "dem",
+            "den"
+          ],
+          "answerNumber": 0,
+          "explain": "ins Kino gehen 与表示同伴的名词搭配时用 mit + Dativ。Freund 是阳性名词 der Freund，mit 后关系代词为 dem，故用 mit dem；mit der 是阴性，dem 缺少介词，den 是第四格，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-44",
+        "book": "de-b2",
+        "title": "带 zu 的不定式进阶：um … zu、ohne … zu、statt … zu",
+        "desc": "um … zu + Infinitiv 表目的，主从句主语须一致，否则用 damit 从句；ohne … zu 表“没有做”；statt … zu 表“不……而……”。haben + zu + Infinitiv 表义务。可分动词的 zu 置于前缀与词干间：aufzustehen。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Ich lerne jeden Tag Deutsch, um in Deutschland studieren zu können.",
+            "zh": "为了能去德国留学，我每天学德语。"
+          },
+          {
+            "text": "Er ging, ohne sich von seinen Kollegen zu verabschieden.",
+            "zh": "他没有向同事们告别就走了。"
+          },
+          {
+            "text": "Statt mit dem Bus zu fahren, ging sie zu Fuß zur Arbeit.",
+            "zh": "她没有坐公交车，而是步行去上班。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Ich lerne jeden Tag Deutsch, ___ in Deutschland studieren zu können.",
+          "options": [
+            "damit",
+            "ohne",
+            "um",
+            "statt"
+          ],
+          "answerNumber": 2,
+          "explain": "主从句主语同为 ich，表目的用 um … zu + Infinitiv。damit 引导从句时须接变位动词（damit ich in Deutschland studieren kann），不能与 zu können 连用；ohne … zu 表“没有……”，statt … zu 表“不……而……”，均不合语义。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-45",
+        "book": "de-b2",
+        "title": "因果、结果与让步连接词：folglich、dennoch、aus diesem Grund",
+        "desc": "folglich、infolgedessen、aus diesem Grund 表结果，dennoch、gleichwohl 表让步转折，语体比 deshalb、trotzdem 更书面。它们是连接副词，居句首时变位动词居第二位；aber 是并列连词，不占句位，不可与 dennoch 混用语序。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Er hatte nicht genug gelernt; folglich musste er die Prüfung wiederholen.",
+            "zh": "他没有充分复习，因此不得不重考。"
+          },
+          {
+            "text": "Das Wetter war kühl, dennoch genossen wir den Ausflug in die Berge.",
+            "zh": "天气虽然凉爽，我们还是很享受这次山间出游。"
+          },
+          {
+            "text": "Aus diesem Grund entschied sie sich für ein Studium im Ausland.",
+            "zh": "出于这个原因，她决定到国外留学。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Das Essen war ziemlich teuer, ___ hat es uns ausgezeichnet geschmeckt.",
+          "options": [
+            "folglich",
+            "deshalb",
+            "dennoch",
+            "aus diesem Grund"
+          ],
+          "answerNumber": 2,
+          "explain": "前后为让步转折关系：饭菜相当贵，但我们仍然觉得非常好吃，用 dennoch（尽管如此）。folglich、deshalb、aus diesem Grund 均表结果，不合逻辑；dennoch 占第一位，变位动词 hat 居第二位。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-46",
+        "book": "de-b2",
+        "title": "被动态与情态动词：Modalverb + Partizip II + werden",
+        "desc": "含情态动词的被动态结构为“变位的情态动词 + Partizip II + werden”：Die Aufgabe muss erledigt werden。第二分词与不定式 werden 置于句末，从句中整个谓语组合居末；注意此处用 werden，不能用 worden。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Die Aufgabe muss bis morgen erledigt werden.",
+            "zh": "这项任务必须在明天之前完成。"
+          },
+          {
+            "text": "Das Formular kann auch online ausgefüllt werden.",
+            "zh": "这张表格也可以在线填写。"
+          },
+          {
+            "text": "In diesem Raum darf nicht geraucht werden.",
+            "zh": "这个房间内禁止吸烟。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "..., weil die Aufgabe bis morgen ___.",
+          "options": [
+            "erledigt muss werden",
+            "erledigt werden muss",
+            "muss erledigt werden",
+            "erledigt werden muss werden"
+          ],
+          "answerNumber": 1,
+          "explain": "weil 引导的从句中变位动词须居句末。含情态动词的被动态由 Partizip II + werden + 变位的情态动词构成，故语序为 erledigt werden muss；其余选项或把变位情态动词提前，或多出 werden，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-47",
+        "book": "de-b2",
+        "title": "带固定介词的动词与介词宾语（Präpositionalobjekte）",
+        "desc": "许多动词带固定介词，格由介词决定，如 warten auf + Akk、abhängen von + Dat。指物用 dar-/wor- + 介词（darauf, worauf）；指人提问用介词 + wen/wem（Auf wen wartest du?）。介词不可按中文直译，应整组记忆。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Ich warte schon seit einer Stunde auf den Bus.",
+            "zh": "我已经等公交车等了一个小时了。"
+          },
+          {
+            "text": "Worauf freust du dich am meisten?",
+            "zh": "你最期待什么？"
+          },
+          {
+            "text": "Der Erfolg des Projekts hängt vor allem von der guten Zusammenarbeit ab.",
+            "zh": "项目的成功主要取决于良好的合作。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Ich freue mich schon ___ die Sommerferien.",
+          "options": [
+            "auf",
+            "über",
+            "an",
+            "für"
+          ],
+          "answerNumber": 0,
+          "explain": "sich freuen auf + Akk 表示对将来之事的期待；sich freuen über + Akk 指为已经发生或存在的事感到高兴。句中有 schon 和尚未到来的 Sommerferien，故用 auf；an 与 für 不能与 sich freuen 构成这一搭配。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-b2-48",
+        "book": "de-b2",
+        "title": "第二格介词：trotz、während、wegen、infolge",
+        "desc": "常用第二格介词：trotz（尽管）、während（在……期间）、wegen（因为）、infolge（由于，多指负面结果），后接第二格名词短语：trotz des schlechten Wetters。口语中 wegen、trotz 后偶见第三格，书面语宜用第二格；während 作连词时引导从句。",
+        "level": "B2",
+        "examples": [
+          {
+            "text": "Trotz des schlechten Wetters fand das Spiel im Stadion statt.",
+            "zh": "尽管天气不好，比赛还是在体育场举行了。"
+          },
+          {
+            "text": "Während der Sommerferien besuchte sie ihre Großeltern auf dem Land.",
+            "zh": "暑假期间，她去乡下的祖父母家做客。"
+          },
+          {
+            "text": "Infolge des starken Regens kam es zu erheblichen Verkehrsbehinderungen.",
+            "zh": "由于大雨，交通严重受阻。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Trotz ___ Wetters fand das Spiel im Stadion statt.",
+          "options": [
+            "des schlechten",
+            "dem schlechten",
+            "das schlechte",
+            "der schlechten"
+          ],
+          "answerNumber": 0,
+          "explain": "trotz 支配第二格；Wetter 是中性名词 das Wetter，第二格冠词为 des，形容词作定语弱变化词尾为 -en，故为 trotz des schlechten Wetters。dem 是第三格，das 是主格/第四格，der 是阴性第二格，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-49",
+        "book": "de-c1",
+        "title": "扩展分词定语：Erweiterte Partizipialattribute",
+        "desc": "扩展分词定语把宾语、状语等置于冠词与分词之间，形成“冠词 + 扩展成分 + 分词 + 变格词尾 + 名词”的紧凑结构，多见于学术与新闻语体。第一分词表主动、同时，第二分词表被动完成；可还原为关系从句，分词词尾须按形容词变格。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Die seit Langem erwartete Entscheidung des Gerichts erging gestern.",
+            "zh": "法院期待已久的裁决于昨天作出。"
+          },
+          {
+            "text": "Der in Berlin lebende Schriftsteller hat einen neuen Roman veröffentlicht.",
+            "zh": "这位住在柏林的作家出版了一部新小说。"
+          },
+          {
+            "text": "Das von der Regierung beschlossene Gesetz tritt im Januar in Kraft.",
+            "zh": "政府通过的这项法律将于一月生效。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Das ___ Gesetz tritt im Januar in Kraft.",
+          "options": [
+            "von der Regierung beschließende",
+            "von der Regierung beschlossene",
+            "von der Regierung beschlossen",
+            "von der Regierung zu beschließende"
+          ],
+          "answerNumber": 1,
+          "explain": "Gesetz 是中性单数主格，定冠词 das 后分词词尾为 -e。法律是“被通过”的且动作已完成，用第二分词 beschlossen，故为 das von der Regierung beschlossene Gesetz。beschließende 表主动，beschlossen 缺词尾，zu beschließende 表“尚待通过的”，均不合语境。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-50",
+        "book": "de-c1",
+        "title": "非现实比较从句：als ob / als wenn + Konjunktiv II",
+        "desc": "als ob 或 als wenn 引导非现实比较从句，表与事实不符的印象或假设，从句谓语用 Konjunktiv II 并居句末。指过去用 hätte/wäre + 第二分词；也可省略 ob/wenn，把变位动词提前（als wüsste er ...）。注意主句通常用直陈式。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Er tut so, als ob er nichts von dem Plan wüsste.",
+            "zh": "他表现得好像对这个计划一无所知。"
+          },
+          {
+            "text": "Sie tat, als wenn sie die ganze Nacht nicht geschlafen hätte.",
+            "zh": "她表现得好像整夜没睡似的。"
+          },
+          {
+            "text": "Es klang, als hätte jemand die Tür geöffnet.",
+            "zh": "听起来好像有人把门打开了。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Er tat so, als ___ er von der Überraschung nichts gewusst.",
+          "options": [
+            "hätte",
+            "wäre",
+            "würde",
+            "hatte"
+          ],
+          "answerNumber": 0,
+          "explain": "此处是省略 ob 的非现实比较从句，变位动词提到主语前。wissen 的完成时助动词是 haben，非现实过去式用 hätte + gewusst。wäre 用于 sein 或表移动、状态变化的动词，würde 后须接不定式，hatte 是直陈式过去时，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-51",
+        "book": "de-c1",
+        "title": "非现实条件句：Konjunktiv II、sollte 与 wäre",
+        "desc": "非现实条件句用 Konjunktiv II 表与事实相反的假设；可省略 wenn，把变位动词提到句首（Wäre er gekommen, ...）。sollte 用于可能实现的未来条件，常见于正式建议：Sollten Sie Fragen haben, ...。注意倒装后不再加 wenn。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Wenn ich mehr Zeit hätte, würde ich mehr Klassiker lesen.",
+            "zh": "如果我有更多时间，我会多读一些经典作品。"
+          },
+          {
+            "text": "Sollten Sie weitere Fragen haben, stehe ich Ihnen gern zur Verfügung.",
+            "zh": "如果您还有其他问题，我很乐意为您解答。"
+          },
+          {
+            "text": "Wäre sie pünktlich gekommen, hätte sie den Zug noch erreicht.",
+            "zh": "要是她准时到，本来还能赶上火车。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "___ er früher gekommen, hätten wir noch gemeinsam gegessen.",
+          "options": [
+            "Würde",
+            "Hätte",
+            "Wäre",
+            "Werde"
+          ],
+          "answerNumber": 2,
+          "explain": "省略 wenn 的非现实条件句把变位动词提到句首；kommen 的完成时用 sein，因此用 wäre + gekommen。würde 后接不定式，hätte 不能作 kommen 的完成时助动词，werde 是 werden 的 Konjunktiv I，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-52",
+        "book": "de-c1",
+        "title": "名词化风格与动词化风格：Nominalstil und Verbalstil",
+        "desc": "名词化风格把动词性表达压缩成名词短语，信息密集，常见于学术与行政文本；动词化风格用动词或从句，清晰直接。转换时须调整格和介词（Nach Prüfung des Antrags）。名词化后施事常用 durch + Akk，受事多用第二格。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Nach Prüfung der Unterlagen erhalten Sie innerhalb einer Woche Bescheid.",
+            "zh": "我们审核完材料后，您将在一周内收到通知。"
+          },
+          {
+            "text": "Wegen des starken Anstiegs der Energiepreise mussten viele Unternehmen ihre Kosten senken.",
+            "zh": "由于能源价格大幅上涨，许多企业不得不降低成本。"
+          },
+          {
+            "text": "Die schnelle Entwicklung neuer Technologien verändert die Arbeitswelt grundlegend.",
+            "zh": "新技术的快速发展正在根本性地改变职场。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Nach ___ des Vertrags durch die Anwälte wurde der neue Termin bestätigt.",
+          "options": [
+            "zu prüfen",
+            "geprüft",
+            "Prüfer",
+            "Prüfung"
+          ],
+          "answerNumber": 3,
+          "explain": "介词 nach 后需接名词化形式 Prüfung（阴性，第三格：nach Prüfung des Vertrags）。若改用动词化表达，应为 Nachdem die Anwälte den Vertrag geprüft hatten。Prüfer 是表示“检查者、考官”的名词，不合句意与格的要求；geprüft 与 zu prüfen 均不能直接作 nach 的宾语。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-53",
+        "book": "de-c1",
+        "title": "功能动词结构进阶：in Betracht ziehen、zur Verfügung stellen 等",
+        "desc": "高阶功能动词结构由名词加功能动词构成，整体意义不等于字面相加：in Betracht ziehen（考虑到）、zur Verfügung stellen（提供）、in Anspruch nehmen（使用）、außer Kraft setzen（使失效）。名词、介词和格都固定，动词随人称和时态变位。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Die Kommission zieht mehrere Alternativen in Betracht.",
+            "zh": "委员会正在考虑若干备选方案。"
+          },
+          {
+            "text": "Der Konzern stellt seinen Mitarbeitern moderne Arbeitsgeräte zur Verfügung.",
+            "zh": "该集团为员工提供现代化的办公设备。"
+          },
+          {
+            "text": "Die neuen Vorschriften treten erst im nächsten Jahr in Kraft.",
+            "zh": "新规定要到明年才生效。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Die Regierung will die möglichen Folgen der Reform sorgfältig in Betracht ___.",
+          "options": [
+            "nehmen",
+            "ziehen",
+            "stellen",
+            "bringen"
+          ],
+          "answerNumber": 1,
+          "explain": "in Betracht ziehen 是固定功能动词结构，意为“考虑到、纳入考虑”；此处 Betracht 不能与 nehmen、stellen、bringen 搭配。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-54",
+        "book": "de-c1",
+        "title": "学术语篇中的被动替代结构：es gilt zu、sich lassen、sein + zu + Infinitiv",
+        "desc": "学术语篇常用主动形式客观替代被动：es gilt (zu) + Infinitiv 意为“应当、必须做”；sich lassen + Infinitiv 相当于 können + 被动态；sein + zu + Infinitiv 表必要或可能。这些结构不点明施事者，须注意主语单复数与动词的一致。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Es gilt zu prüfen, ob die vorliegenden Daten ausreichend belastbar sind.",
+            "zh": "需要检验现有数据是否足够可靠。"
+          },
+          {
+            "text": "Die Ergebnisse lassen sich nicht ohne Weiteres auf andere Länder übertragen.",
+            "zh": "这些结果不能轻易推广到其他国家。"
+          },
+          {
+            "text": "Die Proben sind bis zur Analyse kühl zu lagern.",
+            "zh": "样本在分析前必须冷藏保存。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Die Ergebnisse ___ sich nicht ohne Weiteres auf andere Fälle übertragen.",
+          "options": [
+            "lassen",
+            "lässt",
+            "werden",
+            "ist"
+          ],
+          "answerNumber": 0,
+          "explain": "主语 Die Ergebnisse 是复数，sich lassen + Infinitiv 表“可以被……”，变位动词须与复数主语一致，用 lassen。lässt 是第三人称单数，werden 与 ist 不能与 sich + Infinitiv übertragen 构成这一结构。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-55",
+        "book": "de-c1",
+        "title": "篇章衔接：Verweiswörter dabei、hierbei、insofern、demzufolge",
+        "desc": "篇章衔接也依靠回指上文的 Verweiswörter：dabei 表“同时、在此过程中”或承接上文；hierbei 意为“在此过程中、在这方面”；demzufolge 意为“据此、因此”，居句首时变位动词居第二位；insofern/insoweit 表“就此而言、只要”，引导从句时变位动词居末。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Die Nachfrage ist stark gestiegen; demzufolge wurden die Produktionskapazitäten erweitert.",
+            "zh": "需求大幅增长，因此扩大了产能。"
+          },
+          {
+            "text": "Die Firma investierte stark in den Ausbau erneuerbarer Energien; hierbei setzte sie vor allem auf Windkraft.",
+            "zh": "这家公司大力投资发展可再生能源，在此过程中尤其倚重风能。"
+          },
+          {
+            "text": "Insofern die Daten vollständig sind, lässt sich die Entwicklung zuverlässig beschreiben.",
+            "zh": "只要数据完整，就能可靠地描述这一发展。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Die Nachfrage ist stark gestiegen; ___ wurden die Produktionskapazitäten erweitert.",
+          "options": [
+            "dennoch",
+            "obwohl",
+            "demzufolge",
+            "trotzdem"
+          ],
+          "answerNumber": 2,
+          "explain": "上文是原因、下文是结果，用 demzufolge（据此、因此）。dennoch 与 trotzdem 表让步转折；obwohl 引导从句，从句变位动词须居末，而此处 wurden ... erweitert 是主句语序，均不合。demzufolge 占第一位，变位动词 wurden 居第二位。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-56",
+        "book": "de-c1",
+        "title": "让步与转折的精细表达：wenngleich、gleichwohl、nichtsdestotrotz、ungeachtet",
+        "desc": "书面语用不同手段表让步转折：wenngleich/obgleich 是从属连词，引导从句且变位动词居末；gleichwohl、nichtsdestotrotz 是连接副词，居句首时变位动词居第二位；ungeachtet 是第二格介词，后接名词短语。注意区分从句语序与副词后的主句语序。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Wenngleich die Studie nur eine kleine Stichprobe umfasst, liefert sie wichtige Hinweise.",
+            "zh": "尽管这项研究只涵盖一个小样本，它仍提供了重要线索。"
+          },
+          {
+            "text": "Die Ergebnisse sind vorläufig; gleichwohl lassen sie einen klaren Trend erkennen.",
+            "zh": "这些结果尚属初步，尽管如此，它们仍显示出明显的趋势。"
+          },
+          {
+            "text": "Ungeachtet der heftigen Kritik hielt das Team an seinem Konzept fest.",
+            "zh": "尽管受到激烈批评，团队仍坚持自己的方案。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "___ die Ergebnisse vielversprechend sind, bedarf es weiterer Untersuchungen.",
+          "options": [
+            "Gleichwohl",
+            "Nichtsdestotrotz",
+            "Ungeachtet",
+            "Wenngleich"
+          ],
+          "answerNumber": 3,
+          "explain": "空格后是变位动词居末的从句（... vielversprechend sind），须用从属连词 wenngleich（尽管）。gleichwohl、nichtsdestotrotz 是连接副词，后接主句语序；ungeachtet 是第二格介词，后接名词短语，不能直接引导从句。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-57",
+        "book": "de-c1",
+        "title": "间接引语进阶：Konjunktiv I 的完成时与情态动词",
+        "desc": "间接引语中 Konjunktiv I 的完成时用 habe/sei + 第二分词，被动完成时为 sei + 第二分词 + worden。情态动词用其 Konjunktiv I 形式加不定式，过去则为 habe + 第二分词 + 情态动词不定式；与直陈式同形时改用 Konjunktiv II。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Der Zeuge gab an, er habe den Unfall nicht gesehen.",
+            "zh": "证人声称，他没有看到那起事故。"
+          },
+          {
+            "text": "Die Sprecherin betonte, das Projekt sei erfolgreich abgeschlossen worden.",
+            "zh": "发言人强调，该项目已经成功完成。"
+          },
+          {
+            "text": "Der Minister erklärte, man müsse die Kosten senken.",
+            "zh": "部长表示必须降低成本。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Der Zeuge betonte, er ___ den Unfall nicht gesehen.",
+          "options": [
+            "hat",
+            "habe",
+            "hätte",
+            "sei"
+          ],
+          "answerNumber": 1,
+          "explain": "间接引语中用 Konjunktiv I；sehen 的完成时助动词为 haben，第三人称单数 Konjunktiv I 为 habe，故用 habe ... gesehen。hat 是直陈式，hätte 是 Konjunktiv II（此处不是非现实假设），sei 是 sein 的 Konjunktiv I，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-58",
+        "book": "de-c1",
+        "title": "介词支配的格：Genitiv/Dativ 变体与 zufolge、gemäß 的用法",
+        "desc": "介词格的变体：wegen、trotz、dank、aufgrund 通常接第二格；gemäß、entsprechend、entgegen 接第三格。zufolge 的格随位置而变：名词后置用第三格（dem Bericht zufolge），前置用第二格（zufolge des Berichts）。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Gemäß den geltenden Vorschriften müssen alle Geräte regelmäßig geprüft werden.",
+            "zh": "根据现行规定，所有设备都必须定期检查。"
+          },
+          {
+            "text": "Dem Bericht zufolge sind die Emissionen im letzten Jahr leicht gesunken.",
+            "zh": "据该报告称，去年的排放量略有下降。"
+          },
+          {
+            "text": "Entgegen den Erwartungen der Analysten blieb der Umsatz stabil.",
+            "zh": "与分析师的预期相反，销售额保持稳定。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Gemäß ___ müssen alle Geräte regelmäßig geprüft werden.",
+          "options": [
+            "den geltenden Vorschriften",
+            "der geltenden Vorschriften",
+            "die geltenden Vorschriften",
+            "des geltenden Vorschriften"
+          ],
+          "answerNumber": 0,
+          "explain": "gemäß 支配第三格；Vorschriften 是复数，第三格冠词为 den，形容词词尾为 -en，故为 den geltenden Vorschriften。der、die 是其他格的形式，des 是单数第二格，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-59",
+        "book": "de-c1",
+        "title": "构词法与名词化：后缀、前缀与词义变化",
+        "desc": "构词后缀有助判断词性并扩大词汇量：动词加 -ung 多构成阴性名词（Entwicklung）；形容词加 -heit/-keit 构成阴性抽象名词（Möglichkeit）；-bar 表“可……的”（lösbar），-lich 表“与……有关、可行的”。前缀 un- 表否定，miss- 表错误或负面。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Die Zuverlässigkeit der neuen Methode muss in weiteren Tests überprüft werden.",
+            "zh": "这种新方法的可靠性必须在进一步测试中检验。"
+          },
+          {
+            "text": "Das Ergebnis der Studie ist nicht ohne Weiteres auf die Praxis übertragbar.",
+            "zh": "研究结果不能直接照搬到实践中。"
+          },
+          {
+            "text": "Ein Missverständnis zwischen den Partnern konnte rechtzeitig geklärt werden.",
+            "zh": "合作伙伴之间的一个误会得以及时澄清。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Die ___ der Ergebnisse lässt sich nur durch weitere Tests belegen.",
+          "options": [
+            "zuverlässigen",
+            "Zuverlässigkeit",
+            "zuverlässigerweise",
+            "zuverlässig"
+          ],
+          "answerNumber": 1,
+          "explain": "空格前有定冠词 die，后面有第二格定语 der Ergebnisse，需要阴性名词作主语；zuverlässig 是形容词，加后缀 -keit 构成名词 Zuverlässigkeit（可靠性）。其余选项是形容词变格形式或副词，不能作主语。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      },
+      {
+        "id": "g-c1-60",
+        "book": "de-c1",
+        "title": "框型结构的突破：Ausklammerung 与 Nachfeld",
+        "desc": "变位动词与句末非变位动词构成“框型结构”，多数成分位于框内；较长或需强调的成分可移到句末动词之后，即 Nachfeld（后场），称为 Ausklammerung（外置），如从句或较长的介词宾语。注意普通宾语和代词一般不外置，从句外置最自然。",
+        "level": "C1",
+        "examples": [
+          {
+            "text": "Sie hat sich außerordentlich gefreut über das Geschenk ihrer alten Freundin.",
+            "zh": "收到老朋友送的礼物，她感到格外高兴。"
+          },
+          {
+            "text": "Der Forscher hat ausführlich berichtet über die Ergebnisse seiner jüngsten Studie.",
+            "zh": "这位研究人员详细报告了他最新研究的结果。"
+          },
+          {
+            "text": "Wir gehen heute Abend ins Kino, wenn du Lust hast.",
+            "zh": "如果你有兴趣，我们今晚去看电影。"
+          }
+        ],
+        "quiz": {
+          "type": "choice",
+          "question": "Er ist endlich angekommen, ___.",
+          "options": [
+            "obwohl sein Zug Verspätung hatte",
+            "obwohl sein Zug hatte Verspätung",
+            "obwohl hatte sein Zug Verspätung",
+            "sein Zug hatte Verspätung obwohl"
+          ],
+          "answerNumber": 0,
+          "explain": "obwohl 引导让步从句，变位动词 hatte 须置于从句句末，故为 obwohl sein Zug Verspätung hatte；整个从句位于主句句末动词 angekommen 之后的 Nachfeld，属于 Ausklammerung。其余选项或把变位动词提前，或把连词放在句末，均不合。"
+        },
+        "source": "project-original-draft (DeepSpace German grammar extension 2026-12-19)",
+        "license": "CC-BY-4.0",
+        "reviewStatus": "original-draft-unreviewed"
+      }
+    ]
+  }
+}

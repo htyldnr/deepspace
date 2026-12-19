@@ -1,0 +1,38 @@
+__pycache__/
+*.py[cod]
+.venv/
+.uvcache/
+.idea/
+.vscode/
+.env
+data/
+logs/
+*.db
+*.sqlite3
+.wheelhouse/
+Thumbs.db
+
+# TypeWords 参考源码（不进仓库）
+_ref/
+
+# 运行测试 / 临时数据（不入库）
+.tmp/
+.lang-dev/
+.ja-dev/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+# 数据构建流水线下载的第三方原始数据/缓存/临时依赖（体积大，不入库）
+**/.cache/
+# 离线神经语音模型/运行时体积较大，不入 Git；发行前放在本地供 PyInstaller 打包
+resources/tts/model/*
+!resources/tts/model/LICENSE
+resources/tts/vendor/
+# 发音听辨模型与第三方运行时体积较大，不入 Git；发行前随 resources/pronunciation 打包
+resources/pronunciation/models/
+resources/pronunciation/vendor/
+build/
+dist/
+release/
+# 发行用初始数据库（干净的词库/语法库）
+!seed_data/deepspace.db

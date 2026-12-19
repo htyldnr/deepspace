@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-18",
+  "policy": "单工作树并行开发：语种窗口只写本语种的 Owned 路径；Shared 路径只允许集成者/主窗口串行修改。语种窗口需要共享层变更时写交接单，不直接改共享文件。",
+  "shared": [
+    "web/framework/core/**",
+    "web/framework/pages/**",
+    "web/framework/styles/**",
+    "web/framework/theme/tokens.css",
+    "web/framework/ai/ai-app.js",
+    "web/framework/ai/ai-base.css",
+    "web/framework/ai/ai-profile.js",
+    "web/framework/runtime.js",
+    "web/framework/language-switch.js",
+    "web/framework/module-manifest.json",
+    "web/framework/ownership.json",
+    "web/ds-shared.js",
+    "web/ds-shared.css",
+    "web/word-module.html",
+    "web/grammar-module.html",
+    "web/ai-module.html",
+    "web/ai-chat.html",
+    "web/study-calendar.html",
+    "app/**",
+    "migrations/**",
+    "main.py",
+    "scripts/framework/check_parallel_scope.mjs",
+    "scripts/framework/test_framework.mjs",
+    "docs/frontend-framework-guide.md",
+    "docs/前端框架与语种开发指南.md",
+    "docs/模块清单.md",
+    "docs/prompts/**",
+    "docs/handoffs/language-integration-request.template.md",
+    "docs/parallel-development.md",
+    ".gitignore",
+    "requirements.txt",
+    "package.json"
+  ],
+  "languageOwned": [
+    "web/framework/languages/{code}.js",
+    "web/framework/languages/{code}-*.js",
+    "web/framework/languages/{code}-NOTICE.md",
+    "web/framework/languages/{code}/**",
+    "web/framework/theme/{code}-*.css",
+    "web/framework/theme/{code}/**",
+    "web/framework/ai/ai-{code}.css",
+    "web/framework/ai/{code}/**",
+    "web/{code}-*.html",
+    "web/{code}/**",
+    "web/assets/{code}/**",
+    "web/locales/{code}.js",
+    "web/locales/{code}/**",
+    "scripts/framework/*_{code}_*.py",
+    "scripts/framework/*_{code}_*.mjs",
+    "scripts/framework/{code}/**",
+    "scripts/content_pipeline/{code}/**",
+    "docs/languages/{code}/**",
+    "docs/handoffs/{code}-integration.md",
+    "tests/{code}/**",
+    ".lang-dev/{code}/**",
+    ".lang-dev/{code}-*/**"
+  ],
+  "legacyLanguageOwned": {
+    "ja": [
+      ".ja-dev/**"
+    ]
+  },
+  "sharedIntegrationOwner": "主窗口/集成者",
+  "languageRegistrationPoints": [
+    "web/framework/language-switch.js（语言元数据、书单、路由、跨语种入口）",
+    "web/framework/module-manifest.json（能力状态与真实验收记录）",
+    "web/framework/pages/*（共享页面控制器，只有确实可泛化时才改）",
+    "web/framework/ai/ai-app.js 与 app/modules/ai/languages.py（共享 AI 运行时与后端语言注册）",
+    "app/modules/study/*、app/modules/ai/*、migrations/*（共享账本、接口与迁移）",
+    "web/ds-shared.js、web/ds-shared.css、web/framework/styles/*（全局设置、主题与共享样式）",
+    "docs/frontend-framework-guide.md、docs/prompts/*、docs/handoffs/language-integration-request.template.md"
+  ],
+  "notes": [
+    "本文件是并行开发范围契约，不改变当前运行架构；新语种接入共享入口所需改动由集成者合并。",
+    "文件名不作为绕过边界的理由；不确定归属时先停下并交给集成者分类，不要先改再问。",
+    "同语义共享能力只能保留一份实现；发现重复或缺失能力时提共享层工单，不复制成语言私有页面。"
+  ]
+}

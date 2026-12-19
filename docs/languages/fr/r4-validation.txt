@@ -1,0 +1,20 @@
+{
+  "validator": "fr-r4",
+  "checks": 33338,
+  "errors": 0,
+  "actual": {
+    "words": 1872,
+    "withIpa": 1869,
+    "withPos": 1871,
+    "withForms": 1696,
+    "withSynonyms": 502,
+    "withAntonyms": 149,
+    "withFreeDictChinese": 938,
+    "withLegacyFallbackChinese": 934,
+    "withTatoebaExample": 1613,
+    "withLegacyExample": 259,
+    "verified": 0,
+    "emptyProvenance": 0
+  }
+}
+PASS fr-r4-content structural/attribution validation

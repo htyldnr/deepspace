@@ -1,0 +1,25 @@
+/*
+ * Español AI — thin-shell visual glue for the shared AI runtime.
+ * Layout, credentials, language routing and storage live in ai-base.css / ai-app.js.
+ * This file only aligns the flamenco-fan theme chrome; it never defines settings or themes.
+ */
+html[data-lang="es"][data-theme-pack="flamenco-fan"] body{background:var(--es-page-bg);background-attachment:fixed}
+html[data-lang="es"] .brandrow{display:flex;align-items:center;gap:8px}
+html[data-lang="es"] .brandrow .brand{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.12}
+html[data-lang="es"] .brand small{display:block;margin-top:3px;font:600 8.5px/1.3 var(--font-mono,ui-monospace,monospace);letter-spacing:.03em;color:var(--ink-4);white-space:nowrap}
+html[data-lang="es"] .brandrow .iconbtn{margin-left:auto;flex-shrink:0}
+html[data-lang="es"] .pagehead>div:first-child{min-width:0;flex:1 1 520px}
+html[data-lang="es"] .pagehead .head-actions{margin-left:auto;flex-shrink:0}
+html[data-lang="es"] .side__foot{font-size:11.5px;line-height:1.75;color:var(--ink-4)}
+html[data-lang="es"] .top .badge{white-space:nowrap}
+html[data-theme-pack="flamenco-fan"] .pagehead h2{font-family:var(--font-es);letter-spacing:.01em}
+html[data-theme-pack="flamenco-fan"] .panel,
+html[data-theme-pack="flamenco-fan"] .card{border-radius:16px}
+@media (max-width:720px){
+  html[data-lang="es"] .top .badge{max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+  html[data-lang="es"] .side{max-width:min(310px,86vw)}
+  html[data-lang="es"] #content{overscroll-behavior:contain}
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-lang="es"] *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习日历 · 深空 DeepSpace</title>
+<script>
+(function(){
+  var l=String(new URLSearchParams(location.search).get('lang')||'en').toLowerCase();
+  var packs={ja:'sakura-torii',de:'bauhaus-berlin',fr:'fleur-tricolore',es:'flamenco-fan',ko:'dancheong-changho'};
+  document.documentElement.setAttribute('data-lang',l);
+  if(packs[l])document.documentElement.setAttribute('data-theme-pack',packs[l]);
+})();
+</script>
+<link rel="icon" href="/static/assets/favicon.ico">
+<link rel="stylesheet" href="/static/framework/theme/ja-sakura-torii.css">
+<link rel="stylesheet" href="/static/framework/theme/de-bauhaus.css">
+<link rel="stylesheet" href="/static/framework/theme/fr-fleur-tricolore.css">
+<link rel="stylesheet" href="/static/framework/theme/es-flamenco-fan.css">
+<link rel="stylesheet" href="/static/framework/theme/ko-dancheong.css">
+<link rel="stylesheet" href="/static/ds-shared.css?v=20261218-r24">
+<link rel="stylesheet" href="/static/framework/styles/language-switch.css">
+<script src="/static/ds-shared.js?v=20261218-r24"></script>
+<style>
+:root{
+  --bg:#eef4fa;--bg2:#e6f0f9;--surface-1:rgba(255,255,255,.82);--surface-2:#fff;--surface-3:#f4f8fc;
+  --ink:#16324a;--ink-2:#36536d;--ink-3:#5c7790;--ink-4:#8aa1b5;
+  --line:rgba(30,80,120,.10);--line-2:rgba(30,80,120,.17);
+  --brand:#1686c9;--brand-2:#0f6fb0;--brand-soft:rgba(22,134,201,.12);--brand-lift:#33a3e6;
+  --gold:#e3a534;--ok:#1c9a6b;--warn:#d9822b;--bad:#c44536;
+  --shadow:0 8px 24px rgba(25,70,110,.08);--shadow-float:0 16px 44px rgba(25,70,110,.16);
+  --r:16px;--r-sm:11px;--r-pill:999px;
+  --font:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --font-mono:"Cascadia Code",Consolas,monospace;
+  --glass-blur:14px;
+  --dur-fast:.18s;--dur-base:.28s;--ease:cubic-bezier(.22,.68,.32,1);
+}
+:root[data-theme="dark"]{
+  --bg:#0c1825;--bg2:#0f2130;--surface-1:rgba(17,35,52,.82);--surface-2:#12283d;--surface-3:#163045;
+  --ink:#e7f1fa;--ink-2:#c4d6e8;--ink-3:#93acc2;--ink-4:#6d879e;
+  --line:rgba(130,180,220,.12);--line-2:rgba(130,180,220,.22);
+  --brand:#4db8ef;--brand-2:#2e9bd8;--brand-soft:rgba(77,184,239,.15);--brand-lift:#7ad0f7;
+  --shadow:0 8px 24px rgba(0,0,0,.3);--shadow-float:0 16px 44px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+button,input,select,textarea{font-family:inherit}
+body{font-family:var(--font);color:var(--ink);background:linear-gradient(180deg,var(--bg),var(--bg2));height:100vh;overflow:hidden;font-size:14px;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);height:100vh;position:relative}
+.app.side-off{grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){
+  .app{grid-template-columns:104px 224px minmax(0,1fr)}
+  .app.side-off{grid-template-columns:104px minmax(0,1fr)}
+  .rail{display:flex}
+}
+.rail{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:14px 8px;border-right:1px solid var(--line);background:linear-gradient(180deg,var(--surface-1),transparent 72%);z-index:6;min-height:0;overflow-y:auto}
+.rail__brand{font:800 13px/1.25 var(--font);text-align:center;color:var(--ink);margin-bottom:6px}
+.rail__brand em{display:block;font:600 8px/1.6 var(--font-mono);letter-spacing:.14em;color:var(--ink-4);font-style:normal}
+.rail__item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;color:var(--ink-3);text-align:center;transform-origin:center;transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.rail__item:active{transform:scale(.97)}
+.rail__item:hover{background:var(--surface-1);color:var(--ink)}
+.rail__item--active{background:var(--surface-2);color:var(--brand);box-shadow:var(--shadow);border:1px solid var(--line)}
+.rail__ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--surface-1);border:1px solid var(--line)}
+.rail__item--active .rail__ico{background:linear-gradient(135deg,var(--brand),var(--brand-lift));border-color:transparent;color:#fff}
+.rail__ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rail__t{font-size:12px;font-weight:700;line-height:1.3}
+.rail__s{font-size:10px;color:var(--ink-4);line-height:1.3}
+.side{display:flex;flex-direction:column;min-height:0;padding:18px 14px 72px;gap:12px;border-right:1px solid var(--line);background:var(--surface-1);overflow-y:auto}
+.brandrow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.brand{font:800 22px/1.15 var(--font);letter-spacing:.02em}
+.brand small{display:block;font:600 9px/1.8 var(--font-mono);letter-spacing:.14em;color:var(--ink-4);margin-top:2px}
+.side__title{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--ink-4);margin-top:6px}
+.side__note{padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);font-size:11.5px;line-height:1.65;color:var(--ink-3)}
+.side__note b{color:var(--ink)}
+.side__foot{margin-top:auto;font-size:11px;line-height:1.65;color:var(--ink-4)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;animation:pageIn var(--dur-base) var(--ease) both;transform-origin:center}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cellIn{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--surface-1);backdrop-filter:var(--glass-blur);flex:none}
+.top__l{display:flex;align-items:center;gap:10px;min-width:0}
+.crumb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink)}
+.csep{color:var(--ink-4)}
+.iconbtn{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font-size:15px;transform-origin:center;transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand)}
+.content{flex:1;min-height:0;overflow:auto;padding:22px 24px 34px}
+.headrow{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.headrow h1{font:800 24px/1.2 var(--font)}
+.headrow p{font-size:12px;color:var(--ink-3);margin-top:5px}
+.monthnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.monthnav .title{font:800 16px/1 var(--font);min-width:104px;text-align:center}
+.cnbtn{padding:7px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);color:var(--ink-2);font-size:12px;font-weight:600;transform-origin:center;transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease)}
+.cnbtn:active{transform:scale(.96)}
+.cnbtn:hover{border-color:var(--brand);color:var(--brand)}
+.cnbtn--gold{border-color:transparent;background:linear-gradient(135deg,var(--gold),#f0bb56);color:#563a05}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{border:1px solid var(--line);border-radius:14px;background:var(--surface-1);padding:12px 14px;animation:riseIn var(--dur-base) var(--ease) both;transform-origin:center}
+.stat:nth-child(1){animation-delay:0ms}.stat:nth-child(2){animation-delay:40ms}.stat:nth-child(3){animation-delay:80ms}.stat:nth-child(4){animation-delay:120ms}.stat:nth-child(5){animation-delay:160ms}
+.stat b{display:block;font:800 22px/1.2 var(--font);color:var(--ink)}
+.stat span{display:block;font-size:11px;color:var(--ink-3);margin-top:4px}
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--surface-1);box-shadow:var(--shadow);padding:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.week span{font-size:11px;font-weight:700;color:var(--ink-4);text-align:center;padding:3px 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cell{min-height:82px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:6px 7px;display:flex;flex-direction:column;gap:3px;text-align:left;transform-origin:center;transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.cell:hover{border-color:var(--brand);transform:translateY(-1px)}
+.cal.anim .cell:not(.cell--empty){animation:cellIn .26s var(--ease) both}
+.cell--empty{background:transparent;border-color:transparent;pointer-events:none}
+.cell--today{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft) inset}
+.cell--sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,165,52,.22) inset}
+.cell__d{display:flex;align-items:center;justify-content:space-between}
+.cell__n{font:800 13px/1 var(--font-mono);color:var(--ink-2)}
+.cell--today .cell__n{color:var(--brand)}
+.cell__dot{width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+.cell--active .cell__dot{background:var(--ok)}
+.cell__badges{display:flex;flex-wrap:wrap;gap:3px}
+.b{display:inline-flex;align-items:center;padding:2px 5px;border-radius:6px;font-size:9.5px;line-height:1.2;font-weight:700}
+.b--w{background:rgba(22,134,201,.12);color:var(--brand-2)}
+.b--r{background:rgba(217,130,43,.14);color:#a35a12}
+.b--g{background:rgba(28,154,107,.12);color:var(--ok)}
+.b--n{background:rgba(227,165,52,.16);color:#8a5d0a}
+.cell__note{font-size:10px;color:var(--ink-4);line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.cell__min{margin-top:auto;font-size:10px;color:var(--ink-4)}
+.detail{position:sticky;top:0;transform-origin:center}
+.detail.anim{animation:riseIn var(--dur-base) var(--ease) both}
+.detail__head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.detail__head h2{font:800 16px/1.3 var(--font)}
+.detail__head span{font-size:11px;color:var(--ink-4)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dstat{border:1px solid var(--line);border-radius:11px;background:var(--surface-2);padding:8px 10px}
+.dstat b{display:block;font:800 16px/1.2 var(--font)}
+.dstat span{font-size:10.5px;color:var(--ink-4)}
+.sect{margin-top:12px}
+.sect h3{font-size:11.5px;font-weight:800;color:var(--ink-3);margin-bottom:6px;display:flex;justify-content:space-between}
+.wlist{display:flex;flex-wrap:wrap;gap:5px}
+.wtag{display:inline-flex;flex-direction:column;gap:1px;padding:4px 8px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font-size:11px;color:var(--ink-2);max-width:100%}
+.wtag small{font-size:10px;color:var(--ink-4);line-height:1.3}
+.wtag--wrong{border-color:rgba(196,69,54,.35);background:rgba(196,69,54,.07)}
+.notearea{width:100%;min-height:78px;resize:vertical;border:1px solid var(--line-2);border-radius:11px;background:var(--surface-2);padding:9px 11px;font-size:12.5px;line-height:1.6;color:var(--ink);outline:none}
+.notearea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.noteacts{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.notehint{font-size:10.5px;color:var(--ink-4)}
+.savebtn{padding:7px 14px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-lift));color:#fff;font-size:12px;font-weight:700;transform-origin:center;transition:transform var(--dur-fast) var(--ease),filter var(--dur-fast) var(--ease)}
+.savebtn:active{transform:scale(.96)}
+.savebtn:disabled{opacity:.55}
+.empty{font-size:11.5px;color:var(--ink-4);line-height:1.6;padding:4px 0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(10px) scale(.97);max-width:min(520px,90vw);padding:10px 16px;border-radius:12px;background:rgba(15,34,56,.92);color:#fff;font-size:12.5px;box-shadow:var(--shadow-float);opacity:0;pointer-events:none;transition:opacity var(--dur-fast) var(--ease),transform var(--dur-base) var(--ease);z-index:9800}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+.toast.bad{background:#a12b20}
+@media (max-width:1200px){.calwrap{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
+@media (max-width:860px){
+  .rail{display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;flex-direction:row;align-items:center;gap:4px;padding:6px 8px;height:60px;border-right:0;border-top:1px solid var(--line);background:var(--surface-2);z-index:60;overflow-x:auto}
+  .rail__brand{display:none}
+  .rail__item{flex:1;min-width:58px;padding:5px 2px;border-radius:10px}
+  .rail__ico{width:26px;height:26px;border-radius:8px}
+  .rail__ico svg{width:15px;height:15px}
+  .rail__t{font-size:9.5px}
+  .rail__s{display:none}
+  .side{display:none}
+  .app,.app.side-off{grid-template-columns:minmax(0,1fr)}
+  .content{padding:14px 12px 84px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cell{min-height:64px;padding:5px}
+  .cell__note{display:none}
+  .dgrid{grid-template-columns:1fr 1fr}
+}
+.rail__sep{height:1px;background:var(--line);margin:2px 6px;flex:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media (max-width:860px){.rail__sep{display:none}.dss-fab{left:12px;bottom:72px;width:auto;max-width:calc(100vw - 24px);padding:7px 10px;font-size:11px;gap:5px}.dss-fab svg{width:14px;height:14px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="rail" aria-label="学习模块">
+    <div class="rail__brand">深空<em>DEEPSPACE</em></div>
+    <a class="rail__item rail__item--active" href="study-calendar.html" aria-current="page"><span class="rail__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h2M14 14h2M8 17.5h2"/></svg></span><span class="rail__t">学习日历</span><span class="rail__s">记录 · 回顾</span></a>
+    <div class="rail__sep" aria-hidden="true"></div>
+    <a class="rail__item" href="word-module.html"><span class="rail__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/><path d="M8 7h8M8 10.5h6"/></svg></span><span class="rail__t">基础学习</span><span class="rail__s">单词</span></a>
+    <a class="rail__item" href="grammar-module.html?kind=grammar"><span class="rail__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h8"/><circle cx="17" cy="18" r="2.2"/><path d="M17 15.8v-1"/></svg></span><span class="rail__t">语法学习</span><span class="rail__s">句型 · 练习</span></a>
+    <a class="rail__item" href="grammar-module.html?kind=phonetic"><span class="rail__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M8 5v14M12 8v8M16 5v14M20 9v6"/></svg></span><span class="rail__t">音标学习</span><span class="rail__s">48 个音标</span></a>
+    <a class="rail__item" href="ai-module.html"><span class="rail__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><span class="rail__t">AI 助手</span><span class="rail__s">英语 · 对话 · 阅读</span></a>
+  </nav>
+  <aside class="side" aria-label="日历侧栏">
+    <div class="brandrow">
+      <div class="brand">深空<small>DEEPSPACE · 学习日历</small></div>
+      <button class="iconbtn" id="sideClose" title="收起侧栏" aria-label="收起侧栏">×</button>
+    </div>
+    <div class="side__title">本月学习</div>
+    <div class="side__note" id="sideSummary">正在加载…</div>
+    <div class="side__title">记录什么</div>
+    <div class="side__note">自动汇总每天的单词学习、复习与正确率、语法/音标进度、练习会话和时长；还可以每天写一条学习笔记（如今天卡在哪里、明天想重点复习什么）。</div>
+    <div class="side__foot">学习数据实时来自本机数据库，不需要手动打卡。</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="top__l">
+        <button class="iconbtn" id="menuBtn" title="收起 / 展开侧栏" aria-label="收起或展开侧栏">≡</button>
+        <div class="crumb"><span>学习</span><span class="csep">/</span><b>学习日历</b></div>
+      </div>
+      <div class="top__r"><button class="iconbtn" id="themeBtn" title="切换浅色 / 深色" aria-label="切换浅色或深色主题">☾</button></div>
+    </header>
+    <main class="content" id="content">
+      <div class="headrow">
+        <div>
+          <h1>学习日历 <span style="font-size:13px;font-weight:600;color:var(--ink-3)">学习情况记录</span></h1>
+          <p>按自然日汇总单词、语法、音标、练习与笔记；点任意一天查看当天详情和写笔记。</p>
+        </div>
+        <div class="monthnav">
+          <button class="cnbtn" id="prevMonth" title="上个月">‹ 上月</button>
+          <div class="title" id="monthTitle">—</div>
+          <button class="cnbtn" id="nextMonth" title="下个月">下月 ›</button>
+          <button class="cnbtn cnbtn--gold" id="todayBtn">回到今天</button>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="calwrap">
+        <section class="panel" aria-label="月历">
+          <div class="week"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+          <div class="cal" id="cal"></div>
+        </section>
+        <aside class="panel detail" id="detail" aria-label="当天详情">
+          <div class="empty">选择一天查看学习详情</div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="text/plain" id="legacy-calendar-script">
+(function(){
+'use strict';
+var API='/api/study';
+var LS_THEME='ds-word-theme';
+var S={year:0,month:0,selected:'',monthData:null,dayData:null,loading:false,noteDirty:false};
+
+function $(s,r){return (r||document).querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function escAttr(s){return esc(s).replace(/\n/g,' ');}
+function langName(code){return ({en:'英语',ja:'日语',ko:'韩语',fr:'法语',de:'德语',es:'西班牙语'})[code]||code||'';}
+function langLine(list){return (list||[]).map(langName).filter(Boolean).join(' · ');}
+function activityLabel(a){
+  var map={word_learned:'新学单词',word_reviewed:'单词复习',word_wrong:'单词错题',grammar_learned:'语法学习',grammar_reviewed:'语法复习',grammar_wrong:'语法错题',practice_session:'练习会话',reading:'阅读',extension_reviewed:'拓展复习',extension_wrong:'拓展错题'};
+  return map[a.kind]||a.kind||'学习活动';
+}
+function activityExtra(a){
+  var bits=[];
+  if(a.kind==='practice_session'){bits.push('完成 1 次会话');if(Number(a.duration_ms)>0)bits.push(Math.max(1,Math.round(Number(a.duration_ms)/60000))+' 分钟');}
+  else if(Number(a.amount)>1)bits.push(Number(a.amount)+' 次');
+  return bits.join(' · ');
+}
+function toast(msg,bad){var t=$('#toast');if(!t)return;t.textContent=String(msg||'');t.classList.toggle('bad',!!bad);t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on');},2600);}
+function pad2(n){return String(n).padStart(2,'0');}
+function ymd(y,m,d){return y+'-'+pad2(m)+'-'+pad2(d);}
+function todayStr(){var n=new Date();return ymd(n.getFullYear(),n.getMonth()+1,n.getDate());}
+async function api(path,opts){
+  var init=Object.assign({},opts||{});
+  init.headers=Object.assign({},init.headers||{});
+  if(init.body && typeof init.body!=='string'){init.body=JSON.stringify(init.body);init.headers['Content-Type']='application/json';}
+  var r=await fetch(API+path,init);
+  var d=null;try{d=await r.json();}catch(e){}
+  if(!r.ok) throw new Error((d&&(d.detail||d.error))||('请求失败（HTTP '+r.status+'）'));
+  return d;
+}
+function applyTheme(){
+  var t=localStorage.getItem(LS_THEME)==='dark'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',t);
+  var b=$('#themeBtn');if(b)b.textContent=t==='dark'?'☀':'☾';
+}
+function weekdayLabel(dateStr){
+  try{var d=new Date(dateStr+'T00:00:00');return ['周一','周二','周三','周四','周五','周六','周日'][(d.getDay()+6)%7];}catch(e){return '';}
+}
+function renderStats(){
+  var m=S.monthData;if(!m)return;
+  $('#stats').innerHTML=
+    '<div class="stat"><b>'+m.active_days+'</b><span>本月学习天数</span></div>'+
+    '<div class="stat"><b>'+m.learned_words+'</b><span>本月新学单词</span></div>'+
+    '<div class="stat"><b>'+m.reviewed+'</b><span>本月单词/语法复习</span></div>'+
+    '<div class="stat"><b>'+m.grammar_learned+'</b><span>本月语法/音标</span></div>'+
+    '<div class="stat"><b>'+m.study_minutes+'<small style="font-size:11px;font-weight:600;color:var(--ink-4)"> 分钟</small></b><span>连续 '+m.streak+' 天 · 最长 '+m.longest_streak+' 天</span></div>';
+  $('#sideSummary').innerHTML='<b>'+m.year+' 年 '+m.month+' 月</b><br>学习 '+m.active_days+' 天 · 新学 '+m.learned_words+' 词 · 复习 '+m.reviewed+' 次<br>累计学习 '+m.study_minutes+' 分钟 · 连续打卡 '+m.streak+' 天'+(m.languages&&m.languages.length?'<br>本月语种：'+esc(langLine(m.languages)):'');
+}
+function cellHtml(d,isToday){
+  var sel=d.date===S.selected?' cell--sel':'';
+  var today=isToday?' cell--today':'';
+  var active=d.active?' cell--active':'';
+  var badges='';
+  if(d.words_learned)badges+='<span class="b b--w">新'+d.words_learned+'词</span>';
+  if(d.words_reviewed)badges+='<span class="b b--r">复习'+d.words_reviewed+'</span>';
+  if(d.grammar_learned)badges+='<span class="b b--g">语法'+d.grammar_learned+'</span>';
+  if(d.has_note)badges+='<span class="b b--n">笔记</span>';
+  return '<button type="button" class="cell'+sel+today+active+'" data-date="'+escAttr(d.date)+'">'+
+    '<div class="cell__d"><span class="cell__n">'+Number(d.date.slice(8,10))+'</span><span class="cell__dot"></span></div>'+
+    '<div class="cell__badges">'+badges+'</div>'+
+    '<div class="cell__note">'+(d.note_preview?esc(d.note_preview):'')+'</div>'+
+    (d.study_minutes?'<div class="cell__min">'+d.study_minutes+' 分钟</div>':'')+
+    '</button>';
+}
+function renderCal(animate){
+  var m=S.monthData;if(!m)return;
+  $('#monthTitle').textContent=m.year+' 年 '+m.month+' 月';
+  var first=new Date(m.year,m.month-1,1);
+  var offset=(first.getDay()+6)%7;
+  var h='';
+  for(var i=0;i<offset;i++)h+='<div class="cell cell--empty" aria-hidden="true"></div>';
+  var today=m.today||todayStr();
+  m.days.forEach(function(d){h+=cellHtml(d,d.date===today);});
+  var cal=$('#cal');
+  cal.innerHTML=h;
+  cal.classList.remove('anim');
+  if(animate){
+    void cal.offsetWidth;
+    cal.classList.add('anim');
+    setTimeout(function(){cal.classList.remove('anim');},420);
+  }
+}
+async function loadMonth(keepDay){
+  if(S.loading)return;
+  S.loading=true;
+  try{
+    var m=await api('/calendar?year='+S.year+'&month='+S.month);
+    S.monthData=m;
+    if(!keepDay || !S.selected){
+      S.selected=(m.today && m.today.slice(0,7)===m.year+'-'+pad2(m.month))?m.today:ymd(m.year,m.month,1);
+    }
+    if(!S.selected || S.selected.slice(0,7)!==m.year+'-'+pad2(m.month)){
+      S.selected=(m.today && m.today.slice(0,7)===m.year+'-'+pad2(m.month))?m.today:ymd(m.year,m.month,1);
+    }
+    renderStats();
+    await openDay(S.selected,true,true);
+  }catch(e){toast(e.message||'加载日历失败',true);$('#cal').innerHTML='<div class="empty">'+esc(e.message||'加载失败')+'</div>';}
+  finally{S.loading=false;}
+}
+function wordTag(w,wrong){
+  var t=w.translation?String(w.translation).split(/\s*\/\s*/).slice(0,2).join('; '):'';
+  return '<span class="wtag'+(wrong?' wtag--wrong':'')+'" title="'+escAttr(t)+'">'+esc(w.word||'')+(t?'<small>'+esc(t.slice(0,26))+'</small>':'')+'</span>';
+}
+function renderDetail(){
+  var box=$('#detail'),d=S.dayData;
+  if(!d){box.innerHTML='<div class="empty">选择一天查看学习详情</div>';return;}
+  var t=d.totals||{};
+  var acts=d.activities||[];
+  var wl=(d.word_learned||[]).slice(),wr=(d.word_reviewed||[]).slice(),gl=(d.grammar_learned||[]).slice(),gs=(d.grammar_sessions||[]).slice(),ws=(d.word_sessions||[]).slice();
+  acts.forEach(function(a){
+    if(a.kind==='word_learned')wl.push({word:a.title,translation:langName(a.language)+' · '+(a.detail||'新学单词'),learned_at:a.created_at});
+    else if(a.kind==='word_reviewed'||a.kind==='word_wrong')wr.push({word:a.title,result:a.kind==='word_wrong'?'wrong':'good',translation:langName(a.language)+' · '+(a.detail||'单词复习'),created_at:a.created_at});
+    else if(a.kind==='grammar_learned')gl.push({title:a.title,book_name:langName(a.language)+' · '+(a.detail||'语法学习'),category:a.module,learned_at:a.created_at});
+    else if(a.kind==='practice_session')gs.push({total:1,correct_cnt:1,_label:activityLabel(a),_lang:langName(a.language),_detail:(a.detail||'')+(a.duration_ms?' · '+Math.max(1,Math.round(a.duration_ms/60000))+' 分钟':'')});
+  });
+  var extraActs=acts.filter(function(a){return !/^(word_|grammar_|practice_session)/.test(a.kind);});
+  var langBadges=(d.languages||[]).map(function(c){return '<span class="b b--g" style="margin-left:6px" title="当日学习语种">'+esc(langName(c))+'</span>';}).join('');
+  var h='<div class="detail__head"><div><h2>'+esc(d.date)+' <span style="font-size:12px;font-weight:600;color:var(--ink-4)">'+weekdayLabel(d.date)+'</span></h2><span>'+(d.date===(S.monthData?S.monthData.today:todayStr())?'今天':'自然日记录')+langBadges+'</span></div></div>';
+  h+='<div class="dgrid">'+
+    '<div class="dstat"><b>'+Number(t.words_learned||0)+'</b><span>新学单词</span></div>'+
+    '<div class="dstat"><b>'+Number(t.words_reviewed||0)+'</b><span>单词复习（错 '+(t.words_wrong||0)+'）</span></div>'+
+    '<div class="dstat"><b>'+Number(t.grammar_learned||0)+'</b><span>语法/音标学习</span></div>'+
+    '<div class="dstat"><b>'+Number(t.sessions||0)+'</b><span>练习会话'+(t.study_minutes?' · '+t.study_minutes+' 分钟':'')+'</span></div>'+
+    '</div>';
+  h+='<div class="sect"><h3>新学单词 <span>'+wl.length+' 个</span></h3>'+(wl.length?'<div class="wlist">'+wl.map(function(w){return wordTag(w,false);}).join('')+'</div>':'<div class="empty">这一天还没有新学单词记录。</div>')+'</div>';
+  if(wr.length)h+='<div class="sect"><h3>单词复习记录 <span>'+wr.length+' 条</span></h3><div class="wlist">'+wr.map(function(w){return wordTag(w,String(w.result||'')==='wrong');}).join('')+'</div></div>';
+  if(gl.length)h+='<div class="sect"><h3>语法 / 音标学习 <span>'+gl.length+' 个</span></h3><div class="wlist">'+gl.map(function(g){return '<span class="wtag">'+esc(g.title||'')+'<small>'+esc(g.book_name||g.category||'')+'</small></span>';}).join('')+'</div></div>';
+  if(ws.length||gs.length){
+    h+='<div class="sect"><h3>练习会话 <span>'+(ws.length+gs.length)+' 次</span></h3><div class="wlist">';
+    ws.forEach(function(s){h+='<span class="wtag">'+esc(s.label||s.kind||'单词练习')+'<small>'+Number(s.total||0)+' 题 · 错 '+Number(s.wrong||0)+'</small></span>';});
+    gs.forEach(function(s){h+='<span class="wtag">'+esc(s._lang?s._lang+' · '+s._label:'语法练习')+'<small>'+esc(s._detail||(Number(s.total||0)+' 题 · 对 '+Number(s.correct_cnt||0)))+'</small></span>';});
+    h+='</div></div>';
+  }
+  if(extraActs.length){
+    h+='<div class="sect"><h3>阅读与拓展记录 <span>英语与日语共用同一日历</span></h3><div class="wlist">';
+    extraActs.forEach(function(a){
+      var extra=activityExtra(a), detail=a.detail||'';
+      h+='<span class="wtag"><small style="margin-right:6px">'+esc(langName(a.language))+' · '+esc(activityLabel(a))+'</small>'+esc(a.title||'')+(detail?'<small>'+esc(detail)+(extra?' · '+esc(extra):'')+'</small>':(extra?'<small>'+esc(extra)+'</small>':''))+'</span>';
+    });
+    h+='</div></div>';
+  }
+  h+='<div class="sect"><h3>学习笔记 <span>随手记下今天的收获或困惑</span></h3>'+
+    '<textarea class="notearea" id="noteArea" maxlength="2000" placeholder="今天哪些词容易混？哪个语法点没吃透？明天想复习什么？">'+esc((d.note&&d.note.content)||'')+'</textarea>'+
+    '<div class="noteacts"><span class="notehint">最多 2000 字'+(d.note&&d.note.updated_at?' · 上次保存 '+esc(String(d.note.updated_at).slice(5,16)):'')+'</span><button type="button" class="savebtn" id="saveNoteBtn">保存笔记</button></div></div>';
+  box.innerHTML=h;
+  box.classList.remove('anim');
+  void box.offsetWidth;
+  box.classList.add('anim');
+  var ta=$('#noteArea');
+  if(ta)ta.addEventListener('input',function(){S.noteDirty=true;});
+}
+async function openDay(dateStr,force,animateCal){
+  if(!force && S.noteDirty){ if(!window.confirm('当前笔记还没保存，切换日期会丢失，继续吗？'))return; }
+  S.selected=dateStr;S.noteDirty=false;
+  renderCal(animateCal);
+  try{
+    var d=await api('/day?date='+encodeURIComponent(dateStr));
+    S.dayData=d;
+    renderDetail();
+  }catch(e){toast(e.message||'加载当天记录失败',true);}
+}
+async function saveNote(){
+  var ta=$('#noteArea');if(!ta||!S.selected)return;
+  var btn=$('#saveNoteBtn');if(btn){btn.disabled=true;btn.textContent='保存中…';}
+  try{
+    var r=await api('/note',{method:'PUT',body:{date:S.selected,content:ta.value}});
+    S.noteDirty=false;
+    if(S.dayData && S.dayData.note){S.dayData.note=(r&&r.note)||S.dayData.note;}
+    toast('笔记已保存');
+    if(S.monthData){
+      var dd=(S.monthData.days||[]).find(function(x){return x.date===S.selected;});
+      if(dd){dd.has_note=!!(ta.value||'').trim();dd.note_preview=(ta.value||'').trim().replace(/\n/g,' ').slice(0,48);}
+      renderCal();
+    }
+    renderDetail();
+  }catch(e){toast(e.message||'保存失败',true);}
+  finally{if(btn){btn.disabled=false;btn.textContent='保存笔记';}}
+}
+function shiftMonth(delta){
+  if(S.noteDirty && !window.confirm('当前笔记还没保存，切换月份会丢失，继续吗？'))return;
+  S.noteDirty=false;
+  var m=S.month+delta,y=S.year;
+  if(m<1){m=12;y--;}else if(m>12){m=1;y++;}
+  S.year=y;S.month=m;S.selected='';
+  loadMonth(false);
+}
+function boot(){
+  applyTheme();
+  var t=todayStr().split('-');
+  S.year=Number(t[0]);S.month=Number(t[1]);
+  $('#prevMonth').addEventListener('click',function(){shiftMonth(-1);});
+  $('#nextMonth').addEventListener('click',function(){shiftMonth(1);});
+  $('#todayBtn').addEventListener('click',function(){
+    if(S.noteDirty && !window.confirm('当前笔记还没保存，回到今天会丢失，继续吗？'))return;
+    var p=todayStr().split('-');S.year=Number(p[0]);S.month=Number(p[1]);S.selected=todayStr();S.noteDirty=false;loadMonth(true);
+  });
+  $('#cal').addEventListener('click',function(ev){
+    var c=ev.target.closest('.cell[data-date]');if(!c)return;openDay(c.dataset.date,false);
+  });
+  $('#detail').addEventListener('click',function(ev){
+    if(ev.target.closest('#saveNoteBtn'))saveNote();
+  });
+  $('#themeBtn').addEventListener('click',function(){
+    var cur;
+    if(window.DSShared&&typeof window.DSShared.get==='function')cur=window.DSShared.get().theme==='dark'?'light':'dark';
+    else cur=localStorage.getItem(LS_THEME)==='dark'?'light':'dark';
+    if(window.DSShared&&typeof window.DSShared.save==='function')window.DSShared.save({theme:cur});
+    else{try{localStorage.setItem(LS_THEME,cur);}catch(e){}}
+    applyTheme();
+  });
+  window.addEventListener('ds-shared-change',function(ev){
+    if(ev&&ev.detail&&ev.detail.kind==='theme')applyTheme();
+  });
+  $('#menuBtn').addEventListener('click',function(){$('#app').classList.toggle('side-off');});
+  $('#sideClose').addEventListener('click',function(){$('#app').classList.add('side-off');});
+  loadMonth(false);
+}
+boot();
+})();
+</script>
+<script src="/static/framework/calendar-i18n.js"></script>
+<script src="/static/framework/calendar-app.js?v=20261218-r21b"></script>
+<script src="/static/framework/course-catalog.js?v=20261219-r29"></script>
+<script src="/static/framework/language-switch.js?v=20261218-r14"></script>
+</body>
+</html>

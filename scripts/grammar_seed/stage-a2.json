@@ -1,0 +1,839 @@
+{
+  "book": {
+    "id": "stage-a2",
+    "name": "CEFR A2 · 基础进阶语法",
+    "kind": "stage",
+    "level": "A2",
+    "description": "CEFR A2 进阶级语法 12 讲：过去进行时、现在完成时与现在完成进行时、将来表达、used to、比较级进阶、情态动词推测与建议、条件句、不定式与动名词、被动语态，每讲配选择、填空、排序练习。原创学习草稿，待独立人工审校。",
+    "sort": 5
+  },
+  "topics": [
+    {
+      "slug": "a2-past-continuous",
+      "title": "过去进行时",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A2",
+      "summary": "表示过去某一时刻或某一段时间正在进行的动作，结构为 was/were + 动词-ing。",
+      "symbol": "",
+      "section": "Unit 1 · 过去进行时与现在完成时",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "过去进行时用来描述过去某个时刻正在发生的动作，或过去某一段时间内持续进行的动作。它强调动作的“进行过程”，而不是动作已经完成。\n• 基本结构：主语 + was/were + 动词-ing。\n• 常见时间状语：at eight last night, at this time yesterday, from seven to nine yesterday evening，以及 when/while 引导的时间状语从句。\n• 常用来设定故事背景：The sun was shining and the birds were singing.\n• 表示两个动作同时进行：While I was cooking, my brother was doing his homework."
+          },
+          {
+            "type": "table",
+            "head": ["句式", "结构", "例句"],
+            "rows": [
+              ["肯定句", "主语 + was/were + 动词-ing", "She was reading at nine last night."],
+              ["否定句", "主语 + wasn't/weren't + 动词-ing", "They weren't playing football then."],
+              ["一般疑问句", "Was/Were + 主语 + 动词-ing…?", "Were you sleeping at eleven?"],
+              ["特殊疑问句", "疑问词 + was/were + 主语 + 动词-ing…?", "What were you doing at noon?"],
+              ["when 从句", "when + 一般过去时（短暂动作）", "I was taking a shower when the phone rang."],
+              ["while 从句", "while + 过去进行时（持续动作）", "While we were having dinner, the lights went out."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I was doing my homework at eight last night.", "zh": "昨晚八点我正在做作业。"},
+              {"en": "They were playing basketball when it began to rain.", "zh": "开始下雨时他们正在打篮球。"},
+              {"en": "While my mother was cooking, my father was cleaning the car.", "zh": "妈妈做饭的时候，爸爸正在洗车。"},
+              {"en": "What were you doing at this time yesterday?", "zh": "昨天这个时候你在做什么？"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "when 常引导突然发生的短暂动作，用一般过去时；while 常引导正在持续的动作用过去进行时。表示状态、感受的静态动词（like, know, want, have 表示“拥有”时）一般不用进行时，例如要说 I knew the answer，而不是 I was knowing the answer。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "I ___ my homework when my friend called me.",
+          "options": ["did", "do", "was doing", "am doing"],
+          "answer": [2],
+          "analysis": "when 从句中 called 表示过去突然发生的动作，主句表示当时正在进行的动作，用过去进行时 was doing。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "While my mother ___ (cook), my father was watching TV.",
+          "options": [],
+          "answer": ["was cooking"],
+          "analysis": "While 引导持续的背景动作，主语 my mother 是第三人称单数，用 was + cooking。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["Tom", "was", "the piano", "at eight", "playing", "last night"],
+          "answer": [0, 1, 4, 2, 3, 5],
+          "analysis": "主语 Tom 后接 was playing 构成过去进行时，the piano 作宾语，时间状语 at eight last night 放句末。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-present-perfect",
+      "title": "现在完成时：经历与结果",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A2",
+      "summary": "表示过去发生的动作对现在造成的影响或结果，以及到现在为止的经历，结构为 have/has + 过去分词。",
+      "symbol": "",
+      "section": "Unit 1 · 过去进行时与现在完成时",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "现在完成时把过去和现在联系起来：动作虽然发生在过去，但说话人关心的是它现在的结果，或者把它看作到目前为止的经历。\n• 结构：主语 + have/has + 动词过去分词。主语为 he/she/it 或单数名词时用 has。\n• 表示经历：常与 ever, never, before, once, twice, several times 连用。\n• 表示结果：常与 just（刚刚）, already（已经，用于肯定句）, yet（还，用于否定句和疑问句）连用。\n• 表示持续：常与 for + 时间段、since + 时间点连用。"
+          },
+          {
+            "type": "table",
+            "head": ["用法", "常见标志词", "例句"],
+            "rows": [
+              ["过去的经历", "ever, never, before, twice", "Have you ever been to Shanghai?"],
+              ["刚刚完成的结果", "just", "The train has just left."],
+              ["已经完成", "already", "I have already finished my homework."],
+              ["尚未完成", "yet（否定句/疑问句）", "She hasn't come back yet. / Has he arrived yet?"],
+              ["持续到现在", "for, since, so far", "We have lived here for six years."],
+              ["形式对照", "have/has + 过去分词", "I have seen it. / He has seen it."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I have never seen such a beautiful sunset.", "zh": "我从未见过如此美丽的日落。"},
+              {"en": "She has already mailed the letter.", "zh": "她已经把信寄出去了。"},
+              {"en": "Have you ever tried Japanese food?", "zh": "你曾经尝过日本料理吗？"},
+              {"en": "The bus has just left, so we have to wait for the next one.", "zh": "公交车刚刚开走，所以我们得等下一班。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "already 一般用于肯定句，yet 用于否定句和疑问句；never 本身表示否定，不要再加 not。have been to 表示“去过某地（现在已经回来）”，have gone to 表示“去了某地（现在不在这里）”，注意区分。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "Have you ever ___ to Beijing?",
+          "options": ["go", "went", "been", "being"],
+          "answer": [2],
+          "analysis": "Have you ever been to…? 表示“你曾经去过……吗”，表示经历用 have been to；went 是过去式，不能用在 have 后。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She has ___ (finish) her homework already.",
+          "options": [],
+          "answer": ["finished"],
+          "analysis": "has 后接过去分词构成现在完成时，finish 的过去分词是 finished。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["has", "She", "finished", "already", "her homework"],
+          "answer": [1, 0, 3, 2, 4],
+          "analysis": "主语 She 后用 has finished 构成现在完成时，already 位于 has 与过去分词 finished 之间，her homework 作 finished 的宾语。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-present-perfect-vs-past",
+      "title": "一般过去时与现在完成时",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A2",
+      "summary": "一般过去时强调过去某个时间发生的动作，与明确的过去时间连用；现在完成时强调对现在的影响或至今的经历，不与明确的过去时间连用。",
+      "symbol": "",
+      "section": "Unit 1 · 过去进行时与现在完成时",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "一般过去时和现在完成时都可以表示“过去发生的事”，但侧重点不同。\n• 一般过去时站在“过去”的角度叙述，常与 yesterday, last week, in 2018, two days ago, when I was a child 等明确的过去时间连用。\n• 现在完成时站在“现在”的角度回顾，强调过去的动作对现在造成的影响，或到目前为止的经历，常与 already, just, yet, ever, never, since, for, so far 连用。\n• 对比：I lost my key yesterday.（只陈述昨天丢了钥匙这件事）/ I have lost my key.（强调现在钥匙丢了，进不了门。）\n• 询问“发生在过去的某个具体时间”用一般过去时：When did you buy this bike? 不能说 When have you bought this bike?"
+          },
+          {
+            "type": "table",
+            "head": ["对比项", "一般过去时", "现在完成时"],
+            "rows": [
+              ["关注点", "过去某个时间发生的动作或状态", "过去动作对现在的影响或至今的经历"],
+              ["时间状语", "yesterday, last night, in 2020, ago", "already, yet, just, ever, never, so far"],
+              ["句式", "did / didn't + 动词原形；was/were", "have/has + 过去分词"],
+              ["例句", "I visited Hangzhou last summer.", "I have visited Hangzhou three times."],
+              ["使用禁忌", "不与 already, yet, since 等连用", "不与 yesterday, last week 等明确过去时间连用"]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I watched a great film last night.", "zh": "我昨晚看了一部很棒的电影。"},
+              {"en": "I have watched that film twice.", "zh": "那部电影我已经看了两遍了。"},
+              {"en": "He has lived in Guangzhou since 2019.", "zh": "自 2019 年以来他一直住在广州。"},
+              {"en": "We went to the beach two days ago.", "zh": "我们两天前去了海滩。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "做题时先找时间状语：出现 yesterday, last…, …ago, in 2018 等明确过去时间，通常用一般过去时；出现 since, for, already, yet, ever, never, so far 等，通常用现在完成时。另外，have been to 强调经历，have gone to 强调人已去未归，别混淆。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "My family ___ the Great Wall last summer.",
+          "options": ["have visited", "has visited", "visited", "visit"],
+          "answer": [2],
+          "analysis": "last summer 是明确的过去时间，用一般过去时 visited，不用现在完成时。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "He has ___ (live) in London for ten years, and he still lives there.",
+          "options": [],
+          "answer": ["lived"],
+          "analysis": "for ten years 表示持续到现在，且后半句说明他现在仍住在那里，用现在完成时 has lived；空格前已有 has，填过去分词 lived。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["I", "have", "seen", "that film", "already"],
+          "answer": [0, 1, 4, 2, 3],
+          "analysis": "现在完成时结构 have + 过去分词 seen，already 放在 have 与 seen 之间，that film 作宾语，句意为“那部电影我已经看过了”。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-present-perfect-continuous",
+      "title": "现在完成进行时",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A2",
+      "summary": "表示从过去开始一直持续到现在的动作，并可能继续下去，强调动作的持续过程，结构为 have/has been + 动词-ing。",
+      "symbol": "",
+      "section": "Unit 2 · 完成时对比与完成进行时",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "现在完成进行时表示一个动作从过去开始，一直持续到现在，而且往往还在继续；它比现在完成时更强调动作的“持续性”和“未完成感”。\n• 结构：主语 + have/has been + 动词-ing。\n• 常与 for + 时间段、since + 时间点、all day, all morning, how long 连用。\n• 与现在完成时的区别：I have read the book.（书已经读完了，强调结果）/ I have been reading the book.（一直在读这本书，可能还没读完，强调过程）。\n• 也可以表示近期反复发生、一直持续的动作：It has been raining all week.（整个星期都在下雨，到现在还没停。）"
+          },
+          {
+            "type": "table",
+            "head": ["句式", "结构", "例句"],
+            "rows": [
+              ["肯定句", "主语 + have/has been + 动词-ing", "She has been waiting for an hour."],
+              ["否定句", "主语 + haven't/hasn't been + 动词-ing", "I haven't been sleeping well recently."],
+              ["一般疑问句", "Have/Has + 主语 + been + 动词-ing…?", "Have you been studying all morning?"],
+              ["特殊疑问句", "疑问词 + have/has + 主语 + been + 动词-ing…?", "How long have you been learning English?"],
+              ["对比：强调结果", "have/has + 过去分词", "I have washed the car."],
+              ["对比：强调持续", "have/has been + 动词-ing", "I have been washing the car."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I have been waiting for the bus for twenty minutes.", "zh": "我已经等公交车等了二十分钟了。"},
+              {"en": "She has been learning Chinese since she was ten.", "zh": "她从十岁起就一直在学中文。"},
+              {"en": "You look tired. Have you been working all day?", "zh": "你看起来很累，你是不是工作了一整天？"},
+              {"en": "My eyes are red because I have been cutting onions.", "zh": "我眼睛发红是因为我一直在切洋葱。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "现在完成进行时不能与表示次数、数量的词连用，例如不能说 I have been reading the book three times，应说 I have read the book three times。静态动词（know, like, believe, belong 等）通常不用进行时，要用现在完成时：I have known him for years."
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "How long ___ you been waiting here?",
+          "options": ["have", "has", "did", "were"],
+          "answer": [0],
+          "analysis": "现在完成进行时的疑问句为 Have/Has + 主语 + been + 动词-ing，主语是 you，用 have。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "It ___ (rain) since this morning, and it still hasn't stopped.",
+          "options": [],
+          "answer": ["has been raining"],
+          "analysis": "since this morning 表示从过去持续到现在，且雨还在下，强调持续过程，用 has been raining。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["been", "studying", "She", "for two hours", "has"],
+          "answer": [2, 4, 0, 1, 3],
+          "analysis": "现在完成进行时结构为 has been studying，主语 She 用 has，for two hours 表示持续时间，放在句末。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-will-going-to",
+      "title": "will 与 be going to",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A2",
+      "summary": "will 常用于说话时临时决定、预测和承诺；be going to 常用于早已计划好的打算或有明显迹象的预测。",
+      "symbol": "",
+      "section": "Unit 3 · 将来表达与过去习惯",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "will 和 be going to 都可以表示将来，但使用场合不同。\n• will + 动词原形：说话时临时做出的决定（I'll answer the phone.）；基于个人看法或经验的预测（I think it will be a nice day.）；承诺、提议和请求（I'll help you. / Will you open the window?）。\n• be going to + 动词原形：说话之前已经计划或打算好的事（We are going to visit our grandparents next week.）；根据眼前明显的迹象做出的预测（Look at those clouds. It's going to rain.）。\n• 注意：be 动词要根据主语变为 am/is/are；否定形式为 won't 和 be not going to。"
+          },
+          {
+            "type": "table",
+            "head": ["用法", "will", "be going to"],
+            "rows": [
+              ["临时决定", "The phone is ringing. I'll get it.", "一般不用于说话时的临时决定"],
+              ["已有计划", "一般不用于早已计划好的事", "We are going to have a party this weekend."],
+              ["预测：主观看法", "I think it will be fine tomorrow.", "—"],
+              ["预测：有眼前迹象", "—", "Look at the dark clouds. It's going to rain."],
+              ["承诺/提供帮助", "Don't worry. I'll help you.", "较少用于现场承诺"],
+              ["否定形式", "won't + 动词原形", "am/is/are not going to + 动词原形"],
+              ["疑问形式", "Will + 主语 + 动词原形…?", "Am/Is/Are + 主语 + going to + 动词原形…?"]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I'm going to study abroad next year. I have already applied.", "zh": "我打算明年出国留学，我已经申请了。"},
+              {"en": "The phone is ringing. I'll answer it.", "zh": "电话响了，我去接。"},
+              {"en": "Look at those black clouds. It's going to rain.", "zh": "看那些乌云，要下雨了。"},
+              {"en": "I don't think she will agree to this plan.", "zh": "我认为她不会同意这个计划。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "判断的关键是“决定是什么时候做出的”：说话的同时才决定用 will；说话之前已经想好、计划好用 be going to。表示预测时，有眼前证据用 be going to，凭主观判断用 will。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "Look at those dark clouds! It ___ rain.",
+          "options": ["will", "is going to", "is", "would"],
+          "answer": [1],
+          "analysis": "看到乌云是眼前明显的迹象，表示有根据的预测用 is going to。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "The phone is ringing. I ___ (answer) it.",
+          "options": [],
+          "answer": ["will answer"],
+          "analysis": "说话时听到电话响才临时决定去接，用 will + 动词原形，即 will answer。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["going", "We", "to", "are", "visit", "our grandparents", "next week"],
+          "answer": [1, 3, 0, 2, 4, 5, 6],
+          "analysis": "be going to 表示事先计划好的打算：We are going to visit…；next week 是将来时间状语，置于句末。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-used-to",
+      "title": "used to：过去的习惯与状态",
+      "kind": "grammar",
+      "category": "时态",
+      "level": "A2",
+      "summary": "used to + 动词原形表示过去经常发生的动作或过去存在的状态，现在已不再如此。",
+      "symbol": "",
+      "section": "Unit 3 · 将来表达与过去习惯",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "used to 用来描述过去的习惯或状态，含有“现在不再这样了”的意思。\n• 结构：主语 + used to + 动词原形。used to 没有人称变化，所有人称都用 used to。\n• 表示过去的习惯：I used to play the piano after school.（现在不弹了。）\n• 表示过去的状态：There used to be a small shop here.（现在没有了。）She used to be very shy.（现在不害羞了。）\n• 否定形式：didn't use to + 动词原形（口语中也可用 used not to）；疑问形式：Did + 主语 + use to + 动词原形…?"
+          },
+          {
+            "type": "table",
+            "head": ["句式", "结构", "例句"],
+            "rows": [
+              ["肯定句", "主语 + used to + 动词原形", "My father used to smoke."],
+              ["否定句", "主语 + didn't use to + 动词原形", "I didn't use to like coffee."],
+              ["一般疑问句", "Did + 主语 + use to + 动词原形…?", "Did you use to play football?"],
+              ["过去的状态", "There used to be…", "There used to be a cinema here."],
+              ["易混结构", "be used to + 名词/动词-ing", "She is used to getting up early."],
+              ["易混结构", "be used to do sth.", "Wood is used to make paper."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I used to walk to school, but now I ride my bike.", "zh": "我过去常步行上学，但现在我骑自行车。"},
+              {"en": "Did you use to have long hair?", "zh": "你以前留长发吗？"},
+              {"en": "There used to be a big tree in front of our house.", "zh": "我们家门前曾经有一棵大树。"},
+              {"en": "She used to be afraid of dogs, but now she has one.", "zh": "她过去怕狗，但现在她养了一只。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "used to 后接动词原形；否定和疑问借助 did 时，要写成 use to（去掉 d）。注意区分 be used to doing（习惯于做某事，to 是介词）和 be used to do（被用来做某事，被动语态），三者含义完全不同。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "My father ___ smoke, but he gave up five years ago.",
+          "options": ["used to", "use to", "is used to", "was used to"],
+          "answer": [0],
+          "analysis": "表示过去常做而现在已经不做的习惯，用 used to + 动词原形；gave up 说明现在已戒烟，不能用表示“习惯于”的 is/was used to。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "There ___ (be) a small shop here, but it closed last year.",
+          "options": [],
+          "answer": ["used to be"],
+          "analysis": "表示过去曾经存在而现在已不存在的状态，用 There used to be… 结构。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["to", "in a village", "used", "She", "live"],
+          "answer": [3, 2, 0, 4, 1],
+          "analysis": "used to 后接动词原形 live，表示过去住在村庄里而现在已经不住在那里；地点状语 in a village 放句末。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-comparatives-as-as",
+      "title": "比较级进阶与 as...as",
+      "kind": "grammar",
+      "category": "词法",
+      "level": "A2",
+      "summary": "掌握形容词、副词比较级的构成与用法，以及 as...as、not as...as、the more...the more 等比较结构。",
+      "symbol": "",
+      "section": "Unit 4 · 比较级与情态动词",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "比较级用于两者之间的比较。A1 已经学过基本的 -er/more 形式，这里进一步掌握修饰比较级、同级比较和“越……越……”结构。\n• 同级比较肯定：as + 形容词/副词原级 + as。She is as tall as her brother. 他跑得和我一样快：He runs as fast as I do.\n• 同级比较否定：not as/so + 形容词/副词原级 + as。This film is not as interesting as that one.\n• 修饰比较级：much, a lot, far, a bit, a little, even 等可以放在比较级前加强或减弱程度，不能说 very better。\n• 越……越……：the + 比较级…, the + 比较级…。The harder you work, the greater progress you will make.\n• 比较级 + and + 比较级：表示“越来越……”。It is getting warmer and warmer."
+          },
+          {
+            "type": "table",
+            "head": ["结构", "用法", "例句"],
+            "rows": [
+              ["as + 原级 + as", "两者程度相同", "She sings as beautifully as a professional singer."],
+              ["not as/so + 原级 + as", "前者不如后者", "My brother is not as tall as me."],
+              ["比较级 + than", "两者比较", "This question is easier than that one."],
+              ["much/a bit/even + 比较级", "修饰比较级的程度", "This bag is much heavier than that one."],
+              ["the + 比较级, the + 比较级", "越……就越……", "The more you practice, the better you will speak."],
+              ["比较级 + and + 比较级", "越来越……", "The weather is getting colder and colder."],
+              ["不规则变化", "good/well → better → best；bad → worse → worst；many/much → more → most；little → less → least", "Her English is better than mine."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "This box is as heavy as that one.", "zh": "这个箱子和那个一样重。"},
+              {"en": "My new bike is much lighter than my old one.", "zh": "我的新自行车比旧的轻得多。"},
+              {"en": "The more carefully you listen, the more you will understand.", "zh": "你听得越仔细，理解得就越多。"},
+              {"en": "She doesn't run as fast as her sister.", "zh": "她没有她姐姐跑得快。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "as...as 中间必须用形容词或副词的原级，不能用比较级；修饰比较级要用 much, a bit, even 等，不能用 very。修饰动词时要用副词比较级：more carefully，而不是 more careful。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "She speaks English as ___ as her teacher.",
+          "options": ["good", "well", "better", "best"],
+          "answer": [1],
+          "analysis": "as…as 中间用副词原级，修饰动词 speaks 要用副词 well；good 是形容词，better/best 不是原级。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "This question is much ___ (easy) than the last one.",
+          "options": [],
+          "answer": ["easier"],
+          "analysis": "much 修饰比较级，easy 变 y 为 i 加 -er，得到 easier。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["bag", "This", "much", "is", "heavier", "than that one"],
+          "answer": [1, 0, 3, 2, 4, 5],
+          "analysis": "This bag is much heavier than that one 中，much 修饰比较级 heavier，than 引出比较对象 that one（相当于 that bag），避免重复名词。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-modals",
+      "title": "情态动词：推测与建议",
+      "kind": "grammar",
+      "category": "词法",
+      "level": "A2",
+      "summary": "用 must、might、could 对现在进行推测，用 should、ought to、had better 提出建议或表达义务。",
+      "symbol": "",
+      "section": "Unit 4 · 比较级与情态动词",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "情态动词本身不随人称变化，后面接动词原形。本讲聚焦两类常见用法：推测和建议。\n• 推测（肯定）：must 表示“一定”，语气最强，通常用于肯定句；might/could 表示“可能”，语气较弱，could 比 might 更不确定。The light is on. He must be at home. / She might be busy now. / It could rain this afternoon.\n• 推测（否定）：can't 表示“不可能”，而不是 mustn't。That can't be true. 不可能是真的。\n• 建议：should / ought to + 动词原形，表示“应该”，语气较委婉；had better + 动词原形，表示“最好”，语气更强，含有警告意味，否定形式为 had better not。\n• 义务：must 表示说话人主观认为“必须”；have to 强调外界要求“不得不”。"
+          },
+          {
+            "type": "table",
+            "head": ["情态动词", "含义", "例句"],
+            "rows": [
+              ["must（肯定推测）", "一定、肯定", "He must be at home now. The light is on."],
+              ["might / could", "可能（把握较小）", "She might be busy now."],
+              ["can't", "不可能", "That can't be true."],
+              ["should / ought to", "应该（建议）", "You should see a doctor."],
+              ["had better", "最好（语气更强）", "You had better not stay up late."],
+              ["must vs have to", "主观必须 vs 客观不得不", "I must finish it today. / I have to wear a uniform at school."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "The light is on, so she must be at home.", "zh": "灯亮着，所以她一定在家。"},
+              {"en": "He might be late because of the heavy traffic.", "zh": "由于交通拥堵，他可能会迟到。"},
+              {"en": "You should apologize to her right now.", "zh": "你现在应该向她道歉。"},
+              {"en": "You had better not go out in such heavy rain.", "zh": "下这么大的雨，你最好别出去。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "must 表示肯定推测时只用于肯定句；否定推测“不可能”要用 can't，不能用 mustn't（mustn't 表示“禁止”）。had better 的否定形式是在 better 后加 not：had better not do，而不是 had not better do。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "— Whose bag is this? — It ___ be Lucy's. Her name is on it.",
+          "options": ["must", "can't", "might", "should"],
+          "answer": [0],
+          "analysis": "包上有 Lucy 的名字，语气非常肯定的推测用 must，表示“一定是”。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "You look tired. You ___ (should / take) a break.",
+          "options": [],
+          "answer": ["should take"],
+          "analysis": "向对方提出建议用 should + 动词原形，因此填 should take。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["must", "She", "at home", "be", "because", "the light", "is on"],
+          "answer": [1, 0, 3, 2, 4, 5, 6],
+          "analysis": "must be 表示对现在的肯定推测“一定在”；because 引导原因状语从句，陈述理由 the light is on。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-first-conditional",
+      "title": "第一条件句",
+      "kind": "grammar",
+      "category": "句型",
+      "level": "A2",
+      "summary": "表示将来可能发生的情况及其结果，结构为 if + 一般现在时，主句用 will/can/must 等 + 动词原形。",
+      "symbol": "",
+      "section": "Unit 5 · 条件句",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "第一条件句用来谈论将来可能发生的事，以及在这种条件下会出现的结果。\n• 结构：If + 主语 + 一般现在时，主语 + will/can/may/must + 动词原形。\n• “主将从现”：if 从句用一般现在时表示将来，主句用一般将来时，不能写成 If it will rain…。\n• 当主句表示普遍真理或习惯性结果时，也可以用一般现在时：If you heat ice, it melts.\n• if 从句可以放在句首或句末；放在句首时，通常用逗号与主句隔开。\n• 从句主语是第三人称单数时，动词别忘了加 -s/-es：If she comes, I will tell her."
+          },
+          {
+            "type": "table",
+            "head": ["位置", "结构", "例句"],
+            "rows": [
+              ["if 从句在前", "If + 一般现在时, + 主语 + will + 动词原形", "If it rains tomorrow, we will stay at home."],
+              ["主句在前", "主语 + will + 动词原形 + if + 一般现在时", "We will stay at home if it rains tomorrow."],
+              ["用情态动词", "主句可用 can/may/must 等", "If you finish early, you can go home."],
+              ["否定形式", "if 从句用 don't/doesn't + 动词原形", "If you don't hurry, you will miss the bus."],
+              ["祈使句主句", "主句可用祈使句", "If you see Tom, tell him to call me."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "If it is sunny tomorrow, we will go hiking.", "zh": "如果明天天晴，我们就去徒步。"},
+              {"en": "You will pass the exam if you study hard.", "zh": "如果你努力学习，就会通过考试。"},
+              {"en": "If you don't wear a coat, you may catch a cold.", "zh": "如果你不穿外套，可能会感冒。"},
+              {"en": "If you see Jack, please tell him the news.", "zh": "如果你见到杰克，请把这个消息告诉他。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "if 从句表示将来时，用一般现在时代替一般将来时（主将从现）；但 if 还可以表示“是否”，引导宾语从句时该用什么时态就用什么时态，例如 I don't know if it will rain tomorrow，这里的 will 不能省。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "If it ___ tomorrow, we will stay at home.",
+          "options": ["rains", "will rain", "rained", "is raining"],
+          "answer": [0],
+          "analysis": "第一条件句遵循“主将从现”，if 从句用一般现在时表示将来，主语 it 是第三人称单数，用 rains。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "If you don't hurry, you ___ (miss) the train.",
+          "options": [],
+          "answer": ["will miss"],
+          "analysis": "主句表示将来可能出现的结果，用 will + 动词原形，if 从句用一般现在时 don't hurry。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["if", "We", "will", "go", "it", "doesn't", "rain", "for a picnic"],
+          "answer": [1, 2, 3, 7, 0, 4, 5, 6],
+          "analysis": "主句 We will go for a picnic 用一般将来时，if 引导的条件从句用一般现在时 doesn't rain，从句放在主句之后不用逗号。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-second-conditional",
+      "title": "第二条件句",
+      "kind": "grammar",
+      "category": "句型",
+      "level": "A2",
+      "summary": "表示与现在事实相反的假设或发生的可能性很小的假设，结构为 if + 一般过去时，主句用 would/could/might + 动词原形。",
+      "symbol": "",
+      "section": "Unit 5 · 条件句",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "第二条件句用来谈论现在或将来不太可能实现、甚至与现实相反的假设，常带有“想象、虚拟”的色彩。\n• 结构：If + 主语 + 一般过去时，主语 + would/could/might + 动词原形。\n• 与现在事实相反：If I had a million dollars, I would travel around the world.（事实上我没有一百万美元。）\n• 与将来可能相反：If it snowed tomorrow, we would build a snowman.（明天下雪的可能性很小。）\n• be 动词在虚拟条件句中通常用 were，尤其是 If I were you… 这一固定表达：If I were you, I would accept the offer.\n• 主句中的 would 可以换成 could（能够）或 might（可能），表达不同的情态含义。"
+          },
+          {
+            "type": "table",
+            "head": ["用法", "从句", "主句", "例句"],
+            "rows": [
+              ["与现在相反", "一般过去时（be 常用 were）", "would + 动词原形", "If I knew her number, I would call her."],
+              ["与将来相反（可能性小）", "一般过去时（be 常用 were）", "would + 动词原形", "If I won the lottery, I would buy a house."],
+              ["提出建议", "If I were you", "would + 动词原形", "If I were you, I would say sorry to her."],
+              ["主句用 could/might", "一般过去时", "could/might + 动词原形", "If you tried again, you might succeed."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "If I had more free time, I would learn to play the guitar.", "zh": "如果我有更多空闲时间，我就会去学弹吉他。"},
+              {"en": "If I were you, I would take the job.", "zh": "如果我是你，我会接受这份工作。"},
+              {"en": "She would help us if she were here.", "zh": "如果她在这里，她会帮助我们的。"},
+              {"en": "If we lived near the sea, we could swim every day.", "zh": "如果我们住在海边，就能每天游泳了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "第二条件句中，if 从句用一般过去时，但表示的是现在或将来，不是过去；主句用 would/could/might + 动词原形，不能用 will。be 动词正式表达中多用 were，特别是 If I were you。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "If I ___ you, I would say sorry to her.",
+          "options": ["am", "was", "were", "will be"],
+          "answer": [2],
+          "analysis": "第二条件句表示与现在事实相反的假设，be 动词在 If I were you 这一固定表达中规范用 were。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "If I had more money, I ___ (travel) around the world.",
+          "options": [],
+          "answer": ["would travel"],
+          "analysis": "第二条件句主句用 would + 动词原形，表示与现在事实相反的假设结果，因此填 would travel。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["knew", "If she", "the answer", "would", "tell", "she", "us"],
+          "answer": [1, 0, 2, 5, 3, 4, 6],
+          "analysis": "if 从句用一般过去时 knew 表示与现在事实相反的假设，主句用 would tell，结构为 If she knew the answer, she would tell us。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-infinitive-gerund",
+      "title": "不定式与动名词作宾语",
+      "kind": "grammar",
+      "category": "词法",
+      "level": "A2",
+      "summary": "有些动词后只接 to do，有些动词后只接 doing，还有些动词接两者但意义不同。",
+      "symbol": "",
+      "section": "Unit 6 · 动词句型与被动语态",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "一个动词后面再接另一个动词时，后一个动词要用不定式（to do）还是动名词（doing），往往由前面的动词决定，需要分类记忆。\n• 只接不定式 to do 的动词：want, hope, wish, decide, plan, agree, refuse, manage, offer, promise, learn, expect 等。\n• 只接动名词 doing 的动词：enjoy, finish, mind, practice, suggest, avoid, keep, consider, miss, give up 等。\n• 接 to do 和 doing 都可以且意义基本相同的动词：begin, start, like, love, hate（表示一般的喜好时两者皆可）。\n• 接 to do 和 doing 意义不同的动词：remember/forget to do（记得/忘记要做某事，事情还没做）与 remember/forget doing（记得/忘记做过某事，事情已做）；stop to do（停下来去做另一件事）与 stop doing（停止正在做的事）；try to do（努力做）与 try doing（尝试做）。\n• 介词后面接动词时，要用动名词：be interested in doing, thank you for helping, instead of waiting。"
+          },
+          {
+            "type": "table",
+            "head": ["动词类别", "用法", "例句"],
+            "rows": [
+              ["只接 to do", "want, decide, plan, hope, agree, refuse, promise", "She decided to buy a new bike."],
+              ["只接 doing", "enjoy, finish, mind, practice, avoid, suggest, give up", "He enjoys playing basketball."],
+              ["两者皆可，意义相近", "begin, start, like, love, hate", "It began to rain. = It began raining."],
+              ["remember / forget", "remember to do 记得去做；remember doing 记得做过", "Remember to lock the door. / I remember locking the door."],
+              ["stop", "stop to do 停下来去做；stop doing 停止做", "He stopped to have a rest. / He stopped smoking."],
+              ["try", "try to do 努力做；try doing 尝试做", "I tried to solve the problem. / Try adding some salt."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "I enjoy listening to music in my free time.", "zh": "我空闲时喜欢听音乐。"},
+              {"en": "They plan to visit the museum this weekend.", "zh": "他们计划这个周末去参观博物馆。"},
+              {"en": "Don't forget to turn off the lights before you leave.", "zh": "离开前别忘了关灯。"},
+              {"en": "He stopped smoking two years ago.", "zh": "他两年前戒烟了。"},
+              {"en": "Would you mind opening the window?", "zh": "你介意把窗户打开吗？"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "介词（in, on, at, for, of, about, without, instead of 等）后面的动词要用动名词形式，注意别和不定式符号 to 混淆：look forward to doing, be used to doing 中的 to 是介词。mind, enjoy, finish, practice 后面不能接 to do。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "Would you mind ___ the door? It's a bit cold.",
+          "options": ["close", "to close", "closing", "closed"],
+          "answer": [2],
+          "analysis": "mind 后只能接动名词作宾语，所以用 closing；Would you mind doing…? 是表示请求的常用句型。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "She decided ___ (take) a short break after lunch.",
+          "options": [],
+          "answer": ["to take"],
+          "analysis": "decide 后接不定式 to do 作宾语，所以填 to take。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["enjoys", "My brother", "basketball", "playing", "after school"],
+          "answer": [1, 0, 3, 2, 4],
+          "analysis": "enjoy 后接动名词作宾语，构成 enjoys playing basketball；主语 My brother 是第三人称单数，动词用 enjoys。",
+          "audio_text": ""
+        }
+      ]
+    },
+    {
+      "slug": "a2-passive-present-past",
+      "title": "被动语态：一般现在时与一般过去时",
+      "kind": "grammar",
+      "category": "句型",
+      "level": "A2",
+      "summary": "当主语是动作的承受者时用被动语态；本讲学习一般现在时和一般过去时的被动结构 be + 过去分词。",
+      "symbol": "",
+      "section": "Unit 6 · 动词句型与被动语态",
+      "content": {
+        "blocks": [
+          {
+            "type": "text",
+            "text": "主动句强调“谁做了某事”，被动句强调“某事被谁做了”或“某事被做了”。当动作的执行者不重要、不明确，或者需要突出动作的承受者时，常用被动语态。\n• 一般现在时被动：主语 + am/is/are + 过去分词。English is spoken in many countries.\n• 一般过去时被动：主语 + was/were + 过去分词。The bridge was built in 1998.\n• 变被动句的步骤：把主动句的宾语变成被动句的主语；把谓语动词变为 be + 过去分词，be 的时态和单复数与新主语一致；原主语如需保留，放在 by 后面。\n• 主动句：We clean the classroom every day. → 被动句：The classroom is cleaned (by us) every day.\n• 主动句：They built this school last year. → 被动句：This school was built (by them) last year."
+          },
+          {
+            "type": "table",
+            "head": ["时态", "主动语态", "被动语态", "例句"],
+            "rows": [
+              ["一般现在时（单数）", "does", "is + 过去分词", "The room is cleaned every morning."],
+              ["一般现在时（复数）", "do", "are + 过去分词", "These books are printed in China."],
+              ["一般过去时（单数）", "did", "was + 过去分词", "The letter was sent yesterday."],
+              ["一般过去时（复数）", "did", "were + 过去分词", "The trees were planted last spring."],
+              ["含情态动词（拓展）", "can/must do", "can/must be + 过去分词", "The work must be finished today."],
+              ["不规则过去分词", "—", "write → written, build → built, speak → spoken", "The book was written by Lu Xun."]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {"en": "English is spoken all over the world.", "zh": "世界各地都有人说英语。"},
+              {"en": "This bridge was built more than a hundred years ago.", "zh": "这座桥是一百多年前建造的。"},
+              {"en": "Our classroom is cleaned every day.", "zh": "我们的教室每天都被打扫。"},
+              {"en": "The window was broken by the strong wind last night.", "zh": "窗户昨晚被大风刮破了。"}
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "被动语态的 be 动词要随新主语的单复数和时态变化：单数用 is/was，复数用 are/were。只有及物动词才有被动语态，happen, take place, appear 等不及物动词没有被动形式。注意 was/were + 过去分词才是一般过去时被动，不要漏掉 be 动词。"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "type": "choice",
+          "prompt": "This bridge ___ in 1998.",
+          "options": ["builds", "built", "was built", "is building"],
+          "answer": [2],
+          "analysis": "桥是被建造的，主语 This bridge 是动作承受者，且 in 1998 是过去时间，用一般过去时被动 was built。",
+          "audio_text": ""
+        },
+        {
+          "type": "fill",
+          "prompt": "English ___ (speak) in many countries around the world.",
+          "options": [],
+          "answer": ["is spoken"],
+          "analysis": "English 与 speak 是被动关系，句子陈述现在的事实，主语是不可数名词单数，用一般现在时被动 is spoken。",
+          "audio_text": ""
+        },
+        {
+          "type": "order",
+          "prompt": "把下列词块排列成正确的句子。",
+          "options": ["sent", "yesterday", "The letter", "to London", "was"],
+          "answer": [2, 4, 0, 3, 1],
+          "analysis": "The letter 是动作承受者，作主语；一般过去时被动结构为 was + 过去分词 sent，to London 表示方向，yesterday 放句末。",
+          "audio_text": ""
+        }
+      ]
+    }
+  ]
+}
