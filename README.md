@@ -78,6 +78,12 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
 
 发布脚本以当前已提交的 `HEAD` 生成干净快照（不携带私有仓库历史、运行数据和缓存），追加提交到公开仓库 `main` 并打标签。完整流程与注意事项见 `docs/GitHub发布流程.md`。
 
+## 在线更新检测
+
+- “全局设置 → 检测更新”只读取公开仓库随正式版本发布的静态清单 `update/stable/feed.json`，不会上传学习数据，也不会自动下载或安装程序。
+- 正常通过 `main.py` / `desktop.py` 启动时，未设置环境变量会自动使用 `https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json`；可用 `DEEPSPACE_UPDATE_FEED_URL` 覆盖，显式设为空值可关闭在线检测。
+- 当前公网尚未上传官方安装包，清单 `assets` 为空，因此只展示版本与 GitHub Release 说明链接。更新清单字段、签名边界和正式发布步骤见 `docs/更新发布与备份格式规范.md` 与 `docs/GitHub发布流程.md`。
+
 ## 许可与素材
 
 - 本仓库当前未附带 `LICENSE` 文件：源码公开可见，但不代表已授予复制、修改或再分发许可；如需开源复用，请由发布方选定许可证后补充。

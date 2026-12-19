@@ -5,7 +5,7 @@
 | 用途 | GitHub 仓库 | 本地远端名 | 可见性 |
 |---|---|---|---|
 | 日常开发、测试代码、实验分支 | `htyldnr/deepspace-private` | `origin` | 私有 |
-| 正式版本发布 | `htyldnr/deepspace` | `public` | 公开 |
+| 正式版本发布、在线更新清单 | `htyldnr/deepspace` | `public` | 公开 |
 
 GitHub 同一账号下不能有两个同名的 `deepspace` 仓库，因此原私有仓库已改名为 `deepspace-private`；旧地址 `https://github.com/htyldnr/deepspace` 会自动跳转到新地址。公开仓库只保留正式版本的快照提交，不包含私有仓库的提交历史、实验分支或未发布改动。
 
@@ -21,10 +21,14 @@ git push origin HEAD
 
 ## 3. 正式发布（先私有，后公开）
 
-1. 确认测试通过、版本号已更新（`pyproject.toml` 的 `version` 与 `app/core/config.py` 的 `APP_VERSION` 保持一致更佳）。
-2. 提交并推送私有仓库：`git push origin HEAD`。
-3. 确认工作区干净（`git status` 无未提交改动）。
-4. 运行发布脚本：
+1. 确认测试通过，并同步更新版本号：`pyproject.toml` 的 `version`、`app/core/config.py` 的 `APP_VERSION`、`packaging/installer.iss` 的 `MyAppVersion`。版本号遵循 SemVer，不复用已经发布的版本号。
+2. 更新 `update/stable/feed.json`（正式版更新清单）：
+   - `latest` 必须与新版本一致，`channel` 保持 `stable`，`schema` 为 `1`。
+   - 写清 `published_at` 与 `release_notes`；`release_url` 指向本次 GitHub Release（`https://github.com/htyldnr/deepspace/releases/tag/v<版本号>`）。
+   - `assets` 只登记真实存在、已上传到公开 HTTPS 地址的安装包/便携包，并填写实际字节数与 SHA-256；还没有上传官方二进制时保持 `[]`，不要编造下载链接或哈希。
+3. 运行相关测试，提交并推送私有仓库：`git push origin HEAD`。
+4. 确认工作区干净（`git status` 无未提交改动）。
+5. 运行发布脚本：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
@@ -32,20 +36,36 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
 
 脚本做的事：
 
+- 先校验 `update/stable/feed.json` 存在、是合法 JSON，并且 `schema=1`、`channel=stable`、`latest` 等于当前版本；清单过期会拒绝发布。
 - 从本地仓库读取当前 `HEAD` 的 Git 树和对象，只发布已提交的内容（不包含工作区未提交改动，也不包含 `data/`、缓存、模型、构建产物）。
 - 在临时仓库生成一个**全新的提交**，目录树与私有仓库已测试的 `HEAD` 逐字节一致（文件内容、中文文件名、可执行位都不变）；父提交是公开仓库当前的 `main`（首次发布则没有父提交），因此公开历史里永远只有正式版本，不会带出私有仓库的历史。不经过工作区导出或压缩包解压，避免 Windows 换行符转换或中文文件名编码问题。
-- 推送提交到公开仓库 `main`，并打上 `v<版本号>` 标签。
+- 推送提交到公开仓库 `main`，并打上 `v<版本号>` 标签。在线更新清单随本次提交发布到公开仓库的 `update/stable/feed.json`。
 - 不触碰、不修改私有仓库的 `origin`。
 
-可选参数：`-DryRun` 只生成快照并报告将要发布的版本，不推送；`-Remote <名称>` 指定其他公开远端。
+可选参数：`-DryRun` 只校验并生成快照、报告将要发布的版本，不推送；`-Remote <名称>` 指定其他公开远端。
 
-## 4. 分支与提交约定
+发布后到公开仓库创建对应的 GitHub Release（标题与标签一致，正文可复制 `release_notes`），让清单里的 `release_url` 可以打开正式发布说明。若以后上传了安装包/便携包，先上传资产、核对 SHA-256 与大小，再更新清单；不要把构建产物提交进源码快照。
+
+## 4. 在线检测更新
+
+- 默认更新源定义在 `app/core/config.py` 的 `PUBLIC_UPDATE_FEED_URL`：
+  `https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json`
+- 后端启动入口 `main.py` 在初始化时调用 `apply_public_update_defaults()`，未显式设置环境变量时自动注入默认更新源。桌面入口 `desktop.py` 导入 `main.py`，因此源码运行、桌面运行和打包后的桌面进程都走同一入口，用户无需手工配置。
+- 管理员/测试仍可用环境变量覆盖：
+  - `DEEPSPACE_UPDATE_FEED_URL`：自定义 HTTPS 清单地址（离线验证可用本机回环 HTTP）。
+  - 显式设为空字符串：关闭在线检测，`/api/update/info` 返回未配置。
+  - `DEEPSPACE_UPDATE_CHANNEL`：默认 `stable`。目前公开仓库只托管 `update/stable/feed.json`；若启用 `beta`，需要同时提供对应 `channel=beta` 的清单并配置 URL。
+- 更新检测只读取公开 JSON 清单并比较语义化版本；发现新版本时显示发布日期、说明、发布说明链接和清单中真实登记的下载项。**不会自动下载、执行或安装任何文件**，目前也没有官方代码签名。
+- 当前正式清单为 v0.2.7，`assets` 为空（公网尚未上传官方安装包/便携包）；这是如实状态，不代表已具备自动升级。完整的清单字段、安全限制与升级前备份步骤见 [更新发布与备份格式规范.md](更新发布与备份格式规范.md)。
+- `raw.githubusercontent.com` 可能有数分钟缓存；刚切换正式版后重新检测即可。
+
+## 5. 分支与提交约定
 
 - 公开仓库的 `main` 只由发布脚本写入；不要直接在公开仓库的 `main` 上开发或合并测试分支。
 - 正式版本号遵循 `vMAJOR.MINOR.PATCH`；公开仓库每个 `v*` 标签对应一次正式发布。
 - 发布前确认 `.gitignore` 仍覆盖 `data/`、`.env`、`*.db`、`.venv/`、构建产物、模型/运行时和 `**/.cache/`；`seed_data/deepspace.db` 是仓库自带的干净初始库，属于例外。
 - 仓库内不得提交真实 API Key、Token、密码或用户数据；测试里的 `sk-*` 均为占位值。
 
-## 5. 许可
+## 6. 许可
 
 公开可见不等于授予开源许可。当前仓库未附带 `LICENSE` 文件；如需他人复用、修改或再分发，请先选定许可证并补充 `LICENSE`。第三方素材与模型遵循各自许可，详见 README「许可与素材」。

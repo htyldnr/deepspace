@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "channel": "stable",
+  "latest": "0.2.7",
+  "published_at": "2026-12-19T18:41:26+08:00",
+  "release_notes": "适配公开仓库的在线更新检测：应用启动后默认读取官方稳定版更新清单，无需手动配置更新源。\n本版本为发行流程适配更新，不改变学习数据格式与备份格式；更新检测仍只读取公开清单，不会自动下载或安装。",
+  "release_url": "https://github.com/htyldnr/deepspace/releases/tag/v0.2.7",
+  "required": false,
+  "assets": []
+}

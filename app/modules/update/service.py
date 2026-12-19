@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """更新元数据检测：只读取公开 feed 并比较版本，不自动下载/执行任何文件。
 
-更新源由部署者通过环境变量配置：
-- DEEPSPACE_UPDATE_FEED_URL：公开 JSON 清单 URL；未配置时返回 unconfigured。
+更新源由应用入口或部署者通过环境变量配置：
+- DEEPSPACE_UPDATE_FEED_URL：公开 JSON 清单 URL；正式入口（main.py / desktop.py）
+  在未设置时注入官方公开仓库的默认清单；显式设为空字符串可关闭检测并返回 unconfigured。
 - DEEPSPACE_UPDATE_CHANNEL：默认 stable，可选 stable/beta。
 安全约束：生产更新源必须 HTTPS（仅本机回环地址允许 HTTP 供离线测试）；
 限制重定向、响应大小与超时；严格校验清单字段、版本号、通道与 SHA-256 格式。

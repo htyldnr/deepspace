@@ -25,10 +25,14 @@ from starlette.requests import Request
 from app.core.config import (
     APP_VERSION,
     WEB_DIR,
+    apply_public_update_defaults,
     ensure_runtime_data,
     pick_free_port,
 )
 from app.core import system
+
+# 在线检测更新默认读取官方公开仓库的稳定版清单（环境变量未显式设置时）。
+apply_public_update_defaults()
 
 # 迁移前先确保数据目录与初始数据库就位（便携版首次启动会从 seed_data 复制）
 ensure_runtime_data()

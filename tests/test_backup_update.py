@@ -14,13 +14,19 @@ import os
 import sqlite3
 import tempfile
 import threading
+import tomllib
 import unittest
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from app.core.config import MIGRATIONS_DIR
+from app.core.config import (
+    APP_VERSION,
+    MIGRATIONS_DIR,
+    PUBLIC_UPDATE_FEED_URL,
+    apply_public_update_defaults,
+)
 from app.modules.learning import service as learning
 from app.modules.update import service as update
 from app.modules.update.service import FeedError, compare_versions, validate_feed
@@ -178,7 +184,7 @@ class BackupServiceTests(unittest.TestCase):
         self.assertTrue(checked["ok"])
         self.assertEqual(checked["schema"], 2)
         self.assertFalse(checked["legacy"])
-        self.assertEqual(checked["db_user_version"], 12)
+        self.assertEqual(checked["db_user_version"], learning._max_migration_version())
         self.assertFalse(checked["will_migrate"])
         self.assertEqual(
             {e["path"] for e in checked["entries"]},
@@ -226,11 +232,11 @@ class BackupServiceTests(unittest.TestCase):
         names = [b["name"] for b in inventory["backups"]]
         self.assertIn(r1["name"], names)
         self.assertTrue(any(Path(b["file"]).parent == self.external.resolve() for b in inventory["backups"]))
-        self.assertEqual(inventory["current_version"], "0.2.1")
+        self.assertEqual(inventory["current_version"], APP_VERSION)
         item = next(b for b in inventory["backups"] if b["name"] == r1["name"])
         self.assertTrue(item["valid_manifest"])
-        self.assertEqual(item["version"], "0.2.1")
-        self.assertEqual(item["db_user_version"], 12)
+        self.assertEqual(item["version"], APP_VERSION)
+        self.assertEqual(item["db_user_version"], learning._max_migration_version())
         # 非 DeepSpace 文件与子目录不进入列表
         (self.external / "other.zip").write_bytes(b"not ours")
         (self.external / "DeepSpace-dir.zip").mkdir()
@@ -357,8 +363,8 @@ class BackupServiceTests(unittest.TestCase):
 
         restored = learning.restore_backup(backup_a["name"], confirm=True)
         self.assertTrue(restored["ok"])
-        self.assertEqual(restored["db_user_version_from"], 12)
-        self.assertEqual(restored["db_user_version_to"], 12)
+        self.assertEqual(restored["db_user_version_from"], learning._max_migration_version())
+        self.assertEqual(restored["db_user_version_to"], learning._max_migration_version())
         self.assertFalse(restored["migrated"])
         self.assertTrue(Path(restored["safety_file"]).is_file())
         self.assertEqual(learning.verify_backup(Path(restored["safety_file"]).name)["ok"], True)
@@ -371,7 +377,7 @@ class BackupServiceTests(unittest.TestCase):
         con = sqlite3.connect(self.db_path)
         try:
             self.assertEqual(con.execute("PRAGMA integrity_check").fetchone()[0], "ok")
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 12)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], learning._max_migration_version())
         finally:
             con.close()
 
@@ -408,8 +414,8 @@ class BackupServiceTests(unittest.TestCase):
 
         checked = learning.verify_backup(old_zip.name)
         self.assertEqual(checked["db_user_version"], 8)
-        self.assertEqual(checked["current_supported_db_version"], 12)
-        self.assertEqual(checked["migration_preview_version"], 12)
+        self.assertEqual(checked["current_supported_db_version"], learning._max_migration_version())
+        self.assertEqual(checked["migration_preview_version"], learning._max_migration_version())
         self.assertTrue(checked["migration_checked"])
         self.assertTrue(checked["will_migrate"])
 
@@ -417,12 +423,12 @@ class BackupServiceTests(unittest.TestCase):
         self.assertTrue(restored["ok"])
         self.assertTrue(restored["migrated"])
         self.assertEqual(restored["db_user_version_from"], 8)
-        self.assertEqual(restored["db_user_version_to"], 12)
+        self.assertEqual(restored["db_user_version_to"], learning._max_migration_version())
         self.assertEqual(learning._load_raw()["learning_language"], "fr")
         self.assertEqual(learning._load_raw()["goal"], "work")
         con = sqlite3.connect(self.db_path)
         try:
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 12)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], learning._max_migration_version())
             tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             self.assertIn("learning_activity", tables)
             self.assertIn("ai_cache", tables)
@@ -471,7 +477,7 @@ class UpdateServiceTests(unittest.TestCase):
         info = update.update_info()
         self.assertFalse(info["feed_configured"])
         self.assertEqual(info["status"], "unconfigured")
-        self.assertEqual(info["current_version"], "0.2.1")
+        self.assertEqual(info["current_version"], APP_VERSION)
         self.assertFalse(info["official_signing_configured"])
         checked = update.check_update()
         self.assertEqual(checked["status"], "unconfigured")
@@ -479,6 +485,27 @@ class UpdateServiceTests(unittest.TestCase):
         self.assertFalse(checked["update_available"])
         self.assertFalse(checked["update_required"])
         self.assertEqual(checked["assets"], [])
+
+    def test_public_update_default_is_used_unless_explicitly_overridden(self):
+        self.assertNotIn(update.UPDATE_FEED_ENV, os.environ)
+        apply_public_update_defaults()
+        self.assertEqual(update._feed_url(), PUBLIC_UPDATE_FEED_URL)
+        info = update.update_info()
+        self.assertTrue(info["feed_configured"])
+        self.assertEqual(info["feed_host"], "raw.githubusercontent.com")
+        self.assertEqual(info["status"], "ok")
+
+        # An operator-provided mirror/staging URL must not be overwritten.
+        os.environ[update.UPDATE_FEED_ENV] = "https://mirror.example.invalid/feed.json"
+        apply_public_update_defaults()
+        self.assertEqual(update._feed_url(), "https://mirror.example.invalid/feed.json")
+
+        # An explicit empty value disables online checks (useful offline/admin).
+        os.environ[update.UPDATE_FEED_ENV] = ""
+        apply_public_update_defaults()
+        self.assertEqual(update._feed_url(), "")
+        self.assertFalse(update.update_info()["feed_configured"])
+        self.assertEqual(update.check_update()["status"], "unconfigured")
 
     def test_http_feed_available_required_and_up_to_date(self):
         url, handler = self._serve(valid_feed())
@@ -504,7 +531,7 @@ class UpdateServiceTests(unittest.TestCase):
         self.assertTrue(res2["update_required"])
         self.assertIn("尽快升级", res2["message"])
 
-        url3, _ = self._serve(valid_feed(latest="0.2.1", minimum_supported_version="0.2.0", release_notes=""))
+        url3, _ = self._serve(valid_feed(latest=APP_VERSION, minimum_supported_version="0.2.0", release_notes=""))
         os.environ[update.UPDATE_FEED_ENV] = url3
         res3 = update.check_update()
         self.assertEqual(res3["status"], "up_to_date")
@@ -572,6 +599,24 @@ class UpdateServiceTests(unittest.TestCase):
         self.assertEqual(compare_versions("0.10.0", "0.9.9"), 1)
         with self.assertRaises(FeedError):
             compare_versions("01.2.3", "1.2.3")
+
+
+class PublicFeedTests(unittest.TestCase):
+    def test_tracked_stable_feed_matches_app_and_pyproject_version(self):
+        root = Path(__file__).resolve().parents[1]
+        raw = json.loads((root / "update" / "stable" / "feed.json").read_text(encoding="utf-8"))
+        feed = validate_feed(raw, "stable")
+        self.assertEqual(feed["latest_version"], APP_VERSION)
+        with (root / "pyproject.toml").open("rb") as fh:
+            self.assertEqual(tomllib.load(fh)["project"]["version"], APP_VERSION)
+        self.assertEqual(
+            PUBLIC_UPDATE_FEED_URL,
+            "https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json",
+        )
+        self.assertEqual(
+            feed["release_url"],
+            f"https://github.com/htyldnr/deepspace/releases/tag/v{APP_VERSION}",
+        )
 
 
 if __name__ == "__main__":

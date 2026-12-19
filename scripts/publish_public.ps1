@@ -23,6 +23,23 @@ $VersionMatch = [regex]::Match($Pyproject, '(?m)^version\s*=\s*"([^"]+)"')
 if (!$VersionMatch.Success) { throw 'Cannot read version from pyproject.toml.' }
 $Version = $VersionMatch.Groups[1].Value
 $Tag = "v$Version"
+
+# The public update feed must point at the same version before it is exposed.
+# A human/maintainer updates the notes, release URL and assets; the script only
+# checks the release-critical basics here and never invents assets or hashes.
+$FeedPath = Join-Path $Root 'update\stable\feed.json'
+if (!(Test-Path -LiteralPath $FeedPath -PathType Leaf)) {
+  throw 'Missing public update feed: update/stable/feed.json.'
+}
+try {
+  $Feed = Get-Content -Raw -Encoding UTF8 -LiteralPath $FeedPath | ConvertFrom-Json
+} catch {
+  throw "Invalid JSON in update/stable/feed.json: $($_.Exception.Message)"
+}
+if ([int]$Feed.schema -ne 1 -or [string]$Feed.channel -ne 'stable' -or [string]$Feed.latest -ne $Version) {
+  throw "update/stable/feed.json must have schema=1, channel=stable and latest=$Version before publishing."
+}
+
 $CommitHead = (git rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or !$CommitHead) { throw 'Cannot resolve HEAD.' }
 $ExpectedTree = (git rev-parse ($CommitHead + '^{tree}')).Trim()

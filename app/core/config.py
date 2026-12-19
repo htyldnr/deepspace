@@ -17,7 +17,19 @@ import sys
 from pathlib import Path
 
 APP_NAME = "DeepSpace"
-APP_VERSION = "0.2.6"
+APP_VERSION = "0.2.7"
+
+# 官方公开仓库里的稳定版更新清单。应用入口在用户未显式设置
+# DEEPSPACE_UPDATE_FEED_URL 时注入它；显式设为空字符串可关闭在线检测，
+# 设置为本机回环地址可用于离线测试或镜像。
+PUBLIC_UPDATE_FEED_URL = (
+    "https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json"
+)
+
+
+def apply_public_update_defaults() -> None:
+    """为运行进程填入默认更新源，不覆盖管理员或测试显式设置的值。"""
+    os.environ.setdefault("DEEPSPACE_UPDATE_FEED_URL", PUBLIC_UPDATE_FEED_URL)
 
 
 def _resolve_app_root() -> Path:
