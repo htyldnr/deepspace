@@ -50,8 +50,8 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
 ## 4. 在线检测更新
 
 - 默认更新源定义在 `app/core/config.py` 的 `PUBLIC_UPDATE_FEED_URL`：
-  `https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json`
-- 官方默认源不可达（超时、连接重置、HTTP 错误或清单校验失败）时，后端按 `PUBLIC_UPDATE_FEED_MIRRORS` 顺序尝试 jsDelivr CDN 镜像读取同一清单；成功时结果 `warnings` 会提示使用了备用镜像，`feed_host` 显示实际来源。显式配置的其他 `DEEPSPACE_UPDATE_FEED_URL` 不会回退。发版更新清单后如急用镜像，可访问 `https://purge.jsdelivr.net/gh/htyldnr/deepspace@main/update/stable/feed.json` 刷新缓存。
+  `https://api.github.com/repos/htyldnr/deepspace/contents/update/stable/feed.json?ref=main`
+- 官方主源通过 `Accept: application/vnd.github.raw+json` 直接读取公开 `main` 分支中的原始 JSON；未认证调用受 GitHub API 每小时 60 次的源 IP 配额限制，不会上传任何学习数据。主源不可达（超时、连接重置、HTTP 错误或清单校验失败）时，后端按 `PUBLIC_UPDATE_FEED_MIRRORS` 顺序回退：`raw.githubusercontent.com` → `cdn.jsdelivr.net` → `fastly.jsdelivr.net`。成功时结果 `warnings` 会提示使用了备用源，`feed_host` 显示实际来源。显式配置的其他 `DEEPSPACE_UPDATE_FEED_URL` 不会回退。实测 v1.0.3 发布后 raw 在部分网络超时，jsDelivr 的 `@main` 别名（cdn 与 fastly 节点均）会继续返回旧的合法清单；旧清单会让检测误判为已是最新，所以不能用它作为主源。发版后应核对主源返回的 `latest`、`sha256`、`size` 与当前安装包一致；刷新缓存可访问 `https://purge.jsdelivr.net/gh/htyldnr/deepspace@main/update/stable/feed.json`，但返回成功不代表各镜像已刷新，且可能被限流。
 - 后端启动入口 `main.py` 在初始化时调用 `apply_public_update_defaults()`，未显式设置环境变量时自动注入默认更新源。桌面入口 `desktop.py` 导入 `main.py`，因此源码运行、桌面运行和打包后的桌面进程都走同一入口，用户无需手工配置。
 - 管理员/测试仍可用环境变量覆盖：
   - `DEEPSPACE_UPDATE_FEED_URL`：自定义 HTTPS 清单地址（离线验证可用本机回环 HTTP）。
@@ -59,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
   - `DEEPSPACE_UPDATE_CHANNEL`：默认 `stable`。目前公开仓库只托管 `update/stable/feed.json`；若启用 `beta`，需要同时提供对应 `channel=beta` 的清单并配置 URL。
 - 更新检测只读取公开 JSON 清单并比较语义化版本；发现新版本时显示发布日期、说明、发布说明链接和清单中真实登记的下载项。**不会自动下载、执行或安装任何文件**，目前也没有官方代码签名。
 - 当前稳定清单为 v1.0.3 公开更新测试版：`release_url` 指向 `v1.0.3` 标签，`assets` 登记了已上传到该 Release 的 Windows x64 安装包（真实名称、大小、SHA-256 与下载链接）。应用发现新版本后只展示说明、资产信息和链接，仍需用户手动下载、核对哈希并安装；完整的清单字段、安全限制与升级前备份步骤见 [更新发布与备份格式规范.md](更新发布与备份格式规范.md)。
-- `raw.githubusercontent.com` 与 CDN 镜像均可能有缓存；刚切换正式版后重新检测即可，必要时先刷新 jsDelivr 缓存。
+- 更新主源为 GitHub Contents API，通常能直接读到 `main` 的最新提交；raw 与 jsDelivr 镜像均可能命中旧缓存，不同节点的刷新时间也不一致，发布后不要只检查 raw 或单个镜像。旧版本客户端仍使用它打包时的更新源顺序；若其 raw 请求失败且所读 CDN 节点未刷新，可能暂时无法自动发现新版本，应为这类用户提供手动下载入口。
 
 ## 5. 分支与提交约定
 

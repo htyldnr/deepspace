@@ -94,7 +94,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
 ## 在线更新检测
 
 - “全局设置 → 检测更新”只读取公开仓库随正式版本发布的静态清单 `update/stable/feed.json`，不会上传学习数据，也不会自动下载或安装程序。
-- 正常通过 `main.py` / `desktop.py` 启动时，未设置环境变量会自动使用 `https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json`；主源不可达时会顺序回退到 jsDelivr CDN 上的同一公开清单，并在结果中提示使用了备用镜像。可用 `DEEPSPACE_UPDATE_FEED_URL` 覆盖为自己的 HTTPS 源（覆盖后不会回退到官方镜像），显式设为空值可关闭在线检测。
+- 正常通过 `main.py` / `desktop.py` 启动时，未设置环境变量会自动通过 GitHub Contents API 直接读取 `main` 分支的 `update/stable/feed.json`（`Accept: application/vnd.github.raw+json`）；主源不可达时依次回退到 `raw.githubusercontent.com`、`cdn.jsdelivr.net`、`fastly.jsdelivr.net` 上的同一公开清单，并在结果中提示使用了备用源。可用 `DEEPSPACE_UPDATE_FEED_URL` 覆盖为自己的 HTTPS 源（覆盖后不会回退到官方镜像），显式设为空值可关闭在线检测。
 - 当前公开测试版为 **v1.0.3**：Windows x64 安装包已发布到 [GitHub Release](https://github.com/htyldnr/deepspace/releases/tag/v1.0.3)，并登记在公开清单 `assets` 中（含真实文件名、字节数、SHA-256 与下载地址）。安装包较大，请走 Release 页面下载，不要从源码快照或 Git 历史中获取。
 - 更新检测只负责提示版本和展示发布说明/安装包信息，**不会自动下载、执行或安装**。请先核对下载文件的 SHA-256，按应用内提示备份并验证学习数据，再手动运行安装包。清单格式、签名边界和发布步骤见 `docs/更新发布与备份格式规范.md` 与 `docs/GitHub发布流程.md`。
 

@@ -262,10 +262,17 @@ def _fetch_feed(url: str) -> Any:
         timeout = max(0.2, min(float(timeout_text), 30.0))
     except ValueError:
         timeout = 5.0
+    # GitHub Contents API 默认返回带 base64 的包装 JSON；请求 raw 媒体类型
+    # 才能拿到与静态 feed.json 完全相同的正文，继续走同一套校验。
+    accept = (
+        "application/vnd.github.raw+json"
+        if _feed_host(url) == "api.github.com"
+        else "application/json"
+    )
     request = urllib.request.Request(
         url,
         headers={
-            "Accept": "application/json",
+            "Accept": accept,
             "User-Agent": f"DeepSpace/{APP_VERSION} (update-check)",
             "Cache-Control": "no-cache",
         },

@@ -23,13 +23,17 @@ APP_VERSION = "1.0.3"
 # DEEPSPACE_UPDATE_FEED_URL 时注入它；显式设为空字符串可关闭在线检测，
 # 设置为本机回环地址可用于离线测试或镜像。
 PUBLIC_UPDATE_FEED_URL = (
-    "https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json"
+    "https://api.github.com/repos/htyldnr/deepspace/contents/update/stable/feed.json?ref=main"
 )
-# 官方默认源的只读 CDN 镜像。仅在主源不可达时由更新服务顺序回退，
+# 官方默认源的备用地址。仅在主源不可达时由更新服务顺序回退，
 # 不覆盖用户显式配置的其他更新源。清单仍经过同一套 HTTPS 与字段校验。
+# 实测 raw 在部分网络超时，而发布后 jsDelivr 的 main 别名可能继续返回旧的
+# 合法清单（cdn 与 fastly 均出现过）；所以主源使用直接读取 main 内容的
+# GitHub Contents API，并以其 raw 媒体类型取回同一份 JSON；旧 CDN 仅作兜底。
 PUBLIC_UPDATE_FEED_MIRRORS = (
-    "https://fastly.jsdelivr.net/gh/htyldnr/deepspace@main/update/stable/feed.json",
+    "https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json",
     "https://cdn.jsdelivr.net/gh/htyldnr/deepspace@main/update/stable/feed.json",
+    "https://fastly.jsdelivr.net/gh/htyldnr/deepspace@main/update/stable/feed.json",
 )
 
 

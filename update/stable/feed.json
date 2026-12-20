@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "stable",
   "latest": "1.0.3",
-  "published_at": "2026-12-20T23:58:33+08:00",
-  "release_notes": "DeepSpace v1.0.3 更新测试版（Windows x64）\n\n本次为 v1.0.2 的更新检测热修复版本，保留今日两项修复：\n• 单词拼写练习：多输字符不再隐藏残留，退格可回到已填槽，取消对中文输入法的强制拦截。\n• 朗读稳定性：修复单词自动朗读与错误词串音问题。\n\nv1.0.3 重点修复：\n• 实测部分网络访问 GitHub raw 很慢或连接重置，内置 5 秒超时会导致“检测更新”失败。\n• 现在官方默认源超时、连接失败或清单异常时，会自动按顺序尝试 jsDelivr CDN 镜像读取同一公开清单，并在界面提示本次通过备用镜像读取。\n• 仍只读取公开清单并比较版本，不自动下载、执行或安装；自定义更新源不会回退到官方镜像。\n• 安装包改用较快的压缩档位，便于后续持续发版；首个公开安装包仍在 GitHub Release 下载。",
+  "published_at": "2026-12-21T00:50:00+08:00",
+  "release_notes": "DeepSpace v1.0.3 更新检测热修复（Windows x64）\n\n本次针对 v1.0.2 的在线更新检测做网络兼容修复，并保留今日两项修复：\n• 更新检测：官方默认源改为 GitHub Contents API，避免部分网络加载 GitHub raw 很慢或被重置导致 5 秒超时。\n• 自动回退：GitHub API 超时、连接失败、HTTP 错误或清单异常时，自动按顺序尝试 jsDelivr、Fastly CDN 镜像读取同一公开清单，并在界面提示本次已通过备用镜像读取。\n• 自定义 DEEPSPACE_UPDATE_FEED_URL 只使用所配置的单源，不会回退到官方镜像；清空变量仍可关闭在线检测。\n\n保留的今日两项修复：\n• 单词拼写练习：多输字符不再留下隐藏残留，退格可回到已填槽，取消对中文输入法的强制拦截。\n• 朗读稳定性：修复自动朗读时的错误词串音，并保留全局语速、扬声器/耳机分设备音量与调节提示音。\n\n更新检测只读取公开清单并比较版本，不会自动下载、执行或安装文件。",
   "release_url": "https://github.com/htyldnr/deepspace/releases/tag/v1.0.3",
   "required": false,
   "assets": [
@@ -12,8 +12,8 @@
       "kind": "installer",
       "name": "DeepSpace-Setup-1.0.3.exe",
       "url": "https://github.com/htyldnr/deepspace/releases/download/v1.0.3/DeepSpace-Setup-1.0.3.exe",
-      "sha256": "26b9d42e79b41d50b96be5168d32914ea34cdecb964e8e0189a89f48c0e1363f",
-      "size": 2030198902
+      "sha256": "9877da8543e8b32288ca03a9a119003d6a75cf1275b1ffade9643ca7b808791c",
+      "size": 2029635298
     }
   ]
 }

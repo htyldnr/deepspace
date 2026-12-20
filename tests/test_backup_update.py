@@ -686,13 +686,21 @@ class UpdateServiceTests(unittest.TestCase):
         self.assertEqual(update._feed_url(), PUBLIC_UPDATE_FEED_URL)
         info = update.update_info()
         self.assertTrue(info["feed_configured"])
-        self.assertEqual(info["feed_host"], "raw.githubusercontent.com")
+        self.assertEqual(info["feed_host"], "api.github.com")
         self.assertEqual(info["status"], "ok")
         candidates = update._feed_candidates()
         self.assertEqual(candidates[0], PUBLIC_UPDATE_FEED_URL)
-        self.assertGreaterEqual(len(candidates), 2)
+        self.assertEqual(len(candidates), 4)
         self.assertTrue(all(item.startswith("https://") for item in candidates))
-        self.assertTrue(any("jsdelivr.net" in item for item in candidates[1:]))
+        self.assertEqual(
+            candidates[0],
+            "https://api.github.com/repos/htyldnr/deepspace/contents/update/stable/feed.json?ref=main",
+        )
+        # 回归保护：raw 在部分网络超时，jsDelivr 的 main 别名可能长期返回旧的合法清单。
+        # 默认主源应直接读取 main 的 Contents API，raw 与旧 CDN 只做兜底。
+        self.assertTrue(candidates[1].startswith("https://raw.githubusercontent.com/"))
+        self.assertTrue(candidates[2].startswith("https://cdn.jsdelivr.net/"))
+        self.assertTrue(candidates[3].startswith("https://fastly.jsdelivr.net/"))
 
         # An operator-provided mirror/staging URL must not be overwritten.
         os.environ[update.UPDATE_FEED_ENV] = "https://mirror.example.invalid/feed.json"
@@ -723,6 +731,37 @@ class UpdateServiceTests(unittest.TestCase):
         self.assertEqual(res["latest_version"], "9.0.0")
         self.assertEqual(res["feed_host"], update._feed_host(candidates[1]))
         self.assertTrue(any("备用镜像" in item for item in res["warnings"]))
+
+    def test_github_api_official_feed_requests_raw_media_type(self):
+        captured = {}
+
+        class FakeResponse:
+            status = 200
+            headers = {"Content-Length": "2"}
+
+            def geturl(self):
+                return PUBLIC_UPDATE_FEED_URL
+
+            def read(self, size=-1):
+                return b"{}"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        class FakeOpener:
+            def open(self, request, timeout=None):
+                captured["url"] = request.full_url
+                captured["accept"] = request.get_header("Accept")
+                captured["timeout"] = timeout
+                return FakeResponse()
+
+        with mock.patch.object(update.urllib.request, "build_opener", return_value=FakeOpener()):
+            self.assertEqual(update._fetch_feed(PUBLIC_UPDATE_FEED_URL), {})
+        self.assertEqual(captured["url"], PUBLIC_UPDATE_FEED_URL)
+        self.assertEqual(captured["accept"], "application/vnd.github.raw+json")
 
     def test_custom_feed_does_not_fall_back_to_official_mirror(self):
         url, handler = self._serve(valid_feed(), status=404)
@@ -837,7 +876,7 @@ class PublicFeedTests(unittest.TestCase):
             self.assertEqual(tomllib.load(fh)["project"]["version"], APP_VERSION)
         self.assertEqual(
             PUBLIC_UPDATE_FEED_URL,
-            "https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json",
+            "https://api.github.com/repos/htyldnr/deepspace/contents/update/stable/feed.json?ref=main",
         )
         self.assertEqual(
             feed["release_url"],
