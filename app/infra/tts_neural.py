@@ -120,7 +120,8 @@ def _clamp_speed(speed: Any) -> float:
         v = float(speed)
     except (TypeError, ValueError):
         v = 1.0
-    return max(0.6, min(1.6, round(v, 2)))
+    # 与全局语速滑块对齐：支持 0.5×（更慢）到 1.6×。
+    return max(0.5, min(1.6, round(v, 2)))
 
 
 def _cache_key(text: str, lang: str, speed: float, speaker: int) -> str:

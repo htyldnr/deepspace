@@ -10,7 +10,8 @@
 - 恢复前必须通过 verify_backup（压缩包 CRC、清单、大小、SHA-256、JSON 结构、
   SQLite integrity_check、数据库版本不能高于当前程序支持的最高迁移）。
 - 恢复时先在 data/backups 为当前数据创建安全备份，再在暂存库上完成旧版本迁移，
-  全部成功后才原子替换；任何一步失败都不会用未验证的数据覆盖当前数据。
+  校验通过后用 SQLite Online Backup API 写回当前库（WAL 安全，不删除 sidecar），
+  配置文件写入失败时回滚，任何一步失败都不会用未验证的数据覆盖当前数据。
 - 默认关闭自动备份；开启后每次设置变更 / 学习数据变更时按 10 分钟节流自动备份。
 """
 from __future__ import annotations
@@ -58,6 +59,7 @@ PROGRESS_PATH = DATA_DIR / "progress.json"
 AICHAT_PATH = AICHAT_STORE_PATH
 
 _BACKUP_SCHEMA = 2
+_BACKUP_FORMAT = "deepspace-backup-v2"
 _BACKUP_CORE_FILES = ("data/deepspace.db", "data/profile.json")
 _BACKUP_OPTIONAL_FILES = ("data/progress.json", "data/aichat.json")
 _BACKUP_ALLOWED_FILES = frozenset(("manifest.json", *_BACKUP_CORE_FILES, *_BACKUP_OPTIONAL_FILES))
@@ -65,6 +67,7 @@ _BACKUP_MAX_DB_BYTES = 2 * 1024 * 1024 * 1024
 _BACKUP_MAX_JSON_BYTES = 64 * 1024 * 1024
 _BACKUP_MAX_MANIFEST_BYTES = 1 * 1024 * 1024
 _BACKUP_NAME_RE = re.compile(r"^deepspace-.*\.zip$", re.IGNORECASE)
+_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
 def _now() -> str:
@@ -79,6 +82,7 @@ def default_profile() -> dict[str, Any]:
         "goal": "daily",
         "level": "starter",
         "course_id": "",
+        "course_by_lang": {},
         "onboarding_done": False,
         "backup": {
             "enabled": False,
@@ -105,9 +109,26 @@ def _normalize(profile: dict[str, Any]) -> dict[str, Any]:
         base["goal"] = "daily"
     if base.get("level") not in _LEVEL_CODES:
         base["level"] = "starter"
-    base["course_id"] = course_catalog.normalize_course_id(
-        base["learning_language"], base.get("course_id")
-    )
+    # Remember the chosen course for every language, not just the active one.
+    # Desktop builds may open on a different local port after a restart, so
+    # browser localStorage alone cannot be the source of truth.
+    stored_map = profile.get("course_by_lang") if isinstance(profile.get("course_by_lang"), dict) else {}
+    course_map: dict[str, str] = {}
+    for code in _LEARNING_CODES:
+        cid = str(stored_map.get(code) or "").strip()
+        if cid and course_catalog.find_course(code, cid):
+            course_map[code] = cid
+    active_lang = base["learning_language"]
+    active_course = str(base.get("course_id") or "").strip()
+    if active_course and course_catalog.find_course(active_lang, active_course):
+        base["course_id"] = active_course
+    elif course_catalog.find_course(active_lang, course_map.get(active_lang, "")):
+        base["course_id"] = course_map[active_lang]
+    else:
+        base["course_id"] = course_catalog.normalize_course_id(active_lang, "")
+    if base["course_id"]:
+        course_map[active_lang] = base["course_id"]
+    base["course_by_lang"] = course_map
     base["onboarding_done"] = bool(base.get("onboarding_done"))
     base["backup"]["enabled"] = bool(base["backup"].get("enabled"))
     base["backup"]["directory"] = str(base["backup"].get("directory") or "")
@@ -158,6 +179,27 @@ def get_profile() -> dict[str, Any]:
     return profile
 
 
+def needs_welcome(profile: dict[str, Any] | None = None) -> bool:
+    """Whether this launch is a brand-new learner who should see the welcome page.
+
+    A pristine data directory contains only the bundled seed database. The
+    profile file is created on the first saved preference (or restored from a
+    backup), so its presence identifies an existing or migrated installation.
+    Completed onboarding is always authoritative.
+    """
+    current = profile if isinstance(profile, dict) else get_profile()
+    if current.get("onboarding_done"):
+        return False
+    if PROFILE_PATH.is_file():
+        return False
+    try:
+        if PROGRESS_PATH.is_file() and PROGRESS_PATH.stat().st_size > 2:
+            return False
+    except OSError:
+        pass
+    return True
+
+
 def update_profile(patch: dict[str, Any]) -> dict[str, Any]:
     """更新档案字段并返回最新档案；参数值为 None 的字段保持原样。"""
     profile = _load_raw()
@@ -172,16 +214,46 @@ def update_profile(patch: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"不支持的学习语种：{lang}")
         profile["learning_language"] = lang
         if patch.get("course_id") is None:
-            current_course = str(profile.get("course_id") or "").strip()
-            if not course_catalog.find_course(lang, current_course):
+            saved_for_lang = str((profile.get("course_by_lang") or {}).get(lang) or "").strip()
+            if course_catalog.find_course(lang, saved_for_lang):
+                profile["course_id"] = saved_for_lang
+            elif course_catalog.find_course(lang, str(profile.get("course_id") or "").strip()):
+                pass
+            else:
                 default = course_catalog.default_course(lang)
                 profile["course_id"] = default["id"] if default else ""
+            if profile.get("course_id"):
+                profile.setdefault("course_by_lang", {})[lang] = profile["course_id"]
     if patch.get("course_id") is not None:
         course_id = str(patch["course_id"]).strip()
         course = course_catalog.find_course(profile["learning_language"], course_id)
         if not course:
             raise ValueError("所选课程不存在或不属于当前学习语种")
         profile["course_id"] = course["id"]
+        profile.setdefault("course_by_lang", {})[profile["learning_language"]] = course["id"]
+    if patch.get("course_by_lang") is not None:
+        incoming = patch.get("course_by_lang")
+        if not isinstance(incoming, dict):
+            raise ValueError("课程记忆格式不正确")
+        course_map = dict(profile.get("course_by_lang") or {})
+        for code, raw_id in incoming.items():
+            code = str(code or "").strip().lower()
+            if code not in _LEARNING_CODES:
+                continue
+            cid = str(raw_id or "").strip()
+            if not cid:
+                course_map.pop(code, None)
+                continue
+            if not course_catalog.find_course(code, cid):
+                raise ValueError(f"所选课程不存在或不属于该学习语种：{code}")
+            course_map[code] = cid
+        profile["course_by_lang"] = course_map
+        if patch.get("course_id") is None and profile["learning_language"] in course_map:
+            profile["course_id"] = course_map[profile["learning_language"]]
+    # Keep the active language's entry and the legacy single-course field in
+    # lockstep for older clients that only read course_id.
+    if profile.get("course_id"):
+        profile.setdefault("course_by_lang", {})[profile["learning_language"]] = profile["course_id"]
     if patch.get("goal") is not None:
         goal = str(patch["goal"]).strip()
         if goal not in _GOAL_CODES:
@@ -322,7 +394,7 @@ def _build_backup(
     manifest: dict[str, Any] = {
         "app": "DeepSpace",
         "schema": _BACKUP_SCHEMA,
-        "format": "deepspace-backup-v2",
+        "format": _BACKUP_FORMAT,
         "version": APP_VERSION,
         "created_at": now,
         "trigger": trigger,
@@ -356,7 +428,13 @@ def _build_backup(
                     add_bytes("data/aichat.json", aichat_bytes)
 
                 if PROGRESS_PATH.is_file():
-                    add_bytes("data/progress.json", PROGRESS_PATH.read_bytes())
+                    progress_bytes = PROGRESS_PATH.read_bytes()
+                    if _valid_progress_snapshot(progress_bytes):
+                        add_bytes("data/progress.json", progress_bytes)
+                    else:
+                        manifest["warnings"].append(
+                            "progress.json 无法识别或结构无效，已跳过（未导出损坏的旧式进度文件）"
+                        )
 
                 chk = sqlite3.connect(snap)
                 try:
@@ -366,6 +444,9 @@ def _build_backup(
                 manifest["db_user_version"] = user_version
                 manifest["entries"].sort(key=lambda item: item["path"])
                 zf.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
+            # 先对刚写出的包做与恢复入口相同的完整校验，再发布最终文件。
+            # 这样不会出现“界面提示备份成功，但验证/恢复时才发现包不可用”。
+            _inspect_backup(tmp_zip)
             tmp_zip.replace(final_path)
         finally:
             try:
@@ -528,6 +609,61 @@ def list_backups(directory: str | None = None) -> dict[str, Any]:
     }
 
 
+def _validate_v2_profile_snapshot(obj: dict[str, Any]) -> None:
+    """schema 2 备份必须包含可安全归一化的学习档案，不能静默用默认值覆盖本机。"""
+    for key in ("learning_language", "goal", "level"):
+        if not isinstance(obj.get(key), str) or not obj[key].strip():
+            raise ValueError(f"备份中的 data/profile.json 缺少有效的学习配置：{key}")
+    if obj["learning_language"] not in _LEARNING_CODES:
+        raise ValueError("备份中的 data/profile.json 包含不支持的学习语言")
+    if obj["goal"] not in _GOAL_CODES:
+        raise ValueError("备份中的 data/profile.json 包含不支持的学习目标")
+    if obj["level"] not in _LEVEL_CODES:
+        raise ValueError("备份中的 data/profile.json 包含不支持的当前水平")
+    for key in ("backup", "course_by_lang"):
+        if key in obj and not isinstance(obj[key], dict):
+            raise ValueError(f"备份中的 data/profile.json 字段结构无效：{key}")
+    if "onboarding_done" in obj and not isinstance(obj["onboarding_done"], bool):
+        raise ValueError("备份中的 data/profile.json 字段结构无效：onboarding_done")
+    for key in ("ui_language", "course_id", "created_at", "updated_at"):
+        if key in obj and not isinstance(obj[key], str):
+            raise ValueError(f"备份中的 data/profile.json 字段结构无效：{key}")
+
+
+def _validate_optional_payloads(
+    progress_obj: dict[str, Any] | None,
+    aichat_obj: dict[str, Any] | None,
+    *,
+    strict: bool,
+) -> None:
+    if not strict:
+        return
+    if progress_obj is not None:
+        for code, value in progress_obj.items():
+            if code not in _LEARNING_CODES or not isinstance(value, dict):
+                raise ValueError("备份中的 data/progress.json 结构无效（应为按支持语言存放的对象）")
+    if aichat_obj is not None:
+        if "config" in aichat_obj and not isinstance(aichat_obj["config"], dict):
+            raise ValueError("备份中的 data/aichat.json 字段结构无效：config")
+        for key in ("conversations", "messages"):
+            if key in aichat_obj and not isinstance(aichat_obj[key], list):
+                raise ValueError(f"备份中的 data/aichat.json 字段结构无效：{key}")
+
+
+def _valid_progress_snapshot(raw: bytes) -> bool:
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+    except Exception:
+        return False
+    if not isinstance(obj, dict):
+        return False
+    try:
+        _validate_optional_payloads(obj, None, strict=True)
+    except ValueError:
+        return False
+    return True
+
+
 def _inspect_backup(path: Path) -> dict[str, Any]:
     """完整校验备份：压缩包 CRC、清单、大小/SHA-256、JSON 结构、数据库完整性与版本。"""
     try:
@@ -565,18 +701,39 @@ def _inspect_backup(path: Path) -> dict[str, Any]:
         if not isinstance(manifest, dict) or manifest.get("app") != "DeepSpace":
             raise ValueError("备份清单不是 DeepSpace 生成的格式")
         schema = manifest.get("schema")
+        if schema is not None and (not isinstance(schema, int) or isinstance(schema, bool)):
+            raise ValueError(f"不支持的备份格式版本：{schema!r}（当前支持 schema {_BACKUP_SCHEMA}）")
         legacy = schema is None or schema == 1
         if not legacy and schema != _BACKUP_SCHEMA:
             raise ValueError(f"不支持的备份格式版本：{schema!r}（当前支持 schema {_BACKUP_SCHEMA}）")
+        if not legacy:
+            if manifest.get("format") != _BACKUP_FORMAT:
+                raise ValueError(f"备份清单格式标识无效（应为 {_BACKUP_FORMAT}）")
+            if not isinstance(manifest.get("version"), str) or not manifest["version"].strip():
+                raise ValueError("备份清单缺少有效的来源版本 version")
+            if manifest.get("contains_api_key") is not False:
+                raise ValueError("备份清单的 contains_api_key 安全标记无效，已拒绝")
+            declared_version = manifest.get("db_user_version")
+            if (
+                not isinstance(declared_version, int)
+                or isinstance(declared_version, bool)
+                or declared_version < 0
+            ):
+                raise ValueError("备份清单缺少有效的数据库版本 db_user_version")
+        raw_warnings = manifest.get("warnings", [])
+        if not isinstance(raw_warnings, list) or not all(isinstance(w, str) for w in raw_warnings):
+            raise ValueError("备份清单的 warnings 字段无效（应为字符串数组）")
         entries = manifest.get("entries")
         if not isinstance(entries, list) or not entries:
             raise ValueError("备份清单缺少文件条目")
         data_names = name_set - {"manifest.json"}
-        warnings: list[str] = [str(w) for w in (manifest.get("warnings") or []) if isinstance(w, str)]
+        warnings: list[str] = list(raw_warnings)
         expected: dict[str, dict[str, Any]] | None = None
         if legacy:
             if not all(isinstance(item, str) and item in data_names for item in entries):
                 raise ValueError("备份清单条目与压缩包内容不一致")
+            if set(entries) != data_names:
+                raise ValueError("备份清单与压缩包内容不一致（存在未登记或缺失的文件）")
             warnings.append("旧版备份（schema 1）没有大小与 SHA-256，已做 CRC、结构与数据库完整性检查")
         else:
             expected = {}
@@ -588,7 +745,13 @@ def _inspect_backup(path: Path) -> dict[str, Any]:
                 digest = item.get("sha256")
                 if arc not in _BACKUP_ALLOWED_FILES or arc == "manifest.json":
                     raise ValueError(f"备份清单包含不允许的路径：{arc!r}")
-                if not isinstance(size, int) or size < 0 or not isinstance(digest, str) or len(digest) != 64:
+                if (
+                    not isinstance(size, int)
+                    or isinstance(size, bool)
+                    or size < 0
+                    or not isinstance(digest, str)
+                    or not _SHA256_RE.fullmatch(digest)
+                ):
                     raise ValueError(f"备份清单条目缺少有效的大小或 SHA-256：{arc}")
                 if arc in expected:
                     raise ValueError(f"备份清单条目重复：{arc}")
@@ -623,10 +786,11 @@ def _inspect_backup(path: Path) -> dict[str, Any]:
 
     profile_obj = parse_json("data/profile.json", required=True)
     assert profile_obj is not None
-    if "data/progress.json" in blobs:
-        parse_json("data/progress.json")
-    if "data/aichat.json" in blobs:
-        parse_json("data/aichat.json")
+    progress_obj = parse_json("data/progress.json")
+    aichat_obj = parse_json("data/aichat.json")
+    if not legacy:
+        _validate_v2_profile_snapshot(profile_obj)
+    _validate_optional_payloads(progress_obj, aichat_obj, strict=not legacy)
 
     max_supported = _max_migration_version()
     with tempfile.TemporaryDirectory(prefix="deepspace-verify-") as td:
@@ -643,6 +807,11 @@ def _inspect_backup(path: Path) -> dict[str, Any]:
                 if db_user_version > max_supported:
                     raise ValueError(
                         f"备份数据库版本（{db_user_version}）高于当前程序支持的版本（{max_supported}）；请先升级 DeepSpace 后再恢复"
+                    )
+                if not legacy and db_user_version != manifest["db_user_version"]:
+                    raise ValueError(
+                        "备份清单记录的数据库版本与 deepspace.db 快照不一致"
+                        f"（清单 v{manifest['db_user_version']}，实际 v{db_user_version}）"
                     )
                 preview_version = db_user_version
                 # 在临时副本上真实执行待应用的迁移，确认升级不会破坏数据或违反约束；
@@ -704,6 +873,24 @@ def _read_local_api_key() -> str:
         return ""
 
 
+def _write_live_db_from_staged(staged_db: Path) -> None:
+    """把已验证/迁移的暂存库通过 Online Backup API 事务性写回当前库。
+
+    不替换数据库文件、不删除或强行 checkpoint WAL sidecar：其他连接即使在
+    WAL 下持有读事务，也不会因为恢复而丢失本地尚未合并的日志或遇到锁文件错误。
+    """
+    src = sqlite3.connect(staged_db, timeout=15)
+    try:
+        dst = sqlite3.connect(DB_PATH, timeout=15)
+        try:
+            dst.execute("PRAGMA busy_timeout = 15000")
+            src.backup(dst)
+        finally:
+            dst.close()
+    finally:
+        src.close()
+
+
 def restore_backup(
     file: str,
     directory: str | None = None,
@@ -734,6 +921,8 @@ def restore_backup(
             aichat_bytes = zf.read("data/aichat.json") if "data/aichat.json" in zf.namelist() else None
 
         new_profile = _normalize(restored_profile_raw)
+        # Restored/migrated data belongs to an existing learner.
+        new_profile["onboarding_done"] = True
         new_profile["backup"] = dict(local_backup)
         new_profile["updated_at"] = restored_at
 
@@ -806,20 +995,9 @@ def restore_backup(
                     elif dest.exists():
                         dest.unlink()
                     written.append(key)
-                # 尽量把当前 WAL 合入旧主库，再替换主库并清理旧的 sidecar，避免旧 WAL 污染新库
-                try:
-                    old_con = sqlite3.connect(DB_PATH, timeout=10)
-                    try:
-                        old_con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-                    finally:
-                        old_con.close()
-                except sqlite3.Error:
-                    pass
-                for suffix in ("-wal", "-shm"):
-                    side = Path(str(DB_PATH) + suffix)
-                    if side.exists():
-                        side.unlink()
-                os.replace(staged_db, DB_PATH)
+                # 用 SQLite Online Backup API 原子写回当前库；不删除 WAL/SHM、
+                # 不用 os.replace 绕过其他连接正在使用的数据库文件。
+                _write_live_db_from_staged(staged_db)
             except Exception:
                 for key in written:
                     dest = destinations[key]

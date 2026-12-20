@@ -52,6 +52,24 @@ from app.modules.word.router import router as word_router  # noqa: E402
 # 启动时补齐数据库结构（幂等）
 migrate()
 
+# 启动时补齐/更新语法与音标种子（幂等，按种子内容指纹判断）。
+# 发行包或旧数据目录可能只有早期 A1 种子；不自动补齐时，
+# 英语 A2–C1 累积语法书会被统一课程页面误判为“暂未配置”。
+try:
+    from scripts import seed_grammar as _grammar_seed
+
+    _seed_info = _grammar_seed.ensure_seed()
+    if _seed_info.get("seeded"):
+        print(
+            "[seed] grammar seed synced: "
+            f"{_seed_info.get('topics')} topics, "
+            f"{_seed_info.get('exercises')} exercises, "
+            f"{_seed_info.get('books')} books",
+            flush=True,
+        )
+except Exception as _seed_exc:  # 种子异常不应阻断应用启动；页面会如实提示资源缺失
+    print(f"[seed] WARNING: grammar seed sync skipped: {_seed_exc}", flush=True)
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):

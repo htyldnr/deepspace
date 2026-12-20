@@ -5,7 +5,7 @@
 | 用途 | GitHub 仓库 | 本地远端名 | 可见性 |
 |---|---|---|---|
 | 日常开发、测试代码、实验分支 | `htyldnr/deepspace-private` | `origin` | 私有 |
-| 正式版本发布、在线更新清单 | `htyldnr/deepspace` | `public` | 公开 |
+| 公开发布（正式版本或公开更新测试版）、在线更新清单 | `htyldnr/deepspace` | `public` | 公开 |
 
 GitHub 同一账号下不能有两个同名的 `deepspace` 仓库，因此原私有仓库已改名为 `deepspace-private`；旧地址 `https://github.com/htyldnr/deepspace` 会自动跳转到新地址。公开仓库只保留正式版本的快照提交，不包含私有仓库的提交历史、实验分支或未发布改动。
 
@@ -17,18 +17,19 @@ git commit -m "feat/fix: 说明"
 git push origin HEAD
 ```
 
-私有仓库的工作分支、测试分支、草稿提交都只留在 `origin`，不需要也不应该推送到 `public`。
+私有仓库的工作分支、测试分支、草稿提交都只留在 `origin`，不需要也不应该推送到 `public`。公开仓库可以发布用于验证更新链路的测试版，但它仍应是已经整理、版本号和清单一致、带 `v*` 标签的独立快照，不是日常开发分支。
 
 ## 3. 正式发布（先私有，后公开）
 
 1. 确认测试通过，并同步更新版本号：`pyproject.toml` 的 `version`、`app/core/config.py` 的 `APP_VERSION`、`packaging/installer.iss` 的 `MyAppVersion`。版本号遵循 SemVer，不复用已经发布的版本号。
-2. 更新 `update/stable/feed.json`（正式版更新清单）：
+2. 构建安装包，并通过 GitHub Release 上传真实的 Windows x64 安装包（单个附件必须小于 2 GiB；GitHub 的 `sha256` 摘要校验字段可用来复核上传结果）。
+3. 更新 `update/stable/feed.json`（正式版/公开测试版更新清单）：
    - `latest` 必须与新版本一致，`channel` 保持 `stable`，`schema` 为 `1`。
    - 写清 `published_at` 与 `release_notes`；`release_url` 指向本次 GitHub Release（`https://github.com/htyldnr/deepspace/releases/tag/v<版本号>`）。
    - `assets` 只登记真实存在、已上传到公开 HTTPS 地址的安装包/便携包，并填写实际字节数与 SHA-256；还没有上传官方二进制时保持 `[]`，不要编造下载链接或哈希。
-3. 运行相关测试，提交并推送私有仓库：`git push origin HEAD`。
-4. 确认工作区干净（`git status` 无未提交改动）。
-5. 运行发布脚本：
+4. 运行相关测试，提交并推送私有仓库：`git push origin HEAD`。
+5. 确认工作区干净（`git status` 无未提交改动）。
+6. 运行发布脚本：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
@@ -42,9 +43,9 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
 - 推送提交到公开仓库 `main`，并打上 `v<版本号>` 标签。在线更新清单随本次提交发布到公开仓库的 `update/stable/feed.json`。
 - 不触碰、不修改私有仓库的 `origin`。
 
-可选参数：`-DryRun` 只校验并生成快照、报告将要发布的版本，不推送；`-Remote <名称>` 指定其他公开远端。
+可选参数：`-DryRun` 只校验并生成快照、报告将要发布的版本，不推送；`-Remote <名称>` 指定其他公开远端。脚本会拒绝已存在的版本标签，因此同一个版本号只能发布一次。
 
-发布后到公开仓库创建对应的 GitHub Release（标题与标签一致，正文可复制 `release_notes`），让清单里的 `release_url` 可以打开正式发布说明。若以后上传了安装包/便携包，先上传资产、核对 SHA-256 与大小，再更新清单；不要把构建产物提交进源码快照。
+发布脚本只负责把已提交源码快照推到公开仓库并打标签，**不会创建 GitHub Release，也不会上传或替换 Release 附件**。发布后应立即到公开仓库创建对应的 Release（标题与标签一致，正文可复制 `release_notes`）并上传清单登记的安装包，核对 GitHub 返回的附件大小与 `digest`。若上传失败，应让清单回退到真实可用的状态并提升版本号重新发布，不能留下指向 404 或哈希不符的下载项；不要把构建产物提交进源码快照。
 
 ## 4. 在线检测更新
 
@@ -56,7 +57,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
   - 显式设为空字符串：关闭在线检测，`/api/update/info` 返回未配置。
   - `DEEPSPACE_UPDATE_CHANNEL`：默认 `stable`。目前公开仓库只托管 `update/stable/feed.json`；若启用 `beta`，需要同时提供对应 `channel=beta` 的清单并配置 URL。
 - 更新检测只读取公开 JSON 清单并比较语义化版本；发现新版本时显示发布日期、说明、发布说明链接和清单中真实登记的下载项。**不会自动下载、执行或安装任何文件**，目前也没有官方代码签名。
-- 当前正式清单为 v0.2.7，`assets` 为空（公网尚未上传官方安装包/便携包）；这是如实状态，不代表已具备自动升级。完整的清单字段、安全限制与升级前备份步骤见 [更新发布与备份格式规范.md](更新发布与备份格式规范.md)。
+- 当前稳定清单为 v1.0.2 公开更新测试版：`release_url` 指向 `v1.0.2` 标签，`assets` 登记了已上传到该 Release 的 Windows x64 安装包（真实名称、大小、SHA-256 与下载链接）。应用发现新版本后只展示说明、资产信息和链接，仍需用户手动下载、核对哈希并安装；完整的清单字段、安全限制与升级前备份步骤见 [更新发布与备份格式规范.md](更新发布与备份格式规范.md)。
 - `raw.githubusercontent.com` 可能有数分钟缓存；刚切换正式版后重新检测即可。
 
 ## 5. 分支与提交约定

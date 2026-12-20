@@ -1195,18 +1195,39 @@ def explain_reading(payload: Any) -> dict[str, Any]:
     if not isinstance(raw_points, list):
         raw_points = []
     points: list[dict[str, Any]] = []
-    for i, item in enumerate(raw_points[:8]):
+    # A sentence note is intentionally compact: keep only the few points that
+    # actually explain why this sentence is built this way, not a textbook dump.
+    for i, item in enumerate(raw_points[:6]):
         if isinstance(item, str):
             item = {"title": item}
         if not isinstance(item, dict):
             continue
-        title = str(item.get("title") or "").strip()[:80]
-        detail = str(item.get("detail") or item.get("explain") or "").strip()[:900]
+        title = str(item.get("title") or "").strip()[:60]
+        detail = str(item.get("detail") or item.get("explain") or "").strip()[:420]
         if not title and not detail:
             continue
         # 模型可能对同一个句式给出多种语言的示例引文；这里保留足够多（由原句匹配过滤），避免非英语语种的引文被截掉。
         quotes = _clean_quote_list(item.get("quotes") or item.get("highlight") or [], limit=8)
         spans = _find_quote_spans(sentence, quotes, lang)
+        # The same learning point is mapped back onto the Chinese translation
+        # supplied with the reading text.  Only verbatim (or whitespace /
+        # punctuation-normalised) matches are kept, so a model can never make
+        # the UI highlight an unrelated translation fragment.
+        zh_quotes = _clean_quote_list(item.get("zh_quotes") or item.get("zh_highlight") or [], limit=4) if zh else []
+        zh_spans = _find_quote_spans(zh, zh_quotes, "ja") if (zh and zh_quotes) else []
+        if zh and zh_quotes and not zh_spans:
+            # Models sometimes return a meaning-preserving but non-contiguous
+            # phrase such as "我去" for translation "我和家人去公园". Fall back
+            # to the individual CJK characters that really occur so the link
+            # to the translation stays visible without inventing a fake span.
+            seen_zh: set[int] = set()
+            for zq in zh_quotes:
+                for ch in re.findall(r"[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]", zq):
+                    pos = zh.find(ch)
+                    if pos >= 0 and pos not in seen_zh:
+                        seen_zh.add(pos)
+                        zh_spans.append({"start": pos, "end": pos + 1, "text": ch})
+            zh_spans.sort(key=lambda sp: sp["start"])
         kind = str(item.get("kind") or item.get("type") or "grammar").strip().lower()[:20] or "grammar"
         if kind not in ("grammar", "word_form", "pattern", "vocab", "sentence"):
             kind = "grammar"
@@ -1218,15 +1239,17 @@ def explain_reading(payload: Any) -> dict[str, Any]:
                 "detail": detail,
                 "quotes": quotes,
                 "spans": spans,
-                "example": str(item.get("example") or item.get("tip") or "").strip()[:500],
+                "zh_quotes": zh_quotes,
+                "zh_spans": zh_spans,
+                "example": str(item.get("example") or item.get("tip") or "").strip()[:220],
             }
         )
     if not points:
         raise llm.LLMError("模型没有返回有效讲解")
     return {
         "lang": lang,
-        "translation": str(data.get("translation") or data.get("zh") or "").strip()[:800],
-        "structure": str(data.get("structure") or data.get("skeleton") or "").strip()[:300],
-        "summary": str(data.get("summary") or "").strip()[:800],
+        "translation": str(data.get("translation") or data.get("zh") or "").strip()[:500],
+        "structure": str(data.get("structure") or data.get("skeleton") or "").strip()[:220],
+        "summary": str(data.get("summary") or "").strip()[:260],
         "points": points,
     }

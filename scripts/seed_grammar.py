@@ -28,6 +28,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -46,9 +47,9 @@ def _load_files(seed_dir: Path) -> list[dict]:
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
         except Exception as e:
-            raise SystemExit(f"读取失败 {p.name}: {e}")
+            raise RuntimeError(f"读取失败 {p.name}: {e}")
         if not isinstance(data, dict):
-            raise SystemExit(f"格式不对（应为 JSON 对象）: {p.name}")
+            raise RuntimeError(f"格式不对（应为 JSON 对象）: {p.name}")
         files.append({"path": p, "data": data})
     return files
 
@@ -158,7 +159,7 @@ def _upsert_exercises(con, topic_id: int, t: dict) -> int:
 def _upsert_book(con, meta: dict) -> dict:
     bid = str(meta.get("id") or meta.get("book_id") or "").strip()
     if not bid:
-        raise SystemExit(f"书缺少 id：{meta}")
+        raise RuntimeError(f"书缺少 id：{meta}")
     name = str(meta.get("name") or meta.get("title") or bid)
     kind = str(meta.get("kind") or "stage")
     level = str(meta.get("level") or "")
@@ -193,7 +194,7 @@ def _write_entries(con, book_id: str, entries: list[dict], topics_by_slug: dict[
         if tdef is None:
             row = con.execute("SELECT id FROM grammar_topics WHERE slug=?", (slug,)).fetchone()
             if row is None:
-                raise SystemExit(f"书 {book_id} 引用了不存在的知识点 slug: {slug}")
+                raise RuntimeError(f"书 {book_id} 引用了不存在的知识点 slug: {slug}")
             topic_id = int(row["id"])
         else:
             topic_id = int(con.execute("SELECT id FROM grammar_topics WHERE slug=?", (slug,)).fetchone()["id"])
@@ -204,26 +205,33 @@ def _write_entries(con, book_id: str, entries: list[dict], topics_by_slug: dict[
     return len(entries)
 
 
-def main() -> None:
-    if not SEED_DIR.exists():
-        raise SystemExit(f"种子目录不存在：{SEED_DIR}")
-    files = _load_files(SEED_DIR)
+def seed_fingerprint(seed_dir: Path = SEED_DIR) -> str:
+    """内容指纹：任一种子文件新增或改动都会触发下一次幂等导入。"""
+    h = hashlib.sha256()
+    for p in sorted(Path(seed_dir).glob("*.json")):
+        h.update(p.name.encode("utf-8"))
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def apply_seed(con, seed_dir: Path = SEED_DIR) -> tuple[list[dict], int, int]:
+    """把种子写入已迁移的数据库连接（不提交、不关闭连接）。"""
+    if not seed_dir.exists():
+        raise RuntimeError(f"种子目录不存在：{seed_dir}")
+    files = _load_files(seed_dir)
     if not files:
-        raise SystemExit(f"种子目录为空：{SEED_DIR}")
+        raise RuntimeError(f"种子目录为空：{seed_dir}")
 
     topics = _collect_topics(files)
     if not topics:
-        raise SystemExit("没有找到带 content/exercises 的知识点，检查种子 JSON")
-
-    con = db.connect()
-    db.migrate(con)
+        raise RuntimeError("没有找到带 content/exercises 的知识点，检查种子 JSON")
 
     # 1. 写所有知识点主题
-    topic_ids: dict[str, int] = {}
     ex_total = 0
     for slug, t in topics.items():
         tid = _upsert_topic(con, t)
-        topic_ids[slug] = tid
         ex_total += _upsert_exercises(con, tid, t)
 
     # 2. 写书的 entries（按文件顺序）
@@ -254,13 +262,70 @@ def main() -> None:
             f"DELETE FROM grammar_books WHERE kind='stage' AND id NOT IN ({marks})",
             tuple(seed_book_ids),
         )
+    return book_rows, len(topics), ex_total
 
-    con.commit()
-    print(f"语法种子导入完成：{len(topics)} 个知识点，{ex_total} 道题")
+
+def ensure_seed(seed_dir: Path = SEED_DIR) -> dict:
+    """启动时保证语法种子与当前发行版一致；已有用户进度表完全不动。"""
+    seed_dir = Path(seed_dir)
+    if not seed_dir.exists():
+        return {"seeded": False, "reason": "seed_dir_missing"}
+    fp = seed_fingerprint(seed_dir)
+    con = db.connect()
+    try:
+        db.migrate(con)
+        con.execute(
+            "CREATE TABLE IF NOT EXISTS grammar_seed_meta ("
+            "key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+        )
+        row = con.execute(
+            "SELECT value FROM grammar_seed_meta WHERE key='fingerprint'"
+        ).fetchone()
+        if row and row[0] == fp:
+            return {"seeded": False, "fingerprint": fp}
+        book_rows, topic_count, ex_total = apply_seed(con, seed_dir)
+        con.execute(
+            "INSERT INTO grammar_seed_meta(key, value) VALUES('fingerprint', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (fp,),
+        )
+        con.commit()
+        return {
+            "seeded": True,
+            "fingerprint": fp,
+            "topics": topic_count,
+            "exercises": ex_total,
+            "books": len(book_rows),
+        }
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
+
+
+def main() -> None:
+    try:
+        con = db.connect()
+        db.migrate(con)
+        fp = seed_fingerprint(SEED_DIR)
+        book_rows, topic_count, ex_total = apply_seed(con, SEED_DIR)
+        con.execute(
+            "CREATE TABLE IF NOT EXISTS grammar_seed_meta ("
+            "key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+        )
+        con.execute(
+            "INSERT INTO grammar_seed_meta(key, value) VALUES('fingerprint', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (fp,),
+        )
+        con.commit()
+    except RuntimeError as e:
+        raise SystemExit(str(e))
+    print(f"语法种子导入完成：{topic_count} 个知识点，{ex_total} 道题")
     for b in book_rows:
         print(f"  {b['id']}: {b['name']} → {b['count']} 条目录")
     con.close()
-
 
 if __name__ == "__main__":
     main()

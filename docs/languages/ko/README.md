@@ -50,3 +50,9 @@ node .lang-dev/ko/selector-qa.mjs
 ```
 
 无 Key 的 AI 发布态需要 `DEEPSPACE_RELEASE=1`（真实用户自带 Key 流程）；开发态默认共享测试通道只用于隔离测试，不能当作真实用户 Key 已验证。
+
+## 6. 2026-12-20 共享拼写控件修复
+
+用户报告并直接授权修复：韩语拼写练习目标词之外多打字母时，原生透明输入框保留了隐藏溢出字符，Backspace 先是删掉看不见的字符，屏幕槽位反而不动。已在共享 `web/framework/pages/word-page.js` 的 `commitSpellInput` 中把规范化为 grapheme 后的输入按目标槽位数截断并回写 `#spellInput`（只在非合成提交时收敛，合成期间不判错、不截断 preedit；反馈仍是原槽下划线）。
+
+`node .lang-dev/ko/spell-input-qa.mjs`（系统 Edge 159 headless，隔离端口 8742 / 数据 `.lang-dev/ko/data`）实测 **ALL PASS (79 checkpoints), shots=10**：六语种共享单词页溢出不产生隐藏字符、一次 Backspace 删一个可见槽；韩语 CDP 合成 `안녕하세야` 后再合成第 6 个 `요` 被截回五个可见槽，一次 Backspace 立即变成 `안녕하세`，补正确 `요` 后沿用原成功反馈；包含批量正确输入与 390×844 窄屏。证据 `.lang-dev/ko/spell-input-qa.log`、`.lang-dev/ko/spell-input-qa-report.json`、`.lang-dev/ko/shots/spell-*.png`。这是自动化浏览器键盘/CDP 合成事件，不等同实体键盘 Windows 韩语系统 IME 或人工听音，也不是全量回归/打包。详细改动、并发 diff 说明和范围检查见 `docs/handoffs/ko-integration.md` §9。

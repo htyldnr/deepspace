@@ -49,6 +49,10 @@ def devices() -> dict[str, Any]:
     return stt.list_devices()
 
 
+def default_output_status() -> dict[str, Any]:
+    return stt.default_output_status()
+
+
 def listen_start(device: str = "", auto_stop: bool = True, lang: str = "en", record: bool = False) -> dict[str, Any]:
     return stt.start_listen(device=device, auto_stop=auto_stop, lang=lang, record=record)
 

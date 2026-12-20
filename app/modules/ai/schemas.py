@@ -225,6 +225,11 @@ class ExplainPointOut(BaseModel):
     detail: str = ""
     quotes: list[str] = Field(default_factory=list)
     spans: list[ExplainSpanOut] = Field(default_factory=list)
+    # The matching words/phrases in the supplied Chinese translation.  The UI
+    # uses them to keep the original sentence and its translation in sync when
+    # a grammar / word-form note is hovered or focused.
+    zh_quotes: list[str] = Field(default_factory=list)
+    zh_spans: list[ExplainSpanOut] = Field(default_factory=list)
     example: str = ""
 
 

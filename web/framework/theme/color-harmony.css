@@ -1,0 +1,350 @@
+/* ============================================================
+   DeepSpace · Color Harmony
+   One calm, legible surface system; each language keeps a refined accent.
+   - Light: clean paper whites, airy atmospheric tints, deeper readable inks.
+   - Dark : layered graphite / ink (never flat black), restrained jewel accents.
+   Loaded last so these semantic tokens finish every module consistently.
+   ============================================================ */
+
+/* ---------- Light foundation ---------- */
+:root{
+  color-scheme:light;
+  --bg:#edf3f8;--bg-2:#f8fbfd;--bg2:#f8fbfd;
+  --ink:#142536;--ink-2:#334b61;--ink-3:#526a80;--ink-4:#61788d;
+  --brand:#0b76b5;--brand-lift:#1595d3;--brand-2:#0d6ca5;--brand-soft:rgba(11,118,181,.11);
+  --gold:#b46608;--gold-soft:#945407;--gold-wash:rgba(224,147,40,.14);
+  --line:rgba(24,72,106,.105);--line-2:rgba(24,72,106,.18);--line-3:rgba(24,72,106,.31);
+  --surface-1:rgba(255,255,255,.70);--surface-2:rgba(255,255,255,.94);--surface-3:rgba(11,118,181,.105);
+  --paper:#ffffff;--paper-2:#f3f8fc;--paper-ink:#142536;--paper-ink-2:#334b61;--paper-ink-3:#526a80;--paper-ink-4:#61788d;
+  --paper-line:#c9dbe9;--paper-edge:#9fbfd5;--focus-ring:0 0 0 3px rgba(11,118,181,.24);
+  --glass-blur:blur(18px) saturate(120%);
+  --shadow-panel:0 1px 0 rgba(255,255,255,.9) inset,0 18px 38px -28px rgba(18,55,86,.32),0 3px 9px -6px rgba(18,55,86,.10);
+  --shadow-float:0 28px 56px -28px rgba(18,55,86,.38),0 8px 18px -12px rgba(18,55,86,.18);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.75) inset,0 5px 11px -8px rgba(18,55,86,.38);
+  --shadow:0 8px 24px rgba(24,62,94,.075);
+  --sky-glow:
+    radial-gradient(52% 42% at 8% -8%,rgba(104,184,232,.30) 0%,transparent 66%),
+    radial-gradient(42% 36% at 93% 0%,rgba(245,184,92,.15) 0%,transparent 66%),
+    radial-gradient(68% 54% at 54% 112%,rgba(160,207,234,.42) 0%,transparent 68%),
+    linear-gradient(178deg,#eef4f9 0%,#f9fbfd 62%,#eff4f8 100%);
+}
+
+/* ---------- Dark foundation · "Ink & Starlight" ---------- */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1017;--bg-2:#111a24;--bg2:#111a24;
+  --ink:#f3f6f9;--ink-2:#ccd6e0;--ink-3:#a1afbe;--ink-4:#8493a4;
+  --brand:#7bc5f4;--brand-lift:#ace0ff;--brand-2:#59a7d8;--brand-soft:rgba(123,197,244,.14);
+  --accent-fill:#1b78b3;--accent-fill-deep:#115e92;
+  --gold-fill:#e8bf70;--gold-fill-deep:#d2a04a;--on-gold:#241708;
+  --gold:#f2cb84;--gold-soft:#f8e0b1;--gold-wash:rgba(242,203,132,.095);
+  --line:rgba(209,222,237,.115);--line-2:rgba(209,222,237,.195);--line-3:rgba(209,222,237,.33);
+  --surface-1:rgba(21,29,39,.80);--surface-2:rgba(28,38,51,.95);--surface-3:rgba(123,197,244,.13);
+  --focus-ring:0 0 0 3px rgba(123,197,244,.30);
+  --paper:#16202b;--paper-2:#101923;--paper-ink:#f3f6f9;--paper-ink-2:#ccd6e0;--paper-ink-3:#a1afbe;--paper-ink-4:#8493a4;
+  --paper-line:rgba(192,210,230,.20);--paper-edge:rgba(192,210,230,.34);
+  --stamp:#f2cb84;--danger:#ffa098;--ok:#77dfbd;
+  --ok-bg:rgba(58,191,148,.13);--ok-bd:rgba(119,223,189,.36);--ok-ink:#c4f5e4;
+  --bad-bg:rgba(242,128,124,.13);--bad-bd:rgba(255,160,152,.42);--bad-ink:#ffd5d0;
+  --pos-noun:#8ec7ff;--pos-verb:#77dfbd;--pos-adj:#f2cb84;
+  --foil-1:#7bc5f4;--foil-2:#286d9e;--foil-3:#0e2539;--seal:#195e89;
+  --opening-bg:#080d13;
+  --glass-blur:blur(18px) saturate(112%);
+  --shadow-panel:0 1px 0 rgba(255,255,255,.065) inset,0 24px 50px -30px rgba(0,0,0,.86),0 6px 16px -11px rgba(0,0,0,.56);
+  --shadow-float:0 34px 68px -32px rgba(0,0,0,.92),0 10px 24px -15px rgba(0,0,0,.72);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.07) inset,0 6px 14px -9px rgba(0,0,0,.72);
+  --shadow:0 8px 24px rgba(0,0,0,.26);
+  --sky-glow:
+    radial-gradient(54% 46% at 94% -10%,rgba(94,171,226,.15) 0%,transparent 66%),
+    radial-gradient(44% 38% at 0% 102%,rgba(235,177,98,.065) 0%,transparent 68%),
+    radial-gradient(60% 42% at 45% 112%,rgba(42,92,132,.15) 0%,transparent 72%),
+    linear-gradient(162deg,#0b1017 0%,#101924 54%,#0b1119 100%);
+  --dot-art:none;
+}
+
+/* ---------- 日本語 · 朱樱 / Sumi & coral ---------- */
+html[data-theme-pack="sakura-torii"]{
+  --ja-page-bg:
+    radial-gradient(50% 40% at 92% 0%,rgba(224,126,112,.19),transparent 70%),
+    radial-gradient(44% 38% at 2% 100%,rgba(222,172,106,.13),transparent 72%),
+    repeating-linear-gradient(118deg,rgba(124,74,52,.024) 0 1px,transparent 1px 9px),
+    linear-gradient(166deg,#faf3ec 0%,#fffbf7 52%,#f6ece3 100%);
+  --bg:#f8f1ea;--bg-2:#fffaf5;--bg2:#fffaf5;
+  --ink:#31211d;--ink-2:#4b332c;--ink-3:#6a4e45;--ink-4:#7d6056;
+  --brand:#ab4336;--brand-lift:#cf604d;--brand-2:#92382d;--brand-soft:rgba(171,67,54,.105);
+  --gold:#996321;--gold-soft:#7f5019;--gold-wash:rgba(218,161,86,.17);
+  --line:rgba(104,64,52,.12);--line-2:rgba(104,64,52,.20);--line-3:rgba(104,64,52,.34);
+  --surface-1:rgba(255,252,247,.76);--surface-2:rgba(255,253,249,.95);--surface-3:rgba(171,67,54,.10);
+  --paper:#fffcf7;--paper-2:#faf2e9;--paper-line:#decbb9;--paper-edge:#c4a992;--focus-ring:0 0 0 3px rgba(171,67,54,.24);
+}
+html[data-theme-pack="sakura-torii"][data-theme="dark"]{
+  --ja-petal:#eea0ad;--ja-sun:#f08a76;--ja-backdrop-opacity:.90;
+  --ja-page-bg:
+    radial-gradient(52% 46% at 90% -6%,rgba(232,123,105,.13),transparent 68%),
+    radial-gradient(44% 42% at 0% 104%,rgba(232,166,104,.07),transparent 72%),
+    repeating-linear-gradient(118deg,rgba(255,222,204,.024) 0 1px,transparent 1px 11px),
+    linear-gradient(158deg,#100d12 0%,#1a141d 54%,#100d12 100%);
+  --bg:#100d12;--bg-2:#181419;--bg2:#181419;
+  --ink:#f7f0eb;--ink-2:#dfcfc7;--ink-3:#baa8a0;--ink-4:#9b8982;
+  --brand:#f29a84;--brand-lift:#ffb8a5;--brand-2:#dc7a64;--brand-soft:rgba(242,154,132,.14);
+  --accent-fill:#b65042;--accent-fill-deep:#963a36;
+  --gold:#edc88f;--gold-soft:#f7ddb5;--gold-wash:rgba(237,200,143,.10);
+  --line:rgba(244,225,214,.11);--line-2:rgba(244,225,214,.19);--line-3:rgba(244,225,214,.32);
+  --surface-1:rgba(27,24,29,.81);--surface-2:rgba(35,31,38,.95);--surface-3:rgba(242,154,132,.13);
+  --paper:#211c22;--paper-2:#18141a;--paper-ink:#f7f0eb;--paper-ink-2:#dfcfc7;--paper-ink-3:#baa8a0;--paper-ink-4:#9b8982;
+  --paper-line:rgba(236,208,195,.20);--paper-edge:rgba(236,208,195,.34);--stamp:#f3cd95;--ok:#7adfbf;--danger:#ffa69a;
+  --ok-bg:rgba(122,223,191,.12);--ok-bd:rgba(122,223,191,.36);--ok-ink:#c7f6e6;--bad-bg:rgba(250,139,127,.13);--bad-bd:rgba(255,166,154,.42);--bad-ink:#ffd8d2;
+  --pos-noun:#f5aa97;--pos-verb:#82dfc0;--pos-adj:#edcc97;
+  --foil-1:#f29a84;--foil-2:#b85648;--foil-3:#2c1a24;--seal:#97463c;--opening-bg:#100d12;
+  --focus-ring:0 0 0 3px rgba(242,154,132,.30);--glass-blur:blur(18px) saturate(110%);
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 50px -30px rgba(0,0,0,.88),0 6px 16px -11px rgba(0,0,0,.58);
+  --shadow-float:0 34px 68px -32px rgba(0,0,0,.94),0 10px 24px -15px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.07) inset,0 6px 14px -9px rgba(0,0,0,.74);
+  --shadow:0 8px 24px rgba(0,0,0,.28);
+  --sky-glow:none;--dot-art:none;
+}
+
+/* ---------- Deutsch · 包豪斯 / Graphite & vermilion ---------- */
+html[data-theme-pack="bauhaus-berlin"]{
+  --de-page-bg:
+    radial-gradient(46% 40% at 92% 0%,rgba(213,98,80,.12),transparent 68%),
+    radial-gradient(42% 38% at 0% 100%,rgba(101,143,184,.09),transparent 72%),
+    linear-gradient(0deg,rgba(181,124,45,.020),rgba(181,124,45,.020)),
+    linear-gradient(170deg,#f5f1e9 0%,#fbf9f3 55%,#f1ede5 100%);
+  --bg:#f4f0e8;--bg-2:#fbf9f3;--bg2:#fbf9f3;
+  --ink:#1d1c19;--ink-2:#36322c;--ink-3:#59534a;--ink-4:#6e675c;
+  --brand:#b13b2e;--brand-lift:#cb5545;--brand-2:#993126;--brand-soft:rgba(177,59,46,.105);
+  --gold:#91650f;--gold-soft:#78520b;--gold-wash:rgba(214,162,63,.18);
+  --line:rgba(55,47,36,.12);--line-2:rgba(55,47,36,.20);--line-3:rgba(55,47,36,.34);
+  --surface-1:rgba(255,253,248,.76);--surface-2:rgba(255,253,249,.95);--surface-3:rgba(177,59,46,.095);
+  --paper:#fffdf8;--paper-2:#f7f1e7;--paper-line:#dbd0bd;--paper-edge:#bdae96;--focus-ring:0 0 0 3px rgba(177,59,46,.23);
+}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"]{
+  --de-red:#f1927e;--de-blue:#8dbbe8;--de-yellow:#efce7c;--de-paper-fill:#22252a;--de-ink-fill:#f4f1ea;--de-backdrop-opacity:.92;
+  --de-page-bg:
+    radial-gradient(46% 42% at 92% -6%,rgba(235,126,108,.095),transparent 68%),
+    radial-gradient(42% 38% at 0% 104%,rgba(126,168,215,.065),transparent 72%),
+    linear-gradient(166deg,#0f1012 0%,#16181c 55%,#0f1113 100%);
+  --bg:#0f1012;--bg-2:#16181c;--bg2:#16181c;
+  --ink:#f4f1eb;--ink-2:#d6d1c8;--ink-3:#aea79b;--ink-4:#938c80;
+  --brand:#f0907d;--brand-lift:#ffb6a3;--brand-2:#d87763;--brand-soft:rgba(240,144,125,.13);
+  --accent-fill:#b84436;--accent-fill-deep:#963327;
+  --gold:#efcb7b;--gold-soft:#f7dda2;--gold-wash:rgba(239,203,123,.095);
+  --line:rgba(235,230,220,.115);--line-2:rgba(235,230,220,.195);--line-3:rgba(235,230,220,.32);
+  --surface-1:rgba(24,25,29,.82);--surface-2:rgba(32,33,38,.95);--surface-3:rgba(240,144,125,.12);
+  --paper:#202227;--paper-2:#17191c;--paper-ink:#f4f1eb;--paper-ink-2:#d6d1c8;--paper-ink-3:#aea79b;--paper-ink-4:#938c80;
+  --paper-line:rgba(230,223,210,.20);--paper-edge:rgba(230,223,210,.34);--stamp:#f1ce85;--ok:#79dfbe;--danger:#ffa89b;
+  --ok-bg:rgba(121,223,190,.12);--ok-bd:rgba(121,223,190,.36);--ok-ink:#c6f6e5;--bad-bg:rgba(244,144,127,.13);--bad-bd:rgba(255,168,155,.42);--bad-ink:#ffd8d1;
+  --pos-noun:#f4ad9e;--pos-verb:#84dfc1;--pos-adj:#eece95;
+  --foil-1:#f0907d;--foil-2:#ad4a3c;--foil-3:#1c2733;--seal:#a64436;--opening-bg:#0f1012;
+  --focus-ring:0 0 0 3px rgba(141,179,221,.32);--glass-blur:blur(18px) saturate(108%);
+  --shadow-panel:0 1px 0 rgba(255,255,255,.065) inset,0 24px 50px -30px rgba(0,0,0,.88),0 6px 16px -11px rgba(0,0,0,.58);
+  --shadow-float:0 34px 68px -32px rgba(0,0,0,.94),0 10px 24px -15px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.07) inset,0 6px 14px -9px rgba(0,0,0,.74);
+  --shadow:0 8px 24px rgba(0,0,0,.28);
+  --sky-glow:none;--dot-art:none;
+}
+
+/* ---------- Français · 鸢尾三色 / Slate & bleu ---------- */
+html[data-theme-pack="fleur-tricolore"]{
+  --fr-page-bg:
+    radial-gradient(48% 40% at 92% 0%,rgba(62,106,174,.13),transparent 68%),
+    radial-gradient(42% 38% at 0% 100%,rgba(191,86,94,.085),transparent 72%),
+    linear-gradient(90deg,rgba(47,95,179,.028) 0 33.3%,transparent 33.3% 66.6%,rgba(196,74,85,.028) 66.6% 100%),
+    linear-gradient(168deg,#f4f1ea 0%,#fbf9f4 54%,#f1eee7 100%);
+  --bg:#f4f1ea;--bg-2:#fbf9f4;--bg2:#fbf9f4;
+  --ink:#202a3d;--ink-2:#34435c;--ink-3:#55657d;--ink-4:#697990;
+  --brand:#2f5f9f;--brand-lift:#4a7fc0;--brand-2:#274e85;--brand-soft:rgba(47,95,159,.10);
+  --gold:#8e641f;--gold-soft:#755015;--gold-wash:rgba(198,154,82,.18);
+  --line:rgba(44,66,100,.12);--line-2:rgba(44,66,100,.20);--line-3:rgba(44,66,100,.34);
+  --surface-1:rgba(253,251,246,.76);--surface-2:rgba(255,253,249,.95);--surface-3:rgba(47,95,159,.095);
+  --paper:#fffdf8;--paper-2:#f6f2e9;--paper-line:#d8d4ca;--paper-edge:#b8b4a7;--focus-ring:0 0 0 3px rgba(47,95,159,.24);
+}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"]{
+  --fr-bd-opacity:.88;
+  --fr-page-bg:
+    radial-gradient(48% 44% at 92% -6%,rgba(107,148,222,.12),transparent 68%),
+    radial-gradient(40% 38% at 0% 104%,rgba(211,116,130,.06),transparent 72%),
+    linear-gradient(90deg,rgba(119,164,239,.052) 0 33.3%,transparent 33.3% 66.6%,rgba(238,133,150,.044) 66.6% 100%),
+    linear-gradient(160deg,#0b1019 0%,#111a2a 54%,#0c121c 100%);
+  --bg:#0b1019;--bg-2:#111a2a;--bg2:#111a2a;
+  --ink:#f0f3f9;--ink-2:#ced8e6;--ink-3:#a3b1c5;--ink-4:#8797ac;
+  --brand:#91b7f5;--brand-lift:#bed5ff;--brand-2:#6d94d2;--brand-soft:rgba(145,183,245,.13);
+  --accent-fill:#3b6fb7;--accent-fill-deep:#28528d;
+  --gold:#efcd90;--gold-soft:#f8dfb5;--gold-wash:rgba(239,205,144,.095);
+  --line:rgba(207,219,237,.115);--line-2:rgba(207,219,237,.195);--line-3:rgba(207,219,237,.32);
+  --surface-1:rgba(20,27,40,.82);--surface-2:rgba(28,37,53,.95);--surface-3:rgba(145,183,245,.125);
+  --paper:#192231;--paper-2:#111925;--paper-ink:#f0f3f9;--paper-ink-2:#ced8e6;--paper-ink-3:#a3b1c5;--paper-ink-4:#8797ac;
+  --paper-line:rgba(190,207,232,.20);--paper-edge:rgba(190,207,232,.34);--stamp:#f0cf96;--ok:#76ddc4;--danger:#ffa1ac;
+  --ok-bg:rgba(118,221,196,.12);--ok-bd:rgba(118,221,196,.36);--ok-ink:#c6f5e8;--bad-bg:rgba(249,136,148,.13);--bad-bd:rgba(255,161,172,.42);--bad-ink:#ffd7dc;
+  --pos-noun:#a4c7ff;--pos-verb:#82e0cb;--pos-adj:#f0d097;
+  --foil-1:#91b7f5;--foil-2:#436eaf;--foil-3:#142542;--seal:#2e588e;--opening-bg:#0b111c;
+  --focus-ring:0 0 0 3px rgba(145,183,245,.30);--glass-blur:blur(18px) saturate(110%);
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 50px -30px rgba(0,0,0,.88),0 6px 16px -11px rgba(0,0,0,.58);
+  --shadow-float:0 34px 68px -32px rgba(0,0,0,.94),0 10px 24px -15px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.07) inset,0 6px 14px -9px rgba(0,0,0,.74);
+  --shadow:0 8px 24px rgba(0,0,0,.28);
+  --sky-glow:none;--dot-art:none;
+}
+
+/* ---------- Español · 弗拉门戈 / Warm graphite & terracotta ---------- */
+html[data-theme-pack="flamenco-fan"]{
+  --es-page-bg:
+    radial-gradient(48% 40% at 92% 0%,rgba(200,108,82,.14),transparent 68%),
+    radial-gradient(42% 38% at 0% 100%,rgba(82,158,149,.09),transparent 72%),
+    repeating-linear-gradient(135deg,rgba(155,51,68,.024) 0 1px,transparent 1px 11px),
+    linear-gradient(168deg,#fbf2e9 0%,#fffaf4 54%,#f7ede3 100%);
+  --bg:#faf2e9;--bg-2:#fffaf4;--bg2:#fffaf4;
+  --ink:#34221c;--ink-2:#51342b;--ink-3:#725149;--ink-4:#85645b;
+  --brand:#a53f47;--brand-lift:#c95d4d;--brand-2:#8e3239;--brand-soft:rgba(165,63,71,.10);
+  --gold:#925a1b;--gold-soft:#794711;--gold-wash:rgba(207,142,68,.17);
+  --line:rgba(111,68,52,.12);--line-2:rgba(111,68,52,.20);--line-3:rgba(111,68,52,.34);
+  --surface-1:rgba(255,251,246,.76);--surface-2:rgba(255,253,249,.95);--surface-3:rgba(165,63,71,.095);
+  --paper:#fffbf6;--paper-2:#fbf1e6;--paper-line:#decbbb;--paper-edge:#c2a78f;--focus-ring:0 0 0 3px rgba(165,63,71,.23);
+}
+html[data-theme-pack="flamenco-fan"][data-theme="dark"]{
+  --es-petal:#edaa77;--es-sun:#f19b7e;--es-tile:#74ccc2;--es-backdrop-opacity:.90;
+  --es-page-bg:
+    radial-gradient(50% 44% at 92% -6%,rgba(232,139,110,.12),transparent 68%),
+    radial-gradient(42% 38% at 0% 104%,rgba(94,180,168,.065),transparent 72%),
+    repeating-linear-gradient(135deg,rgba(246,190,161,.026) 0 1px,transparent 1px 12px),
+    linear-gradient(160deg,#130e11 0%,#1d1519 54%,#130e12 100%);
+  --bg:#130e11;--bg-2:#1d1519;--bg2:#1d1519;
+  --ink:#f9efea;--ink-2:#e4d2c8;--ink-3:#bca79c;--ink-4:#9c877c;
+  --brand:#f39c84;--brand-lift:#ffb9a4;--brand-2:#dd836b;--brand-soft:rgba(243,156,132,.13);
+  --accent-fill:#b85348;--accent-fill-deep:#923835;
+  --gold:#efc88a;--gold-soft:#f8deb2;--gold-wash:rgba(239,200,138,.095);
+  --line:rgba(242,222,210,.11);--line-2:rgba(242,222,210,.19);--line-3:rgba(242,222,210,.32);
+  --surface-1:rgba(29,24,27,.82);--surface-2:rgba(39,31,36,.95);--surface-3:rgba(243,156,132,.125);
+  --paper:#221b20;--paper-2:#191316;--paper-ink:#f9efea;--paper-ink-2:#e4d2c8;--paper-ink-3:#bca79c;--paper-ink-4:#9c877c;
+  --paper-line:rgba(234,204,189,.20);--paper-edge:rgba(234,204,189,.34);--stamp:#f1cb90;--ok:#79dcd0;--danger:#ffa69a;
+  --ok-bg:rgba(121,220,208,.12);--ok-bd:rgba(121,220,208,.36);--ok-ink:#c8f5ec;--bad-bg:rgba(248,142,126,.13);--bad-bd:rgba(255,166,154,.42);--bad-ink:#ffd8d1;
+  --pos-noun:#f4ad9a;--pos-verb:#84e0d4;--pos-adj:#efcc98;
+  --foil-1:#f39c84;--foil-2:#b4574e;--foil-3:#2c1c25;--seal:#9c4841;--opening-bg:#130e11;
+  --focus-ring:0 0 0 3px rgba(243,156,132,.30);--glass-blur:blur(18px) saturate(108%);
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 50px -30px rgba(0,0,0,.88),0 6px 16px -11px rgba(0,0,0,.58);
+  --shadow-float:0 34px 68px -32px rgba(0,0,0,.94),0 10px 24px -15px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.07) inset,0 6px 14px -9px rgba(0,0,0,.74);
+  --shadow:0 8px 24px rgba(0,0,0,.28);
+  --sky-glow:none;--dot-art:none;
+}
+
+/* ---------- 한국어 · 丹青花窗 / Pine & jade ---------- */
+html[data-theme-pack="dancheong-changho"]{
+  --ko-page-bg:
+    radial-gradient(46% 40% at 92% 0%,rgba(217,167,86,.13),transparent 68%),
+    radial-gradient(42% 38% at 0% 100%,rgba(63,142,134,.11),transparent 72%),
+    repeating-linear-gradient(112deg,rgba(73,60,42,.022) 0 1px,transparent 1px 10px),
+    linear-gradient(168deg,#f7f1e7 0%,#fdfaf3 54%,#f1eee5 100%);
+  --bg:#f6f0e6;--bg-2:#fdfaf3;--bg2:#fdfaf3;
+  --ink:#222c2b;--ink-2:#354642;--ink-3:#536b65;--ink-4:#687d77;
+  --brand:#1e726d;--brand-lift:#32968f;--brand-2:#185c58;--brand-soft:rgba(30,114,109,.10);
+  --gold:#90631b;--gold-soft:#775014;--gold-wash:rgba(201,154,68,.17);
+  --line:rgba(43,81,76,.12);--line-2:rgba(43,81,76,.20);--line-3:rgba(43,81,76,.34);
+  --surface-1:rgba(255,252,245,.76);--surface-2:rgba(255,253,249,.95);--surface-3:rgba(30,114,109,.095);
+  --paper:#fffdf7;--paper-2:#f8f1e5;--paper-line:#d9cfb8;--paper-edge:#bcb094;--focus-ring:0 0 0 3px rgba(30,114,109,.23);
+}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"]{
+  --ko-petal:#edaa98;--ko-jade:#8bdfd2;--ko-verm:#f09b86;--ko-backdrop-opacity:.90;
+  --ko-page-bg:
+    radial-gradient(48% 44% at 92% -6%,rgba(124,211,198,.095),transparent 68%),
+    radial-gradient(42% 38% at 0% 104%,rgba(234,184,110,.07),transparent 72%),
+    repeating-linear-gradient(112deg,rgba(220,239,225,.022) 0 1px,transparent 1px 11px),
+    linear-gradient(160deg,#0c1314 0%,#132022 54%,#0d1516 100%);
+  --bg:#0c1314;--bg-2:#132022;--bg2:#132022;
+  --ink:#f0f5f1;--ink-2:#ceddd5;--ink-3:#a3b7ad;--ink-4:#879c92;
+  --brand:#8adccd;--brand-lift:#b0f0e4;--brand-2:#69bdb0;--brand-soft:rgba(138,220,205,.125);
+  --accent-fill:#237f75;--accent-fill-deep:#17655d;
+  --gold:#edca8d;--gold-soft:#f8e0b7;--gold-wash:rgba(237,202,141,.095);
+  --line:rgba(207,229,220,.11);--line-2:rgba(207,229,220,.19);--line-3:rgba(207,229,220,.32);
+  --surface-1:rgba(19,29,30,.82);--surface-2:rgba(26,39,40,.95);--surface-3:rgba(138,220,205,.12);
+  --paper:#182526;--paper-2:#111b1c;--paper-ink:#f0f5f1;--paper-ink-2:#ceddd5;--paper-ink-3:#a3b7ad;--paper-ink-4:#879c92;
+  --paper-line:rgba(192,218,207,.20);--paper-edge:rgba(192,218,207,.34);--stamp:#f0ce94;--ok:#7ce0c4;--danger:#ffa99c;
+  --ok-bg:rgba(124,224,196,.12);--ok-bd:rgba(124,224,196,.36);--ok-ink:#c8f6e8;--bad-bg:rgba(248,146,130,.13);--bad-bd:rgba(255,169,156,.42);--bad-ink:#ffd9d2;
+  --pos-noun:#f4af9e;--pos-verb:#8be0d4;--pos-adj:#efce99;
+  --foil-1:#8adccd;--foil-2:#32897f;--foil-3:#173235;--seal:#a55548;--opening-bg:#0c1314;
+  --focus-ring:0 0 0 3px rgba(138,220,205,.28);--glass-blur:blur(18px) saturate(108%);
+  --shadow-panel:0 1px 0 rgba(255,255,255,.06) inset,0 24px 50px -30px rgba(0,0,0,.88),0 6px 16px -11px rgba(0,0,0,.58);
+  --shadow-float:0 34px 68px -32px rgba(0,0,0,.94),0 10px 24px -15px rgba(0,0,0,.74);
+  --shadow-btn:0 1px 0 rgba(255,255,255,.07) inset,0 6px 14px -9px rgba(0,0,0,.74);
+  --shadow:0 8px 24px rgba(0,0,0,.28);
+  --sky-glow:none;--dot-art:none;
+}
+
+/* ---------- Shared material polish ---------- */
+/* Keep each culture's artwork clearly present. Only tune its finish; never erase it. */
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .ds-experience__backdrop{filter:hue-rotate(-4deg) saturate(1.04) brightness(.99)}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .ds-experience__backdrop{filter:saturate(1.04) brightness(1.02)}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .ds-experience__backdrop{filter:brightness(1.22) saturate(1.06)}
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .ds-experience__backdrop{filter:saturate(1.04) brightness(1.02)}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .ds-experience__backdrop{filter:saturate(1.04) brightness(.98)}
+html[data-theme-pack="sakura-torii"][data-theme="dark"] .ds-experience__motif{opacity:.64}
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .ds-experience__motif{opacity:.52}
+html[data-theme-pack="fleur-tricolore"][data-theme="dark"] .ds-experience__motif{opacity:.60}
+html[data-theme-pack="flamenco-fan"][data-theme="dark"] .ds-experience__motif{opacity:.62}
+html[data-theme-pack="dancheong-changho"][data-theme="dark"] .ds-experience__motif{opacity:.60}
+html[data-theme="dark"] img{filter:brightness(.96) contrast(1.02)}
+html[data-theme="dark"] ::selection{background:rgba(123,197,244,.28);color:#fff}
+html[data-theme="light"] ::selection{background:rgba(21,132,188,.18);color:#0f2238}
+html[data-theme="dark"] body{scrollbar-color:var(--line-3) transparent}
+html[data-theme="light"] body{scrollbar-color:var(--line-2) transparent}
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .wcard,
+html[data-theme="dark"] .pcard,
+html[data-theme="dark"] .rescard,
+html[data-theme="dark"] .modecard,
+html[data-theme="dark"] .book{border-color:var(--line);background:linear-gradient(165deg,var(--surface-2),var(--surface-1))}
+html[data-theme="light"] .panel,
+html[data-theme="light"] .wcard,
+html[data-theme="light"] .pcard,
+html[data-theme="light"] .rescard{background:linear-gradient(170deg,var(--surface-2),var(--surface-1))}
+
+/* AI Studio: replace light-ink shadows (which look like halos in dark mode) */
+html[data-theme="dark"] .studio .st-examples button,
+html[data-theme="dark"] .studio .st-insight,
+html[data-theme="dark"] .studio .st-bubble-ai,
+html[data-theme="dark"] .studio .st-toolcard,
+html[data-theme="dark"] .studio .st-book,
+html[data-theme="dark"] .studio .st-paper,
+html[data-theme="dark"] .studio .st-script,
+html[data-theme="dark"] .studio .st-conv.is-on>button{box-shadow:0 18px 36px -28px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.035) inset}
+html[data-theme="dark"] .studio .st-composer{background:linear-gradient(180deg,rgba(32,43,57,.97),rgba(24,34,46,.97));border-color:var(--line-2);box-shadow:0 24px 44px -28px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.065) inset}
+html[data-theme="dark"] .studio .st-composer:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-wash),0 24px 44px -28px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.065) inset}
+html[data-theme="dark"] .studio .st-chat{background:radial-gradient(64% 56% at 84% -4%,var(--gold-wash),transparent 68%),radial-gradient(48% 46% at 8% 104%,rgba(123,197,244,.045),transparent 70%)}
+html[data-theme="dark"] .studio .st-examples button{background:rgba(255,255,255,.025);border-color:var(--line)}
+html[data-theme="dark"] .studio .st-examples button:hover{background:var(--surface-1);border-color:var(--line-2)}
+html[data-theme="dark"] .studio .st-modal{background:#18222e;border:1px solid var(--line-2)}
+/* Solid accent actions keep the language hue, but use a jewel-deep base so white type stays crisp. */
+html[data-theme="dark"] .studio .st-avatar,
+html[data-theme="dark"] .studio .st-bubble-me,
+html[data-theme="dark"] .studio .st-tool-btn,
+html[data-theme="dark"] .studio .st-send,
+html[data-theme="dark"] .studio .st-filter.is-on,
+html[data-theme="dark"] .studio .st-book-spine,
+html[data-theme="dark"] .studio .st-eline-av,
+html[data-theme="dark"] .studio .st-role>span{
+  background:linear-gradient(135deg,var(--accent-fill),var(--accent-fill-deep));color:#fffdf9;
+  box-shadow:0 10px 22px -16px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.095) inset;
+}
+html[data-theme="dark"] .studio .st-bubble-me{border:1px solid rgba(255,255,255,.075)}
+html[data-theme="dark"] .studio .st-tts-btn.is-on,
+html[data-theme="dark"] .studio .st-askmodify,
+html[data-theme="dark"] .studio .st-ex-play.is-on{background:var(--accent-fill);color:#fffdf9;border-color:transparent;box-shadow:0 7px 16px -12px rgba(0,0,0,.9)}
+html[data-theme="dark"] .studio .st-practice-go{background:linear-gradient(135deg,#ebc77e,#d6a64f)!important;color:var(--on-gold)!important;box-shadow:0 8px 18px -14px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.20) inset}
+/* Bauhaus hard-edged language initial: deep vermilion, parchment-white lettering. */
+html[data-theme-pack="bauhaus-berlin"][data-theme="dark"] .dss-pe__ico{background:#b84436;color:#fff8ec}
+
+/* Calendar uses its own legacy token names; bridge them to the same palette. */
+html[data-theme="dark"] .cell{background:rgba(255,255,255,.035);border-color:var(--line)}
+html[data-theme="dark"] .cell:hover{border-color:var(--brand);background:rgba(255,255,255,.055)}
+html[data-theme="dark"] .cell--today{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft) inset}
+html[data-theme="dark"] .cell--sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-wash) inset;background:rgba(255,255,255,.045)}
+html[data-theme="dark"] .cnbtn--gold{background:linear-gradient(135deg,var(--gold),#e2b360);color:#271b08}
+html[data-theme="dark"] .stat{padding:14px 16px}
+html[data-theme="light"] .cell{background:rgba(255,255,255,.86)}
+html[data-theme="light"] .stat .sb{color:var(--ink-3)}
+
+/* Reading comfort: slightly calmer paper bloom, clear accent hierarchy */
+html[data-theme="dark"] .wcard,html[data-theme="dark"] .pcard{box-shadow:0 1px 0 rgba(255,255,255,.065) inset,0 26px 54px -32px rgba(0,0,0,.9)}
+html[data-theme="dark"] .wrow:hover,html[data-theme="dark"] .trow:hover{background:var(--surface-3)}
+html[data-theme="dark"] .tag,html[data-theme="dark"] .b{border-color:var(--line-2)}

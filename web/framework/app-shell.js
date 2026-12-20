@@ -12,7 +12,7 @@
   var FRAME_FLAG = '__ds_frame';
   /* Bump when a raw module document changes shape: bypasses a stale browser
      cache entry that may still hold the old full-page copy. */
-  var ASSET_VERSION = '20261219-r56';
+  var ASSET_VERSION = '20261219-r61';
   /* Explicit opt-in for the original assistant pages. It is carried in the
      normal /app URL so reload, bookmarks and the frame's own history agree. */
   var legacyAi = new URLSearchParams(location.search || '').get('legacy') === '1';
@@ -26,6 +26,22 @@
   var frames = Object.create(null);
   var activeKey = '';
   var boot = window.__DS_SHELL_BOOT__ || {};
+  /* Hydrate the shared course catalog from the server profile before any
+     frame is created. Browser localStorage is per origin/port; packaged
+     desktop builds may reopen on a different port, and only the last active
+     course lives in the legacy profile.course_id field. */
+  (function hydrateCoursesFromBoot() {
+    var C = window.DSLearningCourse;
+    if (!C) return;
+    var map = (boot && boot.coursesByLang && typeof boot.coursesByLang === 'object') ? boot.coursesByLang : {};
+    Object.keys(map).forEach(function (code) {
+      var id = map[code];
+      if (id && C.find(code, id)) C.set(code, id, { silent: true, active: false });
+    });
+    if (boot && boot.lang && boot.course && C.find(boot.lang, boot.course)) {
+      C.set(boot.lang, boot.course, { silent: true, active: false });
+    }
+  })();
   var loaderTimer = 0;
   var warmTimer = 0;
   var warmQueue = [];
@@ -667,20 +683,53 @@
   };
   window.addEventListener('popstate', onPopState);
 
-  var initial = null;
-  var pathMatch = location.pathname.match(/^\/app\/([a-z]{2})\/([a-z]+)\/?$/);
-  if (pathMatch && isLang(pathMatch[1])) {
-    var pathQuery = new URLSearchParams(location.search);
-    var explicitBook = pathQuery.get('course') || pathQuery.get('book') || '';
-    /* The server boot embeds the learner's persisted language + course from
-       the learning profile. It must win over a missing URL/cache value, but
-       never override an explicit deep-link course/book. */
-    var savedCourse = (boot && boot.lang === pathMatch[1] && boot.course) ? String(boot.course) : '';
-    initial = { lang: pathMatch[1], module: normalizeModule(pathMatch[2]), book: explicitBook || savedCourse };
-  } else if (boot && isLang(boot.lang)) {
-    initial = { lang: boot.lang, module: normalizeModule(boot.module || 'word'), book: boot.book || boot.course || '' };
-  } else {
-    initial = { lang: 'en', module: 'word', book: '' };
+  function enterLearningSpace() {
+    var initial = null;
+    var pathMatch = location.pathname.match(/^\/app\/([a-z]{2})\/([a-z]+)\/?$/);
+    if (pathMatch && isLang(pathMatch[1])) {
+      var pathQuery = new URLSearchParams(location.search);
+      var explicitBook = pathQuery.get('course') || pathQuery.get('book') || '';
+      /* The server boot embeds the learner's persisted language + course from
+         the learning profile. It must win over a missing URL/cache value, but
+         never override an explicit deep-link course/book. */
+      var savedCourse = (boot && boot.lang === pathMatch[1] && boot.course) ? String(boot.course) : '';
+      initial = { lang: pathMatch[1], module: normalizeModule(pathMatch[2]), book: explicitBook || savedCourse };
+    } else if (boot && isLang(boot.lang)) {
+      initial = { lang: boot.lang, module: normalizeModule(boot.module || 'word'), book: boot.book || boot.course || '' };
+    } else {
+      initial = { lang: 'en', module: 'word', book: '' };
+    }
+    return navigate(initial.lang, initial.module, initial.book, { replace: true });
   }
-  var firstEntry = navigate(initial.lang, initial.module, initial.book, { replace: true });
+
+  /* Brand-new installs choose their language and first course before any
+     learning frame is created. Existing or restored data has
+     boot.needs_welcome=false and enters immediately. */
+  var skippedWelcome = false;
+  try { skippedWelcome = sessionStorage.getItem('ds-welcome-skipped') === '1'; } catch (e) { /* ignore */ }
+  if (boot && boot.needs_welcome && !skippedWelcome && window.DSWelcome) {
+    hideLoader();
+    window.DSWelcome.open({ lang: boot.lang }).then(function (choice) {
+      if (!choice || choice.skip) {
+        enterLearningSpace();
+        return;
+      }
+      if (choice.lang && isLang(choice.lang)) {
+        boot.lang = choice.lang;
+        boot.module = 'word';
+        boot.course = choice.courseId || '';
+        boot.book = '';
+        boot.needs_welcome = false;
+        /* A fresh install may have been opened through a default-language
+           URL such as /app/en/word. The learner's just-saved choice wins over
+           that placeholder path, exactly like boot.course does on reboot. */
+        try { history.replaceState(null, '', '/app/' + choice.lang + '/word'); } catch (e) { /* ignore */ }
+      }
+      enterLearningSpace();
+    }).catch(function () {
+      enterLearningSpace();
+    });
+  } else {
+    enterLearningSpace();
+  }
 })();

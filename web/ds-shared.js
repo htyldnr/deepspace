@@ -8,6 +8,11 @@
 
   var LS = 'ds-shared-settings-v1';
   var LEGACY_THEME = 'ds-word-theme';
+  // 音频混音版本 3：扬声器与耳机分别记忆线性增益；100% = 原始振幅 1.0×，
+  // 0–300% 覆盖衰减到最高 3.0× 放大，经 WebAudio 动态限幅保护后输出。
+  var AUDIO_MIX_VERSION = 3;
+  var MAX_VOLUME_PERCENT = 300;
+  var MAX_AMPLIFIER_GAIN = 3.0;
   var FALLBACK_VOICES = [
     { id: 'en-US-AriaNeural', name: 'Aria', desc: '美式 · 自然女声' },
     { id: 'en-US-JennyNeural', name: 'Jenny', desc: '美式 · 亲切女声' },
@@ -40,10 +45,11 @@
     voiceD: 'en-GB-HollieNeural',
     style: 'natural',
     pitch: 0,
-    speed: 1.0,
+    speed: 0.7,
     multiVoice: true,
-    volumeSpeaker: 90,
-    volumeHeadphone: 40,
+    volumeSpeaker: 150,
+    volumeHeadphone: 35,
+    audioMixVersion: AUDIO_MIX_VERSION,
     packAnim: 'full'
   };
   var STYLES = {
@@ -67,7 +73,12 @@
 
   var settings = loadSettings();
   var voices = FALLBACK_VOICES.slice();
-  var devices = { outputs: [], inputs: [], auto_output: '', auto_input: '', headphones_detected: false, available: false };
+  var devices = { outputs: [], inputs: [], auto_output: '', auto_input: '', default_output: '', headphones_detected: false, available: false };
+  // 当前实际生效的输出类别。未能确认设备时先按耳机保守音量，绝不在未知设备上直接放大。
+  var outputRoute = { mode: 'headphone', name: '', confirmed: false, source: 'fallback', checkedAt: 0 };
+  var outputRouteSeq = 0;
+  var outputRoutePromise = null;
+  var routeWatchTimer = null;
   var voicesLoaded = false;
   var devicesLoaded = false;
   var devicesPromise = null;
@@ -84,12 +95,26 @@
   function clampSpeed(v) {
     var n = Number(v);
     if (!isFinite(n)) n = 1;
-    return Math.max(0.7, Math.min(1.3, Math.round(n * 100) / 100));
+    // 0.5×–1.6× 覆盖慢速跟读到快速复习；Edge / SAPI / 本地神经语音共用这一范围。
+    return Math.max(0.5, Math.min(1.6, Math.round(n * 100) / 100));
   }
   function loadSettings() {
     var s = {};
     try { s = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { s = {}; }
     var out = Object.assign({}, DEFAULTS, s);
+    var storedMixVersion = Number(s.audioMixVersion) || 0;
+    if (storedMixVersion < 2) {
+      // 旧版本保存设置时会把默认 1.0× 一起写进 localStorage；只迁移仍是旧默认的值，
+      // 不覆盖用户此前明确调过的其他语速。新版本保存后会记录 audioMixVersion，不再重置。
+      if (s.speed === undefined || s.speed === null || Number(s.speed) === 1) out.speed = DEFAULTS.speed;
+    }
+    // 音频混音版本 3 重新启用分设备音量：旧的单一音量不自动复制到两套，
+    // 否则用户此前为外放调大的数值会直接带到耳机；两种输出先回到各自的安全默认。
+    if (storedMixVersion < 3) {
+      out.volumeSpeaker = DEFAULTS.volumeSpeaker;
+      out.volumeHeadphone = DEFAULTS.volumeHeadphone;
+    }
+    delete out.volume;
     if (!s.theme) {
       try {
         var t = localStorage.getItem(LEGACY_THEME);
@@ -105,8 +130,9 @@
     if (!out.voiceD) out.voiceD = DEFAULTS.voiceD;
     if (!STYLES[out.style]) out.style = 'natural';
     out.pitch = Math.max(-10, Math.min(10, Number(out.pitch) || 0));
-    out.volumeSpeaker = clampPercent(out.volumeSpeaker, DEFAULTS.volumeSpeaker);
-    out.volumeHeadphone = clampPercent(out.volumeHeadphone, DEFAULTS.volumeHeadphone);
+    out.volumeSpeaker = clampVolumePercent(out.volumeSpeaker, DEFAULTS.volumeSpeaker);
+    out.volumeHeadphone = clampVolumePercent(out.volumeHeadphone, DEFAULTS.volumeHeadphone);
+    out.audioMixVersion = AUDIO_MIX_VERSION;
     // 开包动画为全语言共用偏好。首次升级时迁移旧版单词页里的布尔开关，
     // 之后完全由全局三档（完整 / 轻量 / 关闭）控制。
     if (s.packAnim === undefined) {
@@ -118,11 +144,11 @@
     out.packAnim = normalizePackAnim(out.packAnim, 'full');
     return out;
   }
-  function clampPercent(v, fallback) {
+  function clampVolumePercent(v, fallback) {
     var n = Number(v);
     if (!isFinite(n)) n = Number(fallback);
-    if (!isFinite(n)) n = 50;
-    return Math.max(0, Math.min(100, Math.round(n)));
+    if (!isFinite(n)) n = DEFAULTS.volumeHeadphone;
+    return Math.max(0, Math.min(MAX_VOLUME_PERCENT, Math.round(n)));
   }
   function normalizePackAnim(v, fallback) {
     if (v === 'full' || v === 'light' || v === 'off') return v;
@@ -185,13 +211,23 @@
     Object.assign(settings, patch || {});
     settings.speed = clampSpeed(settings.speed);
     settings.theme = settings.theme === 'dark' ? 'dark' : 'light';
-    settings.volumeSpeaker = clampPercent(settings.volumeSpeaker, DEFAULTS.volumeSpeaker);
-    settings.volumeHeadphone = clampPercent(settings.volumeHeadphone, DEFAULTS.volumeHeadphone);
+    settings.volumeSpeaker = clampVolumePercent(settings.volumeSpeaker, DEFAULTS.volumeSpeaker);
+    settings.volumeHeadphone = clampVolumePercent(settings.volumeHeadphone, DEFAULTS.volumeHeadphone);
+    settings.audioMixVersion = AUDIO_MIX_VERSION;
+    delete settings.volume;
     settings.packAnim = normalizePackAnim(settings.packAnim, 'full');
     persist();
     applyTheme();
     syncLegacy();
+    var volumeChanged = !!(patch && (('volumeSpeaker' in patch) || ('volumeHeadphone' in patch)));
+    if (volumeChanged) applyActiveVolume(true);
     if (!opts.noUI) updateModalUI();
+    if (patch && ('outputDevice' in patch)) {
+      refreshOutputMode(true).then(function () {
+        applyActiveVolume(true);
+        if (!opts.noUI) updateModalUI();
+      });
+    }
     if (prevTheme !== settings.theme || (patch && ('theme' in patch))) {
       emit('theme', { theme: settings.theme });
     }
@@ -224,9 +260,14 @@
     return Promise.all(jobs);
   }
   function refreshLearningProfile() {
-    return fetch('/api/learning/profile').then(function (r) { return r.json(); }).then(function (d) {
-      if (d) learningProfile = Object.assign({ backup: {} }, d);
-      return learningProfile;
+    return fetch('/api/learning/profile', { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        // A failed refresh must keep the last known profile instead of
+        // replacing it with an error body (which could blank the course UI).
+        if (!r.ok) throw new Error((d && d.detail) || '读取档案失败');
+        if (d) learningProfile = Object.assign({ backup: {} }, d);
+        return learningProfile;
+      });
     }).catch(function () { return learningProfile; });
   }
   function putLearningProfile(patch) {
@@ -301,7 +342,7 @@
     var link = document.createElement('link');
     link.id = 'ds-shared-css';
     link.rel = 'stylesheet';
-    link.href = '/static/ds-shared.css?v=20261218-r24';
+    link.href = '/static/ds-shared.css?v=20261220-r26';
     document.head.appendChild(link);
   }
   function esc(s) {
@@ -357,18 +398,33 @@
             '<div class="dss-hint" id="dssOutHint">自动：跟随系统默认输出（系统会优先使用耳机）；如果播放设备不对，再在这里手动切换。</div>' +
             '<div class="dss-row"><label data-i18n="gsInput">麦克风输入</label><select id="dssInDevice"></select></div>' +
             '<div class="dss-hint" id="dssInHint">自动：优先使用电脑内置麦克风，避免带走你的蓝牙耳机。</div>' +
+            '<div class="dss-row" style="margin-top:10px"><label for="dssSpeed">全局语速（所有语音）</label><div class="dss-inline">' +
+              '<input type="range" id="dssSpeed" min="0.5" max="1.6" step="0.05" style="flex:1;min-width:120px" aria-label="全局语速">' +
+              '<span id="dssSpeedVal" style="font-size:12px;color:var(--dss-muted);min-width:42px">0.70×</span>' +
+            '</div></div>' +
+            '<div class="dss-hint">默认 0.70×（比原来慢 30%），对所有语种、词句朗读和语音对话统一生效；可在 0.50×–1.60× 之间调整，越往左越慢。</div>' +
           '</div>' +
-          '<div class="dss-section">' +
+          '<div class="dss-section" id="dssVolumeSection">' +
             '<h4 data-i18n="gsVolume">音量</h4>' +
-            '<div class="dss-row"><label data-i18n="gsSpeaker">扬声器音量</label><div class="dss-inline">' +
-              '<input type="range" id="dssVolumeSpeaker" min="0" max="100" step="5" style="flex:1;min-width:120px">' +
-              '<span id="dssVolumeSpeakerVal" style="font-size:12px;color:var(--dss-muted);min-width:46px">90%</span>' +
-            '</div></div>' +
-            '<div class="dss-row"><label data-i18n="gsHeadphone">耳机音量</label><div class="dss-inline">' +
-              '<input type="range" id="dssVolumeHeadphone" min="0" max="100" step="5" style="flex:1;min-width:120px">' +
-              '<span id="dssVolumeHeadphoneVal" style="font-size:12px;color:var(--dss-muted);min-width:46px">40%</span>' +
-            '</div></div>' +
-            '<div class="dss-hint">扬声器会额外增益约 1.5 倍（默认 90% ≈ 1.35 倍），比原来更响；耳机默认 40%，避免默认音量过大。检测到耳机时自动使用耳机音量。</div>' +
+            '<div class="dss-route-line"><span class="dss-route-dot" aria-hidden="true"></span><span id="dssVolumeRoute" role="status" aria-live="polite">当前输出：正在确认设备…</span></div>' +
+            '<div class="dss-volume-cards">' +
+              '<div class="dss-volume-card" id="dssVolumeSpeakerCard" data-mode="speaker">' +
+                '<div class="dss-volume-head"><span class="dss-volume-name">扬声器 / 外放</span><span class="dss-volume-badge">当前生效</span><output id="dssVolumeSpeakerVal" class="dss-volume-val" for="dssVolumeSpeaker">150%</output></div>' +
+                '<input type="range" id="dssVolumeSpeaker" class="dss-range dss-volume-range" min="0" max="300" step="5" aria-label="扬声器音量" aria-describedby="dssVolumeSpeakerState dssVolumeHint">' +
+                '<div class="dss-volume-status" id="dssVolumeSpeakerState" role="status" aria-live="polite"></div>' +
+              '</div>' +
+              '<div class="dss-volume-card" id="dssVolumeHeadphoneCard" data-mode="headphone">' +
+                '<div class="dss-volume-head"><span class="dss-volume-name">耳机 / 耳麦</span><span class="dss-volume-badge">当前生效</span><output id="dssVolumeHeadphoneVal" class="dss-volume-val" for="dssVolumeHeadphone">35%</output></div>' +
+                '<input type="range" id="dssVolumeHeadphone" class="dss-range dss-volume-range" min="0" max="300" step="5" aria-label="耳机音量" aria-describedby="dssVolumeHeadphoneState dssVolumeHint">' +
+                '<div class="dss-volume-status" id="dssVolumeHeadphoneState" role="status" aria-live="polite"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="dss-hint" id="dssVolumeHint">两套音量分开记忆：扬声器默认 150%（1.5×），耳机默认 35%（0.35×），戴耳机不会沿用外放的高音量。范围 0–300%：0 静音，100% 为原始振幅，超过 100% 会被放大并经过限幅防破音；不确定设备时先按耳机音量保守输出。拖动即时生效，松开后自动发一声提示音，按当前实际输出判断是否合适。</div>' +
+            '<div class="dss-inline" style="margin-top:8px">' +
+              '<button type="button" class="dss-btn" id="dssVolumePreviewBtn">试听当前朗读</button>' +
+              '<button type="button" class="dss-btn" id="dssVolumeCueBtn">再听提示音</button>' +
+              '<span class="dss-hint" id="dssCueState" role="status" aria-live="polite">调好音量后，用提示音判断响度。</span>' +
+            '</div>' +
           '</div>' +
           '<div class="dss-section">' +
             '<h4 data-i18n="gsVoice">语音合成（多语种神经语音）</h4>' +
@@ -383,10 +439,6 @@
             '<div class="dss-row"><label data-i18n="gsPitch">音高</label><div class="dss-inline">' +
               '<input type="range" id="dssPitch" min="-10" max="10" step="1" style="flex:1;min-width:120px">' +
               '<span id="dssPitchVal" style="font-size:12px;color:var(--dss-muted);min-width:42px">+0</span>' +
-            '</div></div>' +
-            '<div class="dss-row" style="margin-top:10px"><label data-i18n="gsSpeed">语速</label><div class="dss-inline">' +
-              '<input type="range" id="dssSpeed" min="0.7" max="1.3" step="0.05" style="flex:1;min-width:120px">' +
-              '<span id="dssSpeedVal" style="font-size:12px;color:var(--dss-muted);min-width:42px">1.00×</span>' +
             '</div></div>' +
             '<div class="dss-row"><label data-i18n="gsMulti">分饰多角</label><div class="dss-inline">' +
               '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="dssMultiVoice"> 朗读对白时自动切换角色音色（最多 A / B / C / D 四角）</label>' +
@@ -516,7 +568,7 @@
       var th = settings.theme;
       var prevPackAnim = settings.packAnim;
       settings = Object.assign({}, DEFAULTS, { theme: th });
-      persist(); applyTheme(); syncLegacy(); updateModalUI(); emit('settings', { settings: getSettings() }); emit('theme', { theme: th });
+      persist(); applyTheme(); syncLegacy(); updateModalUI(); applyActiveVolume(true); emit('settings', { settings: getSettings() }); emit('theme', { theme: th });
       if (prevPackAnim !== settings.packAnim) emit('motion', { packAnim: settings.packAnim });
     });
     var themeSeg = root.querySelector('#dssThemeSeg');
@@ -555,22 +607,52 @@
       emit('settings', { settings: getSettings() });
     });
     speedInput.addEventListener('change', function () { save({ speed: speedInput.value }); });
-    var spkVol = root.querySelector('#dssVolumeSpeaker');
-    spkVol.addEventListener('input', function () {
-      settings.volumeSpeaker = clampPercent(spkVol.value, DEFAULTS.volumeSpeaker);
-      root.querySelector('#dssVolumeSpeakerVal').textContent = settings.volumeSpeaker + '%';
-      persist(); applyVolume(play.audio);
-      emit('settings', { settings: getSettings() });
+    [
+      { mode: 'speaker', key: 'volumeSpeaker', input: root.querySelector('#dssVolumeSpeaker') },
+      { mode: 'headphone', key: 'volumeHeadphone', input: root.querySelector('#dssVolumeHeadphone') }
+    ].forEach(function (item) {
+      item.input.addEventListener('input', function () {
+        stopVolumeCue();
+        settings[item.key] = clampVolumePercent(item.input.value, DEFAULTS[item.key]);
+        renderVolumeControl();
+        persist();
+        if (outputRoute.mode === item.mode) applyActiveVolume(true);
+        emit('settings', { settings: getSettings() });
+      });
+      item.input.addEventListener('change', function () {
+        stopVolumeCue();
+        var patch = {};
+        patch[item.key] = item.input.value;
+        save(patch);
+        if (outputRoute.mode === item.mode) {
+          playVolumeCue('slider');
+        } else {
+          var label = item.mode === 'speaker' ? '扬声器' : '耳机';
+          setVolumeCueText('已保存' + label + '音量；它只在' + label + '输出生效，当前不会播放提示音。');
+        }
+      });
     });
-    spkVol.addEventListener('change', function () { save({ volumeSpeaker: spkVol.value }); });
-    var hpVol = root.querySelector('#dssVolumeHeadphone');
-    hpVol.addEventListener('input', function () {
-      settings.volumeHeadphone = clampPercent(hpVol.value, DEFAULTS.volumeHeadphone);
-      root.querySelector('#dssVolumeHeadphoneVal').textContent = settings.volumeHeadphone + '%';
-      persist(); applyVolume(play.audio);
-      emit('settings', { settings: getSettings() });
+    root.querySelector('#dssVolumeCueBtn').addEventListener('click', function () {
+      playVolumeCue('button');
     });
-    hpVol.addEventListener('change', function () { save({ volumeHeadphone: hpVol.value }); });
+    root.querySelector('#dssVolumePreviewBtn').addEventListener('click', function () {
+      if (previewing) { DSVoice.stop(); return; }
+      previewing = true;
+      var btn = root.querySelector('#dssVolumePreviewBtn');
+      btn.disabled = true; btn.textContent = '试听中…（点击停止）';
+      function reset() {
+        previewing = false; btn.disabled = false; btn.textContent = '试听当前朗读';
+      }
+      DSVoice.speak('This is the current reading volume. You can adjust it while I am speaking.', {
+        lang: 'en-US', engine: 'neural', mini: false,
+        onFinish: reset,
+        onStop: reset,
+        onError: function (e) {
+          reset();
+          toast(e && e.message ? e.message : '试听失败，请检查网络');
+        }
+      });
+    });
     root.querySelector('#dssMultiVoice').addEventListener('change', function (ev) { save({ multiVoice: !!ev.target.checked }); });
     root.querySelector('#dssPreviewBtn').addEventListener('click', function () {
       if (previewing) { DSVoice.stop(); return; }
@@ -685,13 +767,25 @@
         backupState.notice = '';
         backupState.selected = (d && d.name) || backupState.selected;
         toast(backupMessage);
-        return refreshLearningProfile();
-      }).then(function () {
+        // 备份已落盘并自检通过，立刻结束按钮忙碌状态；后续刷新只更新展示，
+        // 不能因库存/档案刷新失败而把已成功的备份改报为失败。
         btn.disabled = false;
         btn.textContent = tr('gsBackupNow', '立即备份');
         updateModalUI();
-        return refreshBackupInventory();
-      }).catch(function (err) {
+        Promise.resolve(refreshLearningProfile()).then(function () {
+          updateModalUI();
+          return refreshBackupInventory();
+        }).then(function () {
+          // The inventory panel records its own read error instead of
+          // rejecting; surface that here without turning the completed
+          // backup into a failed backup.
+          if (backupState.error) throw new Error(backupState.error);
+          updateModalUI();
+        }).catch(function () {
+          toast('备份已完成，但备份列表刷新失败；请稍后点“刷新”查看。');
+          updateModalUI();
+        });
+      }, function (err) {
         backupMessage = tr('gsBackupFail', '备份失败');
         toast(backupMessage + '：' + ((err && err.message) || ''));
         btn.disabled = false;
@@ -798,7 +892,7 @@
   function fillDeviceSelect(sel, list, autoName, current, autoKey, mode) {
     var autoLabel = mode === 'input'
       ? '自动（优先内置麦克风' + (autoName ? '：' + esc(autoName) : '') + '）'
-      : '自动（跟随系统默认，优先耳机' + (autoName ? '：' + esc(autoName) : '') + '）';
+      : '自动（跟随系统默认，按扬声器 / 耳机自动匹配音量）';
     var html = '<option value="' + autoKey + '">' + autoLabel + '</option>';
     html += '<option value="default">系统默认设备</option>';
     list.forEach(function (d) {
@@ -913,8 +1007,13 @@
       if (!backupState.items.some(function (x) { return x.name === backupState.selected; })) backupState.selected = backupState.items.length ? backupState.items[0].name : '';
     }).catch(function (err) {
       backupState.error = (err && err.message) || '无法读取备份列表';
-      backupState.items = [];
-      backupState.selected = '';
+      // keepPreview is used while displaying an already-completed restore.
+      // A list refresh failure must not clear the selected backup or the
+      // success receipt (including the safety-rollback package name).
+      if (!keepPreview) {
+        backupState.items = [];
+        backupState.selected = '';
+      }
     }).then(function () {
       backupState.loading = false;
       backupState.loaded = true;
@@ -957,15 +1056,24 @@
     }).then(function (d) {
       var result = Object.assign({ kind: 'restore', selected: name }, d);
       backupState.notice = '恢复完成，请刷新页面加载恢复后的数据。';
+      backupState.preview = result;
+      backupState.busy = false;
       toast(backupState.notice);
-      return refreshLearningProfile().then(function () {
+      renderBackupUI();
+      // 恢复已成功落盘：后续读取档案/库存失败不能把结果改报为“恢复失败”，
+      // 也不能丢掉恢复结果与安全回滚包提示。
+      Promise.resolve(refreshLearningProfile()).then(function () {
         updateModalUI();
         return refreshBackupInventory(true).then(function () {
           backupState.preview = result;
           renderBackupUI();
+          if (backupState.error) throw new Error(backupState.error);
         });
+      }).catch(function () {
+        toast('恢复已完成，但页面数据刷新失败；请手动刷新页面并重新打开设置查看。');
+        updateModalUI();
       });
-    }).catch(function (err) {
+    }, function (err) {
       backupState.preview = { kind: 'verify', selected: name, ok: false, message: (err && err.message) || '恢复失败' };
       toast('恢复失败：' + backupState.preview.message);
       renderBackupUI();
@@ -1083,6 +1191,44 @@
     if (d.warnings && d.warnings.length) d.warnings.forEach(function (w) { line('提示：' + w, 'dss-hint'); });
   }
 
+  function renderVolumeControl() {
+    if (!root) return;
+    ['speaker', 'headphone'].forEach(function (mode) {
+      var suffix = mode === 'speaker' ? 'Speaker' : 'Headphone';
+      var el = root.querySelector('#dssVolume' + suffix);
+      var card = root.querySelector('#dssVolume' + suffix + 'Card');
+      if (!el) return;
+      var info = volumeInfo(mode);
+      var pct = info.percent;
+      var tone = volumeToneLabel(pct);
+      el.value = String(pct);
+      el.style.setProperty('--dss-fill', (pct / MAX_VOLUME_PERCENT * 100).toFixed(2) + '%');
+      el.setAttribute('aria-valuetext', pct === 0 ? '静音' : pct + '%，' + tone + '，增益 ' + info.gain.toFixed(2) + ' 倍');
+      if (card) card.classList.toggle('is-active', outputRoute.mode === mode);
+      var val = root.querySelector('#dssVolume' + suffix + 'Val');
+      if (val) val.textContent = pct === 0 ? '静音' : pct + '%';
+      var state = root.querySelector('#dssVolume' + suffix + 'State');
+      if (state) {
+        state.textContent = pct === 0
+          ? '静音 · ×0.00 · 无输出'
+          : tone + ' · ×' + info.gain.toFixed(2) + ' · ' + volumeDbLabel(info.gain) + (info.gain > 1 ? ' · 限幅防破音已启用' : '');
+      }
+    });
+    var route = root.querySelector('#dssVolumeRoute');
+    if (route) {
+      var active = volumeInfo();
+      var outName = outputRoute.name ? ' · ' + outputRoute.name : '';
+      if (outputRoute.source === 'selected') {
+        route.textContent = '当前输出：' + modeLabel(outputRoute.mode) + outName + '（手动选择）';
+      } else if (outputRoute.source === 'system' && outputRoute.confirmed) {
+        route.textContent = '当前输出：' + modeLabel(outputRoute.mode) + outName + '（系统默认）';
+      } else if (outputRoute.checkedAt) {
+        route.textContent = '当前输出：暂时无法确认，先按耳机 ' + active.percent + '% 保守音量输出';
+      } else {
+        route.textContent = '当前输出：正在确认设备…先按耳机 ' + active.percent + '% 保守音量';
+      }
+    }
+  }
   function updateModalUI() {
     if (!root) return;
     var seg = root.querySelector('#dssThemeSeg');
@@ -1117,20 +1263,12 @@
     var sp = root.querySelector('#dssSpeed');
     sp.value = settings.speed;
     root.querySelector('#dssSpeedVal').textContent = Number(settings.speed).toFixed(2) + '×';
+    sp.setAttribute('aria-valuetext', Number(settings.speed).toFixed(2) + ' 倍速');
     root.querySelector('#dssMultiVoice').checked = !!settings.multiVoice;
-    var spk = root.querySelector('#dssVolumeSpeaker');
-    if (spk) {
-      spk.value = settings.volumeSpeaker;
-      root.querySelector('#dssVolumeSpeakerVal').textContent = settings.volumeSpeaker + '%';
-    }
-    var hp = root.querySelector('#dssVolumeHeadphone');
-    if (hp) {
-      hp.value = settings.volumeHeadphone;
-      root.querySelector('#dssVolumeHeadphoneVal').textContent = settings.volumeHeadphone + '%';
-    }
+    renderVolumeControl();
     var hint = root.querySelector('#dssOutHint');
-    if (devices.headphones_detected) hint.textContent = '检测到耳机；自动模式跟随系统默认输出，不会再强行切换耳机，避免蓝牙断开重连。';
-    else hint.textContent = '自动模式跟随系统默认输出；若声音走错设备，再手动选择。';
+    if (devices.headphones_detected) hint.textContent = '检测到耳机；自动模式跟随系统默认输出，不会再强行切换耳机，避免蓝牙断开重连。下方扬声器与耳机音量分别记忆。';
+    else hint.textContent = '自动模式跟随系统默认输出；若声音走错设备，再手动选择。下方音量会按当前实际输出自动切换。';
     var btn = root.querySelector('#dssPreviewBtn');
     if (!previewing) { btn.disabled = false; btn.textContent = '试听音色（多角色）'; }
     fillLearningSelects();
@@ -1145,6 +1283,8 @@
       try { window.DSI18n.apply(root); } catch (e) {}
     }
     updateModalUI();
+    syncRouteWatch();
+    refreshOutputMode(true);
     ensureUpdateInfo(false);
     if (!backupState.loading) refreshBackupInventory();
     Promise.all([ensureVoices(), ensureDevices(), ensureLearning()]).then(function () {
@@ -1196,60 +1336,263 @@
     modalOpen = false;
     overlay.classList.remove('on');
     if (previewing) DSVoice.stop();
+    syncRouteWatch();
   }
 
   /* ---------------- DSVoice ---------------- */
-  var sharedAudioCtx = null;
-  var gainByAudio = new WeakMap();
-  function outputIsHeadphone() {
-    var pref = settings.outputDevice || 'auto';
-    var outputs = (devices && devices.outputs) || [];
-    var hpRe = /head|ear|airpod|buds|耳机|耳麦|蓝牙/i;
-    if (pref && pref !== 'auto' && pref !== 'default') {
-      var dev = outputs.find(function (d) { return d.name === pref; });
-      if (dev) return !!dev.headphone || hpRe.test(String(dev.name || ''));
-      return hpRe.test(pref);
-    }
-    if (devices && devices.headphones_detected) return true;
-    return hpRe.test(String((devices && devices.auto_output) || ''));
+  var activeAudios = [];
+  var volumeFadeByAudio = new WeakMap();
+  var audioEngine = { ctx: null, limiter: null, nodes: new WeakMap(), failed: false, sinkId: '' };
+  var volumeCue = null;
+  function modeLabel(mode) { return mode === 'speaker' ? '扬声器' : '耳机'; }
+  function volumeToneLabel(pct) {
+    if (!pct) return '静音';
+    if (pct < 40) return '轻柔';
+    if (pct < 100) return '温和';
+    if (pct === 100) return '原声';
+    if (pct < 200) return '增强';
+    return '强劲';
   }
-  function volumeInfo() {
-    var headphone = outputIsHeadphone();
-    var pct = headphone ? settings.volumeHeadphone : settings.volumeSpeaker;
-    var vol = Math.max(0, Math.min(100, Number(pct) || 0)) / 100;
-    // 扬声器侧额外增益 1.5 倍（默认 90% ≈ 1.35×），耳机侧上限 1.0，避免默认过大音量
-    var gain = headphone ? vol * 1.0 : vol * 1.5;
-    return { headphone: headphone, volume: vol, gain: Math.max(0, gain) };
+  function volumeDbLabel(gain) {
+    if (!(gain > 0)) return '无输出';
+    var db = 20 * Math.log10(gain);
+    return (db > 0 ? '+' : '') + db.toFixed(1) + ' dB';
   }
-  function audioContext() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
+  function volumeKeyForMode(mode) { return mode === 'speaker' ? 'volumeSpeaker' : 'volumeHeadphone'; }
+  function volumeInfo(mode) {
+    var m = mode === 'speaker' ? 'speaker' : (mode === 'headphone' ? 'headphone' : outputRoute.mode);
+    var key = volumeKeyForMode(m);
+    var pct = clampVolumePercent(settings[key], DEFAULTS[key]);
+    return {
+      mode: m, percent: pct, volume: pct / 100, gain: pct / 100,
+      maxGain: MAX_AMPLIFIER_GAIN, maxPercent: MAX_VOLUME_PERCENT
+    };
+  }
+  function ensureAudioEngine() {
+    if (audioEngine.ctx) return audioEngine.ctx;
+    if (audioEngine.failed) return null;
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) { audioEngine.failed = true; return null; }
     try {
-      if (!sharedAudioCtx) sharedAudioCtx = new AC();
-      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(function () {});
-      return sharedAudioCtx;
-    } catch (e) { return null; }
-  }
-  function applyVolume(audio) {
-    if (!audio) return;
-    var info = volumeInfo();
-    var ctx = audioContext();
-    if (ctx) {
-      try {
-        var g = gainByAudio.get(audio);
-        if (!g) {
-          var src = ctx.createMediaElementSource(audio);
-          g = ctx.createGain();
-          src.connect(g);
-          g.connect(ctx.destination);
-          gainByAudio.set(audio, g);
-        }
-        g.gain.value = info.gain;
-        try { audio.volume = 1; } catch (e) {}
-        return;
-      } catch (e) { /* 回退到 HTMLAudioElement.volume */ }
+      var ctx = new Ctor();
+      var limiter = ctx.createDynamicsCompressor();
+      // 接近硬限幅的透明峰值保护：正常音量不压缩，超过阈值才压住，防止 2×/3× 放大削波。
+      if (limiter.threshold) limiter.threshold.value = -1.5;
+      if (limiter.knee) limiter.knee.value = 0;
+      if (limiter.ratio) limiter.ratio.value = 20;
+      if (limiter.attack) limiter.attack.value = 0.002;
+      if (limiter.release) limiter.release.value = 0.12;
+      limiter.connect(ctx.destination);
+      audioEngine.ctx = ctx;
+      audioEngine.limiter = limiter;
+      return ctx;
+    } catch (e) {
+      audioEngine.failed = true;
+      audioEngine.ctx = null;
+      audioEngine.limiter = null;
+      return null;
     }
-    try { audio.volume = Math.max(0, Math.min(1, info.gain)); } catch (e) {}
+  }
+  function resumeAudioEngine() {
+    var ctx = audioEngine.ctx;
+    if (ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      try {
+        var p = ctx.resume();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+  }
+  function unlockAudioEngine() {
+    if (ensureAudioEngine()) resumeAudioEngine();
+  }
+  function getAudioNodes(audio) {
+    if (!audio) return null;
+    var existing = audioEngine.nodes.get(audio);
+    if (existing) return existing;
+    var ctx = ensureAudioEngine();
+    if (!ctx) return null;
+    try {
+      var source = ctx.createMediaElementSource(audio);
+      var gain = ctx.createGain();
+      source.connect(gain);
+      gain.connect(audioEngine.limiter || ctx.destination);
+      var rec = { source: source, gain: gain };
+      audioEngine.nodes.set(audio, rec);
+      return rec;
+    } catch (e) {
+      return null;
+    }
+  }
+  function setVolumeCueText(text) {
+    if (!root) return;
+    var el = root.querySelector('#dssCueState');
+    if (el) el.textContent = text;
+  }
+  function releaseCueNodes(cue) {
+    if (!cue) return;
+    try { if (cue.osc.disconnect) cue.osc.disconnect(); } catch (e) {}
+    try { if (cue.env.disconnect) cue.env.disconnect(); } catch (e) {}
+    try { if (cue.level.disconnect) cue.level.disconnect(); } catch (e) {}
+  }
+  function stopVolumeCue() {
+    var cue = volumeCue;
+    if (!cue) return;
+    volumeCue = null;
+    if (!cue.ended) {
+      try { cue.osc.stop(); } catch (e) {}
+    }
+    releaseCueNodes(cue);
+    syncRouteWatch();
+  }
+  function playVolumeCue() {
+    stopVolumeCue();
+    return refreshOutputMode(true).then(function () {
+      var info = volumeInfo();
+      var ctx = ensureAudioEngine();
+      var summary = modeLabel(info.mode) + ' ' + info.percent + '%（×' + info.gain.toFixed(2) + '）';
+      if (!ctx || typeof ctx.createOscillator !== 'function') {
+        setVolumeCueText('当前环境无法发出提示音，请点“试听当前朗读”判断。');
+        return false;
+      }
+      resumeAudioEngine();
+      try {
+        var now = (Number(ctx.currentTime) || 0) + 0.02;
+        var osc = ctx.createOscillator();
+        var env = ctx.createGain();
+        var level = ctx.createGain();
+        osc.type = 'sine';
+        // 两段短促的上行提示音（D5 → G5），包络从零渐入渐出，不带直流突变。
+        osc.frequency.setValueAtTime(587.33, now);
+        env.gain.setValueAtTime(0, now);
+        env.gain.linearRampToValueAtTime(0.36, now + 0.015);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        env.gain.setValueAtTime(0.0001, now + 0.19);
+        osc.frequency.setValueAtTime(783.99, now + 0.19);
+        env.gain.linearRampToValueAtTime(0.34, now + 0.205);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.40);
+        level.gain.value = info.gain;
+        osc.connect(env);
+        env.connect(level);
+        level.connect(audioEngine.limiter || ctx.destination);
+        var cue = { osc: osc, env: env, level: level, ended: false };
+        volumeCue = cue;
+        osc.onended = function () {
+          cue.ended = true;
+          if (volumeCue === cue) {
+            volumeCue = null;
+            releaseCueNodes(cue);
+            syncRouteWatch();
+          }
+        };
+        osc.start(now);
+        osc.stop(now + 0.43);
+        syncRouteWatch();
+        setVolumeCueText(info.percent === 0
+          ? '当前为静音（0%），提示音也是无声。'
+          : '已发出提示音：' + summary + '。请按实际听感判断是否合适。');
+        return true;
+      } catch (e) {
+        stopVolumeCue();
+        setVolumeCueText('提示音暂时无法播放，请点“试听当前朗读”判断。');
+        return false;
+      }
+    });
+  }
+  function syncRouteWatch() {
+    var need = !!(modalOpen || activeAudios.length || volumeCue);
+    if (need && !routeWatchTimer && typeof setInterval === 'function') {
+      routeWatchTimer = setInterval(function () { refreshOutputMode(true); }, 1500);
+    } else if (!need && routeWatchTimer) {
+      if (typeof clearInterval === 'function') clearInterval(routeWatchTimer);
+      routeWatchTimer = null;
+    }
+  }
+  function setAudioVolume(audio, target, smooth) {
+    target = Math.max(0, Math.min(MAX_AMPLIFIER_GAIN, Number(target) || 0));
+    var prevTimer = volumeFadeByAudio.get(audio);
+    if (prevTimer) {
+      clearInterval(prevTimer);
+      volumeFadeByAudio.delete(audio);
+    }
+    var rec = audioEngine.nodes.get(audio);
+    var from;
+    var write;
+    var ceiling;
+    if (rec && rec.gain && rec.gain.gain) {
+      // 接入 WebAudio 后元素自身保持满幅 1.0，实际增益与限幅都在 GainNode→limiter 链上。
+      try { audio.volume = 1; } catch (e) {}
+      var param = rec.gain.gain;
+      from = Number(param.value);
+      if (!isFinite(from)) from = target;
+      from = Math.max(0, Math.min(MAX_AMPLIFIER_GAIN, from));
+      ceiling = MAX_AMPLIFIER_GAIN;
+      write = function (v) { try { param.value = v; } catch (e) {} };
+    } else {
+      // 无 WebAudio 时退回原生音量：只能衰减到 1.0，绝不声称已放大。
+      target = Math.min(1, target);
+      from = Number(audio.volume);
+      if (!isFinite(from)) from = target;
+      from = Math.max(0, Math.min(1, from));
+      ceiling = 1;
+      write = function (v) { try { audio.volume = v; } catch (e) {} };
+    }
+    if (!smooth || Math.abs(from - target) < 0.002 || typeof setInterval !== 'function') {
+      write(target);
+      return;
+    }
+    var steps = 10;
+    var step = 0;
+    var timer = setInterval(function () {
+      step += 1;
+      var value = from + (target - from) * (step / steps);
+      value = Math.max(0, Math.min(ceiling, value));
+      write(value);
+      if (step >= steps) {
+        clearInterval(timer);
+        volumeFadeByAudio.delete(audio);
+      }
+    }, 16);
+    volumeFadeByAudio.set(audio, timer);
+  }
+  function applyVolume(audio, opts) {
+    if (!audio) return;
+    if (activeAudios.indexOf(audio) < 0) {
+      activeAudios.push(audio);
+      if (typeof audio.addEventListener === 'function') {
+        var autoRelease = function () { releaseVolume(audio); };
+        try {
+          audio.addEventListener('ended', autoRelease, { once: true });
+          audio.addEventListener('error', autoRelease, { once: true });
+        } catch (e) {}
+      }
+    }
+    var rec = getAudioNodes(audio);
+    if (rec) { try { audio.volume = 1; } catch (e) {} }
+    setAudioVolume(audio, volumeInfo().gain, !!(opts && opts.smooth));
+    syncRouteWatch();
+  }
+  function applyActiveVolume(smooth) {
+    var gain = volumeInfo().gain;
+    for (var i = 0; i < activeAudios.length; i++) {
+      setAudioVolume(activeAudios[i], gain, !!smooth);
+    }
+  }
+  function releaseVolume(audio) {
+    if (!audio) return;
+    var idx = activeAudios.indexOf(audio);
+    if (idx >= 0) activeAudios.splice(idx, 1);
+    var timer = volumeFadeByAudio.get(audio);
+    if (timer) {
+      clearInterval(timer);
+      volumeFadeByAudio.delete(audio);
+    }
+    var rec = audioEngine.nodes.get(audio);
+    if (rec) {
+      audioEngine.nodes.delete(audio);
+      try { if (rec.source && rec.source.disconnect) rec.source.disconnect(); } catch (e) {}
+      try { if (rec.gain && rec.gain.disconnect) rec.gain.disconnect(); } catch (e) {}
+    }
+    syncRouteWatch();
   }
   var synthCache = new Map();
   var localSynthCache = new Map();
@@ -1266,21 +1609,14 @@
     index: -1,
     audio: null,
     opts: {},
-    abort: null
+    abort: null,
+    startAudio: null
   };
   var browserOuts = null;
   function setState(st, part, extra) {
     play.state = st;
     var detail = Object.assign({ state: st, part: part || null, index: play.index, mini: play.opts.mini !== false }, extra || {});
     try { window.dispatchEvent(new CustomEvent('ds-voice-state', { detail: detail })); } catch (e) {}
-  }
-  function ensureAudio() {
-    if (!play.audio) {
-      var a = new Audio();
-      a.preload = 'auto';
-      play.audio = a;
-    }
-    return play.audio;
   }
   function voiceForRole(role, explicit) {
     if (explicit) return explicit;
@@ -1446,49 +1782,192 @@
       return browserOuts;
     }).catch(function () { return []; });
   }
-  function applySink(audio) {
-    if (typeof audio.setSinkId !== 'function') return Promise.resolve();
+  function fallbackOutputRoute() {
+    return { mode: 'headphone', name: '', confirmed: false, source: 'fallback', checkedAt: Date.now() };
+  }
+  function pickOutputForPref(outs, pref) {
+    if (!outs || !outs.length || !pref) return null;
+    var low = String(pref).toLowerCase();
+    var labeled = function (d) { return String((d && d.label) || ''); };
+    var pick = outs.find(function (d) { return labeled(d) === pref; }) ||
+               outs.find(function (d) { return labeled(d).toLowerCase().indexOf(low) >= 0; });
+    if (!pick) {
+      var token = String(pref).split(/\s+/)[0].toLowerCase();
+      if (token.length >= 3) pick = outs.find(function (d) { return labeled(d).toLowerCase().indexOf(token) >= 0; });
+    }
+    return pick && pick.deviceId ? pick : null;
+  }
+  function fetchDefaultOutputRoute() {
+    return fetch('/api/voice/output-status', { cache: 'no-store' }).then(function (r) {
+      if (!r || !r.ok) throw new Error('status unavailable');
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.available || (d.mode !== 'speaker' && d.mode !== 'headphone')) return fallbackOutputRoute();
+      return {
+        mode: d.mode === 'speaker' ? 'speaker' : 'headphone',
+        name: String(d.name || ''),
+        confirmed: true,
+        source: 'system',
+        checkedAt: Date.now()
+      };
+    }).catch(function () { return fallbackOutputRoute(); });
+  }
+  function setEngineDefaultSink(ctx) {
+    if (!ctx || typeof ctx.setSinkId !== 'function' || !audioEngine.sinkId) return Promise.resolve(true);
+    return ctx.setSinkId('').then(function () {
+      audioEngine.sinkId = '';
+      return true;
+    }).catch(function () { return false; });
+  }
+  function resolveOutputRoute() {
     var pref = settings.outputDevice || 'auto';
-    // 自动/系统默认：完全交给系统输出（Windows 会优先耳机），不再枚举或切 sink，避免蓝牙耳机被反复重连
-    if (!pref || pref === 'auto' || pref === 'default') return Promise.resolve();
+    var ctx = ensureAudioEngine();
+    if (!pref || pref === 'auto' || pref === 'default') {
+      var reset = ctx ? setEngineDefaultSink(ctx) : Promise.resolve(true);
+      return reset.then(function (ok) {
+        if (!ok) return fallbackOutputRoute();
+        return fetchDefaultOutputRoute();
+      });
+    }
+    return ensureDevices(false).then(function (devs) {
+      return enumerateOutputs().then(function (outs) {
+        var pick = pickOutputForPref(outs, pref);
+        if (!pick) return fallbackOutputRoute();
+        var info = null;
+        (devs.outputs || []).forEach(function (d) { if (d.name === pref) info = d; });
+        // 手动选择的设备不在后端清单里时按耳机处理，宁可小也不要误把外放音量送到耳边。
+        var personal = info ? !!(info.headphone || info.handsfree) : true;
+        function selectedRoute() {
+          return {
+            mode: personal ? 'headphone' : 'speaker',
+            name: pref,
+            confirmed: true,
+            source: 'selected',
+            checkedAt: Date.now()
+          };
+        }
+        if (ctx && typeof ctx.setSinkId === 'function') {
+          // 音频已接入 WebAudio 图，媒体元素的 setSinkId 不再起作用，必须切 AudioContext 的输出。
+          if (audioEngine.sinkId === pick.deviceId) return selectedRoute();
+          return ctx.setSinkId(pick.deviceId).then(function () {
+            audioEngine.sinkId = pick.deviceId;
+            return selectedRoute();
+          }).catch(function () { return fallbackOutputRoute(); });
+        }
+        if (!ctx && typeof HTMLMediaElement !== 'undefined' && HTMLMediaElement.prototype && ('setSinkId' in HTMLMediaElement.prototype)) {
+          return selectedRoute();
+        }
+        return fallbackOutputRoute();
+      });
+    });
+  }
+  function refreshOutputMode(force) {
+    if (!force && outputRoutePromise) return outputRoutePromise;
+    if (!force && Date.now() - outputRoute.checkedAt < 900) return Promise.resolve(outputRoute);
+    var seq = ++outputRouteSeq;
+    var p = resolveOutputRoute().catch(function () { return fallbackOutputRoute(); }).then(function (next) {
+      next.checkedAt = Date.now();
+      if (seq !== outputRouteSeq) return outputRoute;
+      var prevMode = outputRoute.mode;
+      outputRoute = next;
+      if (root) renderVolumeControl();
+      if (prevMode !== next.mode && activeAudios.length) applyActiveVolume(true);
+      return outputRoute;
+    });
+    outputRoutePromise = p;
+    var clear = function () { if (outputRoutePromise === p) outputRoutePromise = null; };
+    p.then(clear, clear);
+    return p;
+  }
+  function applySink(audio) {
+    var pref = settings.outputDevice || 'auto';
+    // 自动/系统默认：refreshOutputMode 已把 AudioContext 恢复到默认输出，不再逐音频切换。
+    if (!pref || pref === 'auto' || pref === 'default') return Promise.resolve(true);
+    if (audioEngine.ctx) return Promise.resolve(outputRoute.source === 'selected');
+    if (!audio || typeof audio.setSinkId !== 'function') return Promise.resolve(false);
     return enumerateOutputs().then(function (outs) {
-      var pick = null;
-      var low = pref.toLowerCase();
-      pick = outs.find(function (d) { return (d.label || '') === pref; }) ||
-             outs.find(function (d) { return (d.label || '').toLowerCase().indexOf(low) >= 0; });
-      if (!pick) {
-        var token = pref.split(/\s+/)[0].toLowerCase();
-        if (token.length >= 3) pick = outs.find(function (d) { return (d.label || '').toLowerCase().indexOf(token) >= 0; });
-      }
-      if (pick && pick.deviceId) {
-        return audio.setSinkId(pick.deviceId).catch(function () {});
-      }
-      return Promise.resolve();
-    }).catch(function () {});
+      var pick = pickOutputForPref(outs, pref);
+      if (!pick) return false;
+      return audio.setSinkId(pick.deviceId).then(function () { return true; }).catch(function () { return false; });
+    }).catch(function () { return false; });
   }
   function playUrl(url, session, part) {
-    var audio = ensureAudio();
-    return applySink(audio).then(function () {
-      return new Promise(function (resolve, reject) {
-        if (session !== play.session) { resolve('aborted'); return; }
-        var done = false;
-        function cleanup() {
-          audio.onended = null; audio.onerror = null; audio.onpause = null;
-          play.abort = null;
-        }
-        play.abort = function () { if (!done) { done = true; cleanup(); resolve('aborted'); } };
-        audio.onended = function () { if (done) return; done = true; cleanup(); resolve('ended'); };
-        audio.onerror = function () { if (done) return; done = true; cleanup(); reject(new Error('音频播放失败')); };
-        audio.src = url;
-        audio.currentTime = 0;
-        applyVolume(audio);
+    return new Promise(function (resolve, reject) {
+      if (session !== play.session) { resolve('aborted'); return; }
+      // 每次朗读都新建 Audio，绝不复用已经加载过上一段音频的元素。
+      // 真实浏览器里复用同一个 Audio 并立即改 src + play() 时，play() 可能
+      // 先播 currentSrc 指向的上一段缓冲，造成“点 the 却读 be”。
+      var audio = new Audio();
+      audio.preload = 'auto';
+      var done = false;
+      function cleanup() {
+        audio.onended = null; audio.onerror = null; audio.onpause = null;
+        if (play.abort === abortFn) play.abort = null;
+        if (play.startAudio === start) play.startAudio = null;
+        if (play.audio === audio) play.audio = null;
+      }
+      function release() {
+        cleanup();
+        releaseVolume(audio);
+        try { audio.pause(); } catch (e) {}
+        try { audio.removeAttribute('src'); } catch (e) {}
+        try { audio.load(); } catch (e) {}
+      }
+      function finish(result) {
+        if (done) return;
+        done = true; release(); resolve(result);
+      }
+      function fail(err) {
+        if (done) return;
+        done = true; release(); reject(err);
+      }
+      function abortFn() { finish('aborted'); }
+      function start() {
+        if (done) return;
+        if (session !== play.session) { finish('aborted'); return; }
+        // applySink 是异步的；等待期间如果用户点了暂停，保持暂停状态，
+        // 等 resume() 再次调用这里才真正开始播放。
+        if (play.state === 'paused' && play.audio === audio) return;
         var pr = audio.play();
         if (pr && pr.catch) {
           pr.catch(function (err) {
-            if (done) return; done = true; cleanup();
-            reject(new Error('浏览器阻止了自动播放，请点击页面后再试：' + (err && err.message ? err.message : '')));
+            if (done) return;
+            if (err && err.name === 'AbortError') {
+              // pause() 打断尚未完成的 play() 是正常暂停，继续等待 resume()。
+              if (play.audio === audio && play.state === 'paused') return;
+              if (session !== play.session) { finish('aborted'); return; }
+              fail(new Error('音频播放被中断，请重试'));
+              return;
+            }
+            fail(new Error('浏览器阻止了自动播放，请点击页面后再试：' + (err && err.message ? err.message : '')));
           });
         }
+      }
+      audio.onended = function () { finish('ended'); };
+      audio.onerror = function () { fail(new Error('音频播放失败')); };
+      play.audio = audio;
+      play.abort = abortFn;
+      play.startAudio = start;
+      try { audio.src = url; } catch (e) { fail(e); return; }
+      // 先确认这次播放实际落在扬声器还是耳机，再按对应音量设置增益，避免切输出后沿用上一设备音量。
+      refreshOutputMode(true).then(function () {
+        if (done) return;
+        applyVolume(audio);
+        applySink(audio).then(function (sinkOk) {
+          if (done) return;
+          // 选定设备临时不可用时退到保守音量（按耳机），不能把扬声器的大音量直接送到耳边。
+          if (!sinkOk && outputRoute.source === 'selected') {
+            outputRoute = fallbackOutputRoute();
+            if (root) renderVolumeControl();
+            applyVolume(audio);
+          }
+          if (session !== play.session) { finish('aborted'); return; }
+          start();
+        }, function () {
+          if (done) return;
+          if (session !== play.session) { finish('aborted'); return; }
+          start();
+        });
       });
     });
   }
@@ -1570,12 +2049,16 @@
   }
   function stopInternal(silent) {
     play.session++;
+    var abort = play.abort;
+    play.abort = null;
+    play.startAudio = null;
+    if (abort) { try { abort(); } catch (e) {} }
     var audio = play.audio;
+    play.audio = null;
     if (audio) {
       try { audio.pause(); } catch (e) {}
       try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
     }
-    if (play.abort) { try { play.abort(); } catch (e) {} play.abort = null; }
     var oldOpts = play.opts;
     var wasActive = play.state !== 'idle';
     play.state = 'idle';
@@ -1593,12 +2076,14 @@
   }
   function resume() {
     if (play.state !== 'paused' || !play.audio) return;
-    var a = play.audio;
-    var pr = a.play();
-    if (pr && pr.then) {
-      pr.then(function () { if (play.state === 'paused') setState('playing', play.parts[play.index] || null); }).catch(function () {});
+    var part = play.parts[play.index] || null;
+    var start = play.startAudio;
+    setState('playing', part);
+    if (typeof start === 'function') {
+      start();
     } else {
-      setState('playing', play.parts[play.index] || null);
+      var pr = play.audio.play();
+      if (pr && pr.catch) pr.catch(function () {});
     }
   }
   function speak(text, opts) {
@@ -1636,6 +2121,9 @@
     legacyDeviceValue: legacyDeviceValue,
     applyVolume: applyVolume,
     volumeInfo: volumeInfo,
+    outputInfo: function () { return Object.assign({}, outputRoute); },
+    refreshOutput: refreshOutputMode,
+    previewVolumeCue: playVolumeCue,
     catalog: function () { return learningCatalog; },
     profile: function () { return learningProfile; },
     refreshLearning: refreshLearningProfile,
@@ -1673,6 +2161,24 @@
   function init() {
     injectStyle();
     ensureRoot();
+    // 浏览器只允许在用户手势里启动 AudioContext；首次点击/触摸/按键即解锁 WebAudio 播放链路。
+    var unlockOnce = function () {
+      try { unlockAudioEngine(); } catch (e) {}
+      document.removeEventListener('pointerdown', unlockOnce, true);
+      document.removeEventListener('keydown', unlockOnce, true);
+    };
+    try {
+      document.addEventListener('pointerdown', unlockOnce, true);
+      document.addEventListener('keydown', unlockOnce, true);
+    } catch (e) {}
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+      navigator.mediaDevices.addEventListener('devicechange', function () {
+        browserOuts = null;
+        devicesLoaded = false;
+        devicesPromise = null;
+        refreshOutputMode(true);
+      });
+    }
     // 页面自己改了主题（右上角按钮）时同步到全局设置
     try {
       var mo = new MutationObserver(function () {
@@ -1694,6 +2200,9 @@
         settings = loadSettings();
         applyTheme();
         updateModalUI();
+        syncRouteWatch();
+        refreshOutputMode(true);
+        applyActiveVolume(true);
         emit('theme', { theme: settings.theme });
         emit('settings', { settings: getSettings() });
       }

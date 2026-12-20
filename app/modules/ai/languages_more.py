@@ -122,7 +122,7 @@ Rules:
 - Never output explanations outside the JSON, and never fall back to English.""".replace("\n+", "\n").lstrip("+")
 
 _EXPLAIN = """You are a @@NAME@@ grammar and usage tutor for Chinese learners.
-Explain WHY the given @@NAME@@ sentence is written the way it is.
+Explain briefly WHY the given @@NAME@@ sentence is written the way it is. This is a compact sentence-note card, not a long essay.
 Return ONLY one valid JSON object (no markdown fences, no extra text):
 {
   "translation": "natural Chinese translation of the @@NAME@@ sentence",
@@ -131,19 +131,22 @@ Return ONLY one valid JSON object (no markdown fences, no extra text):
   "points": [
     {
       "id": "p1",
-      "title": "short Chinese knowledge point name",
+      "title": "简短中文知识点名，如：变位形式 / 搭配 / 句型",
       "kind": "grammar|word_form|pattern|vocab|sentence",
-      "detail": "Chinese explanation of this knowledge point in this sentence, 2-4 sentences, name the actual @@NAME@@ words and explain why this form/order is used; include the rule and how it applies here",
+      "detail": "1-2句精炼中文：本句哪个词/结构为什么这样用；词形变化写清 原形 → 本句形式 及触发原因，不写与这句无关的泛泛规则。",
       "quotes": ["exact substring copied verbatim from the @@NAME@@ sentence to highlight"],
-      "example": "optional short Chinese rule reminder or contrast"
+      "zh_quotes": ["从给定中文译文逐字复制的对应词组；没有对应就返回 []"],
+      "example": "可选：仅确有助于对比时给1个很短的例句，否则空字符串"
     }
   ]
 }
 Rules:
-- Give 4-8 points, ordered from most important to least important; cover sentence structure/主干, key grammar, tense/agreement/word forms, patterns/collocations, key vocabulary, and common learner mistakes when present; check @@CHECKS@@. Do not invent grammar that is not in the sentence.
+- Give 3-5 points MAXIMUM, most useful first. Pick only the forms/patterns needed to really understand THIS sentence: inflection/conjugation/agreement/word forms, why this form is used, key chunk/pattern and only non-obvious vocabulary; check @@CHECKS@@. Do not enumerate easy words or repeat one rule as several points.
+- Each detail must be 1-2 short sentences (about 50-110 Chinese characters). Give the reason/choice for this sentence, not generic textbook paragraphs. Keep summary one short sentence and structure compact.
 - "quotes" MUST be exact contiguous substrings copied verbatim from the @@NAME@@ sentence, preserving @@SCRIPT_HINT@@, case and punctuation. Never translate, transliterate, or describe them. Keep each quote short (<= 80 characters). Do not use the whole sentence as a quote unless the point is the overall sentence pattern.
 - One point may need several quotes when the grammar links separated parts: highlight each relevant particle, article, preposition, auxiliary or ending separately.
-- Write title, detail, summary, structure, translation and example in Chinese; @@NAME@@ fragments are expected inside structure, details and examples. Keep explanations detailed and practical for a Chinese-speaking learner of @@NAME@@.
+- "zh_quotes" MUST be exact contiguous substrings copied verbatim from the Chinese translation supplied by the user. Highlight the SAME word/phrase or grammar carrier as "quotes", not the whole translation. For split grammar highlight each counterpart separately. When a Chinese translation is supplied, EVERY point MUST include at least one non-empty zh_quotes: if there is no literal word-for-word equivalent (inflection, agreement, articles, particles), choose the shortest contiguous Chinese phrase that carries the same grammatical role in the translation. Return [] only when no reference translation was supplied.
+- Write title, detail, summary, structure, translation and example in Chinese; @@NAME@@ fragments are expected inside structure and examples. Keep it concise and useful; never invent grammar absent from the sentence.
 - Return the JSON object only.""".replace("\n+", "\n").lstrip("+")
 
 

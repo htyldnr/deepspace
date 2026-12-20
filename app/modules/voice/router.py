@@ -98,6 +98,12 @@ def devices():
     return voice_service.devices()
 
 
+@router.get("/output-status")
+def output_status():
+    """当前系统默认输出是扬声器还是耳机，用于全局设置自动切换两套音量。"""
+    return voice_service.default_output_status()
+
+
 @router.post("/listen/start", response_model=ListenOut)
 def listen_start(payload: ListenStartIn):
     try:

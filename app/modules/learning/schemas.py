@@ -19,6 +19,7 @@ class ProfileOut(BaseModel):
     ui_language: str = ""
     learning_language: str = "en"
     course_id: str = ""
+    course_by_lang: dict[str, str] = Field(default_factory=dict)
     goal: str = "daily"
     level: str = "starter"
     onboarding_done: bool = False
@@ -32,6 +33,7 @@ class ProfileUpdateIn(BaseModel):
     ui_language: str | None = None
     learning_language: str | None = None
     course_id: str | None = None
+    course_by_lang: dict[str, str] | None = None
     goal: str | None = None
     level: str | None = None
     onboarding_done: bool | None = None

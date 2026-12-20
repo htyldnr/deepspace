@@ -81,6 +81,12 @@ def main() -> None:
     if not wait_backend():
         print(f"[desktop] 后端没起来：{BASE_URL}/api/health 无法访问")
         raise SystemExit(1)
+    # 自动化冒烟测试可只启动打包后的本地后端，不拉起桌面窗口。
+    # 必须显式设置环境变量才启用，正式启动流程保持不变。
+    if os.environ.get("DEEPSPACE_SERVER_ONLY") == "1":
+        print(f"[desktop] server-only {BASE_URL}", flush=True)
+        threading.Event().wait()
+        return
     width, height, x, y = centered_geometry(1280, 800)
     kwargs = {
         "width": width,

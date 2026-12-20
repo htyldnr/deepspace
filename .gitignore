@@ -34,5 +34,9 @@ resources/pronunciation/vendor/
 build/
 dist/
 release/
+# 本地构建与上传临时记录（不入库、不随公开发布）
+.pm-build/
+# Windows 保留设备名，避免被误当普通文件纳入版本控制
+/CON
 # 发行用初始数据库（干净的词库/语法库）
 !seed_data/deepspace.db

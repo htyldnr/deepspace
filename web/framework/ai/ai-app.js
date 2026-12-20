@@ -2264,7 +2264,6 @@ function onCourseChange(ev){
   render();
   try{ toast('已切换到「'+p.course.name+'」：AI 级别锁定 '+p.level+'，将按该课程要求生成与评分'); }catch(_){}
 }
-window.addEventListener('ds-course-change',onCourseChange);
 async function boot(){
   if(L && L.unsupported){ S.loading=false; render(); return; }
   try{
@@ -2358,6 +2357,10 @@ function notifyShellReady(error){
 if(window.DSAIStudio && window.DSAIStudio.active){
   window.DSAIConfig={open:function(){try{window.DSAIStudio.openConfig();}catch(_){}}};
 }else{
+  /* Legacy UI only. The studio handles ds-course-change itself; letting this
+     old renderer listen in studio mode replaces the studio with its stale
+     "正在加载…" screen on every course switch. */
+  window.addEventListener('ds-course-change',onCourseChange);
   boot().then(function(){setTimeout(notifyShellReady,0);},function(err){
     console.error('AI page boot failed',err);
     notifyShellReady(err);

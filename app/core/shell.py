@@ -55,9 +55,15 @@ def profile_language(profile: dict | None = None) -> str:
 
 
 def profile_course(lang: str, profile: dict | None = None) -> str:
-    """Return the saved course only for the language it belongs to."""
+    """Return the saved course for this language (per-language memory first)."""
     data = profile if isinstance(profile, dict) else profile_snapshot()
-    if str(data.get("learning_language") or "").strip().lower() != str(lang or "").lower():
+    code = str(lang or "").strip().lower()
+    course_map = data.get("course_by_lang") if isinstance(data.get("course_by_lang"), dict) else {}
+    saved = str(course_map.get(code) or "").strip()
+    if saved:
+        return saved[:80]
+    active = str(data.get("learning_language") or "").strip().lower()
+    if active and active != code:
         return ""
     return str(data.get("course_id") or "").strip()[:80]
 
@@ -114,6 +120,14 @@ def serve_page_or_shell(path: str, query_string: str = "") -> HTMLResponse | Non
     saved_course = profile_course(lang, profile)
     if saved_course:
         boot["course"] = saved_course
+    course_map = profile.get("course_by_lang") if isinstance(profile.get("course_by_lang"), dict) else {}
+    boot["coursesByLang"] = {str(k): str(v)[:80] for k, v in course_map.items() if str(v or "").strip()}
+    try:
+        from app.modules.learning.service import needs_welcome
+
+        boot["needs_welcome"] = needs_welcome(profile)
+    except Exception:
+        boot["needs_welcome"] = False
     return render_shell(boot)
 
 
@@ -123,12 +137,16 @@ def render_shell(initial: dict | None = None) -> HTMLResponse:
     boot.setdefault("module", "word")
     boot.setdefault("book", "")
     boot.setdefault("course", "")
+    boot.setdefault("needs_welcome", False)
     if boot["lang"] not in LANGUAGES:
         boot["lang"] = "en"
     if boot["module"] not in MODULES:
         boot["module"] = "word"
     boot["book"] = str(boot.get("book") or "")[:80]
     boot["course"] = str(boot.get("course") or "")[:80]
+    courses = boot.get("coursesByLang")
+    boot["coursesByLang"] = {str(k): str(v)[:80] for k, v in courses.items() if str(v or "").strip()} if isinstance(courses, dict) else {}
+    boot["needs_welcome"] = bool(boot.get("needs_welcome"))
     source = (WEB_DIR / "app-shell.html").read_text(encoding="utf-8")
     payload = json.dumps(boot, ensure_ascii=False).replace("<", "\\u003c")
     html = source.replace("/*__DS_BOOT__*/null", payload)

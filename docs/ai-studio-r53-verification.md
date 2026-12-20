@@ -47,3 +47,23 @@
 - 课程恢复：`app/core/shell.py` 启动时把学习档案里的 `learning_language + course_id` 注入外壳 boot；`app-shell.js` 在没有显式深链时用保存课程启动，并写回课程目录，显式 URL 参数优先。将缓存故意改成第一项后访问根路径，仍恢复为已保存课程；实测日语 JLPT N5 与韩语 A2–B1 的根路径恢复，对应书与 AI 页面一致。
 
 验证仍是本地隔离数据 + 自配 OpenAI 兼容测试模型；不代表真实第三方模型生成质量。旧 `?legacy=1` 与六语外壳契约脚本继续通过。
+
+## r57/r58 逐句精讲与差异化高亮（2026-12-19 晚）
+
+- **真实测试通道，不是 mock**：使用隔离数据目录 `data-r57`、独立端口 8831、项目开发测试通道（`provider=deepseek-account`，`ready=true`）。未向真实用户数据目录写入，也没有使用或暴露真实用户 Key。
+- **紧凑高质量解析**：`/api/ai/reading/explain` 的提示词和输出收敛为 3–5 个最值得讲的知识点、每点 1–2 句说明、可选短例句；重点解释本句的词形/时态变化、为什么用这个形式、固定搭配与句型。API 返回增加 `zh_quotes` / `zh_spans`，让关键词和语法同时定位到中文译文；没有连续字面片段时，回退到该点确实出现在中文译文中的汉字/词语位置。真实英文测试 4 点、日语 4 点、韩语 4 点，均在约 2–3 秒返回，每个知识点都有译文 span。
+- **阅读器不再只是整句换底色**：解析侧栏固定在阅读正文右侧（窄屏自动改为底部固定层），选中句、悬停句、正在朗读句分别保留独立状态；同一选中句内，语法点、词形、句型、词汇用各自类别色和样式标出，重叠知识点用嵌套 `<mark>` 保留。鼠标移入/键盘聚焦知识点卡片或原文/译文中的对应标记时，原文、译文和侧栏卡片同步激活，其余点淡出。底部图例明确说明「悬停·暖黄 / 点选·靛蓝 / 朗读·橙红」及知识点分类着色。实测英语与真实日语、真实韩语页面，原文/译文均按各自语言字体显示，中文释义和解析界面不再被韩文字体样式覆盖。
+- **两个连续朗读动作**：侧栏提供「阅读此句」（只读当前句并停止）与「从这句开始向下阅读」（从当前句连续读到文章末尾，可暂停/继续/停止）。修复了 `web/ds-shared.js` 在 `play()` 未完成时暂停触发 `AbortError` 被误判为朗读失败的问题；实测暂停后状态保持，继续后能接着读完并自动推进到下一句，停止后清理全部朗读高亮、状态回到 idle。
+- **失败与缓存**：真实接口失败显示后端原因并提供重试；成功结果只在内存缓存，刷新后重新请求当前配置的真实模型，不使用固定演示文本。各 AI 入口及依赖静态资源统一升级为 r58，旧 r55/r56/r57 查询版本已清零。
+- **回归**：`node --check web/framework/ai/ai-studio.js`、`node --check web/ds-shared.js`、`node scripts/framework/check_refactor_guards.mjs`、`node scripts/framework/test_six_language_documents.mjs`、`node scripts/framework/test_framework.mjs` 通过；`DEEPSPACE_RELEASE=1 PYTHONDONTWRITEBYTECODE=1` 下隔离后端回归 `scripts/framework/test_ai_workbench_backend.py` 通过。
+
+本次仍是开发测试通道的模型质量抽测，不等价于所有外部模型、所有语种、所有浏览器/窄屏尺寸的全面验收；用户自己的 Key/接口地址、网络与模型能力决定最终质量。测试用隔离服务只保存在 `.pm-qa/data-r57`，交付前不写入用户真实档案。
+
+## r60 首次打开欢迎页（2026-12-19 夜）
+
+- 全新数据目录首次进入时，服务器在 shell boot 中标记 `needs_welcome=true`；外壳先展示欢迎页，不创建学习 iframe。用户选择六种学习语言之一及其课程后，把 `learning_language`、`course_id`、`onboarding_done=true` 写入正常学习档案，再进入所选语言的对应课程首页。
+- 已存在的旧档案（即使旧版本没有写入 `onboarding_done`）或已有本地进度时直接进入学习空间，不显示欢迎页；执行备份恢复/数据迁移时也会把恢复后的档案视为已有用户。由于本机沙箱临时目录限制，备份的临时数据库写入无法在自动化环境中完成，故本次实测覆盖的是旧档案跳过、pristine 新用户、进度文件判定与保存后跳转；恢复路径的置位由代码检查确认。
+- 欢迎页的新老用户判定：`needs_welcome()` 在 `onboarding_done=true`、已有 `profile.json` 或 `progress.json` 有内容时返回 false。人工构造的旧档案 `onboarding_done=false` 直接进入原有西班牙语课程，档案未被改写。
+- 隔离实测：从 `/` 或 fresh `/app/en/word` 打开，选日语 JLPT N5 后保存并进入 `/app/ja/word?course=ja-jlpt-n5`，词表显示 429 词；另一 fresh 数据选韩语 `ko-practical` 进入 `/app/ko/word?course=ko-practical`，显示 4539 词，刷新根路径仍直接恢复该课程。模拟首次保存网络失败时欢迎页保持可见、错误明确提示、选择保留；恢复网络重试成功。已有 `PROFILE_PATH` 旧档案、仅有 `progress.json` 的三种判定均由单元检查确认。
+- 次要入口“已有旧数据？先进入恢复备份”只写本次会话的跳过标记，不提前写入已完成引导，用户可从全局设置→备份与迁移中恢复备份。此路径实测进入原版英语首页且档案仍为未完成欢迎状态。
+- `node --check web/framework/welcome.js`、`node --check web/framework/app-shell.js`、Python AST、`scripts/framework/check_refactor_guards.mjs` 与 `scripts/framework/test_six_language_documents.mjs` 通过；六语入口与 AI 等既有功能未改业务逻辑。

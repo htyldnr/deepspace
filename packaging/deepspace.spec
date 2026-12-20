@@ -7,6 +7,7 @@
 """
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files
+import pythonnet
 
 ROOT = Path(SPECPATH).resolve().parent.parent if Path(SPECPATH).resolve().name != "packaging" else Path(SPECPATH).resolve().parent
 
@@ -26,6 +27,20 @@ try:
     datas += collect_data_files("webview")
 except Exception:
     pass
+
+# pythonnet 的 Windows .NET Framework 运行时不仅需要 Python.Runtime.dll，
+# 还需要同目录下的依赖清单文件用于 .NET 程序集解析。PyInstaller 默认只收集
+# DLL；漏掉这些运行数据时，安装版在导入 winforms / clr 时会报
+# "Failed to resolve Python.Runtime.Loader.Initialize"。
+_pythonnet_runtime = Path(pythonnet.__file__).resolve().parent / "runtime"
+for _runtime_name in (
+    "Python.Runtime.deps.json",
+    "Python.Runtime.pdb",
+    "Python.Runtime.xml",
+):
+    _runtime_file = _pythonnet_runtime / _runtime_name
+    if _runtime_file.is_file():
+        datas.append((str(_runtime_file), "pythonnet/runtime"))
 
 hiddenimports = []
 for pkg in ("app", "uvicorn", "webview", "vosk"):
@@ -52,7 +67,19 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    # 这些是开发环境里已安装、但桌面端运行时从不导入的大型 ML 包。
+    # 它们会被 PyInstaller 的间接分析带进 _internal（实测多出约 440 MiB），
+    # 把 1.0.2 安装包推过 GitHub Release 单附件 2 GiB 上限。
+    # 口语听辨与语音合成走随包 vendor 的 onnxruntime / sherpa-onnx，不依赖它们。
+    excludes=[
+        "torch",
+        "transformers",
+        "huggingface_hub",
+        "hf_xet",
+        "safetensors",
+        "tokenizers",
+        "onnxscript",
+    ],
     noarchive=False,
 )
 pyz = PYZ(a.pure)

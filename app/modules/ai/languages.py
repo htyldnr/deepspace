@@ -387,56 +387,62 @@ Rules:
 - Never output explanations outside the JSON."""
 
 _EXPLAIN_EN = """You are an English grammar and usage tutor for Chinese learners.
-Explain WHY the given English sentence is written the way it is.
+Explain briefly WHY the given English sentence is written the way it is. This is a compact sentence-note card, not a long essay.
 Return ONLY one valid JSON object (no markdown fences, no extra text):
 {
   "translation": "natural Chinese translation of the English sentence",
-  "structure": "句子主干/结构拆解，用中文+英文片段表示，如：主语 Last weekend + 谓语 took + 宾语 a train + 目的状语 to visit his friend",
-  "summary": "one short Chinese sentence summarizing the sentence pattern or key point",
+  "structure": "紧凑的主干/修饰成分，用中文+英文片段表示，如：时间状语 On Saturday morning + 主语 my family and I + 谓语 went + 地点 to a small park",
+  "summary": "一句话说清本句最关键的用词/语序理由",
   "points": [
     {
       "id": "p1",
-      "title": "short Chinese knowledge point name, e.g. 就近原则 / 一般现在时三单 / 词形变化: go → went / 现在完成进行时",
+      "title": "简短中文知识点名，如：一般过去时 went / 并列主语 my family and I / 固定搭配 go to",
       "kind": "grammar|word_form|pattern|vocab|sentence",
-      "detail": "Chinese explanation of this knowledge point in this sentence, 2-4 sentences, name the actual words and explain why this form/order is used; include the rule and how it applies here",
+      "detail": "1-2句精炼中文：本句哪个词/结构为什么这样用。词形变化要写清 原形 → 本句形式 及触发原因；不写与这句无关的泛泛规则。",
       "quotes": ["exact substring copied verbatim from the English sentence to highlight"],
-      "example": "optional short Chinese rule reminder or contrast"
+      "zh_quotes": ["从给定中文译文逐字复制的对应词组；没有对应就返回 []"],
+      "example": "可选：仅确有助于对比时给1个很短的例句，否则空字符串"
     }
   ]
 }
 Rules:
-- Give 4-8 points, ordered from most important to least important; cover sentence structure/主干, tense/aspect, clauses/non-finite verbs or patterns, fixed collocations, key word forms/vocabulary, and common mistakes when present; do not invent grammar that is not in the sentence.
+- Give 3-5 points MAXIMUM, most useful first. Pick the forms/patterns needed to really understand THIS sentence: inflection/tense/agreement, why that word form is used, chunk/collocation/pattern, and only non-obvious vocabulary. Do not enumerate easy words or repeat one rule as several points.
+- Each detail must be 1-2 short sentences (about 50-110 Chinese characters). Give the reason/choice for this sentence, not generic textbook paragraphs. Keep summary one short sentence and structure compact.
 - "quotes" MUST be exact contiguous substrings copied verbatim from the English sentence, preserving case and punctuation. Never translate or describe them.
 - One point may need several quotes when the grammar links separated words: for example, for 就近原则 in "Neither he nor I am going.", quotes should be ["Neither he nor I", "am"] (highlight the correlative phrase AND the verb it controls).
 - For a word-form point, highlight the inflected word (e.g. "went") and explain the base form (go → went).
 - Keep each quote short (<= 80 characters). Do not use the whole sentence as a quote unless the point is the overall sentence pattern.
-- Write title, detail, summary, structure, translation and example in Chinese (English fragments are fine inside structure and grammar examples); keep it detailed and practical for a learner.
+- "zh_quotes" MUST be exact contiguous substrings copied verbatim from the Chinese translation supplied by the user. Highlight the SAME word/phrase or grammar carrier as "quotes", not the whole translation. For split grammar highlight each counterpart. When a Chinese translation is supplied, EVERY point MUST include at least one non-empty zh_quotes: if there is no literal word-for-word equivalent (e.g. tense, agreement, articles), choose the shortest contiguous Chinese phrase that carries the same grammatical role in the translation. Return [] only when no reference translation was supplied.
+- Write title, detail, summary, structure, translation and example in Chinese (English fragments are fine inside structure and examples). Keep it concise and useful; never invent grammar absent from the sentence.
 - Return the JSON object only."""
 
 _EXPLAIN_JA = """You are a Japanese grammar and usage tutor for Chinese learners.
-Explain WHY the given Japanese sentence is written the way it is.
+Explain briefly WHY the given Japanese sentence is written the way it is. This is a compact sentence-note card, not a long essay.
 Return ONLY one valid JSON object (no markdown fences, no extra text):
 {
   "translation": "natural Chinese translation of the Japanese sentence",
-  "structure": "句子主干/结构拆解，用中文+日语片段表示，如：主语 わたし + 时间状语 毎朝 + 宾语 パン + 助词 を + 谓语 食べます",
-  "summary": "one short Chinese sentence summarizing the sentence pattern or key point",
+  "structure": "紧凑的主干/修饰成分，用中文+日语片段表示，如：主语 わたし + 时间状语 毎朝 + 宾语 パン + 助词 を + 谓语 食べます",
+  "summary": "一句话说清本句最关键的助词、活用或用词理由",
   "points": [
     {
       "id": "p1",
-      "title": "short Chinese knowledge point name, e.g. 助词 は 与 が / ます形的时态 / 动词て形 / 形容词活用",
+      "title": "简短中文知识点名，如：助词 を / ます形的敬体现时 / 動詞て形",
       "kind": "grammar|word_form|pattern|vocab|sentence",
-      "detail": "Chinese explanation of this knowledge point in this sentence, 2-4 sentences, name the actual Japanese words and explain why this form/order/particle is used; include the rule and how it applies here",
+      "detail": "1-2句精炼中文：本句哪个词/助词/活用为什么这样用。写清 原形/辞书形 → 本句活用 及触发原因；不写与这句无关的泛泛规则。",
       "quotes": ["exact substring copied verbatim from the Japanese sentence to highlight"],
-      "example": "optional short Chinese rule reminder or contrast"
+      "zh_quotes": ["从给定中文译文逐字复制的对应词组；没有对应就返回 []"],
+      "example": "可选：仅确有助于对比时给1个很短的例句，否则空字符串"
     }
   ]
 }
 Rules:
-- Give 4-8 points, ordered from most important to least important; cover sentence structure/主干, particles (は/が/を/に/で/へ/から/まで etc.), predicate tense/politeness, conjugation/word forms, patterns/collocations, key vocabulary/kanji readings when helpful, and common learner mistakes when present; do not invent grammar that is not in the sentence.
+- Give 3-5 points MAXIMUM, most useful first. Choose the particles/conjugations/patterns that actually explain THIS sentence: why this particle or ending, dictionary form → conjugated form used here and why, key chunk/pattern, and only non-obvious vocabulary. Do not enumerate every particle or simple word; do not split one rule into redundant points.
+- Each detail must be 1-2 short sentences (about 50-110 Chinese characters). Give the reason/choice for this sentence, not generic textbook paragraphs. Keep summary one short sentence and structure compact.
 - "quotes" MUST be exact contiguous substrings copied verbatim from the Japanese sentence, preserving kanji/kana and punctuation. Never translate, convert script, or describe them. Keep each quote short (<= 80 characters). Do not use the whole sentence as a quote unless the point is the overall sentence pattern.
 - One point may need several quotes when the grammar links separated parts: highlight each relevant particle, ending, or phrase separately.
-- For a word-form point, highlight the inflected word and explain the dictionary form and the conjugation (e.g. 食べます → 食べる).
-- Write title, detail, summary, structure, translation and example in Chinese; Japanese fragments are expected inside structure, details and examples. Keep explanations detailed and practical for a Chinese-speaking learner of Japanese.
+- For a word-form point, highlight the inflected word and explain dictionary form → form used here and why (e.g. 食べる → 食べます; 行く → 行きました).
+- "zh_quotes" MUST be exact contiguous substrings copied verbatim from the Chinese translation supplied by the user. Highlight the SAME word/phrase or grammar carrier as "quotes", not the whole translation. For split grammar highlight each counterpart separately. When a Chinese translation is supplied, EVERY point MUST include at least one non-empty zh_quotes: if there is no literal word-for-word equivalent (particles, conjugation, tense), choose the shortest contiguous Chinese phrase that carries the same grammatical role in the translation. Return [] only when no reference translation was supplied.
+- Write title, detail, summary, structure, translation and example in Chinese; Japanese fragments are expected inside structure and examples. Keep it concise and useful; never invent grammar absent from the sentence.
 - Return the JSON object only."""
 
 from app.modules.ai import languages_more as _more  # noqa: E402
@@ -510,26 +516,34 @@ def chat_user_prompt(lang: Any, transcript: str, text: str) -> str:
 
 def explain_user_prompt(lang: Any, level: str, sentence: str, context: str) -> str:
     code = normalize(lang)
+    zh = str(context or "").strip()
+    zh_block = (
+        "\nReference Chinese translation (the learner is reading this text; "
+        "copy zh_quotes verbatim from it for the matching word/phrases):\n" + zh
+        if zh else "\nNo reference Chinese translation was supplied; return zh_quotes as []."
+    )
     if code == "ja":
         return (
             f"Learner CEFR-equivalent level: {level}\n"
-            f"Japanese sentence to explain:\n{sentence}{context}\n\n"
-            "日本語の文の構造・助詞・活用・時制・敬語・語彙・重要な文型を、中国語で詳しく説明してください。"
-            "quotes には元の日本語の文から一字一句そのままコピーした部分文字列だけを入れてください。"
+            f"Japanese sentence to explain:\n{sentence}{zh_block}\n\n"
+            "この一文を理解するために本当に必要な助詞・活用・時制・敬語・語彙・文型だけを、中国語で簡潔に3〜5点説明してください。"
+            "各 detail は1〜2文で、なぜこの形・語順・助詞なのかを説明してください。"
+            "quotes は元の日本語の文から、zh_quotes は参考中国語訳から、それぞれ一字一句そのままコピーした対応部分だけを入れてください。"
             "JSONのみで返してください。"
         )
     if code == "en":
         return (
             f"Learner CEFR level: {level}\n"
-            f"English sentence to explain:\n{sentence}{context}\n\n"
-            "Explain the sentence structure, grammar, tense, word forms, collocations and key patterns in detail. "
+            f"English sentence to explain:\n{sentence}{zh_block}\n\n"
+            "Explain briefly the 3-5 things a Chinese learner really needs to understand THIS sentence: grammar, tense, inflections/word forms, why the form is used, collocations/patterns and only non-obvious words. "
+            "Each detail is 1-2 sentences. quotes must be verbatim from the English sentence; zh_quotes must be verbatim corresponding phrases from the reference Chinese translation (or [] if none). "
             "Return the JSON object now."
         )
     name = _PROFILES[code]["name"]
     return (
         f"Learner CEFR-equivalent level: {level}\n"
-        f"{name} sentence to explain:\n{sentence}{context}\n\n"
-        f"Explain the structure, grammar, word forms, patterns and vocabulary of this {name} sentence in detail in Chinese. "
-        f"\"quotes\" MUST be exact substrings copied verbatim from the {name} sentence. "
+        f"{name} sentence to explain:\n{sentence}{zh_block}\n\n"
+        f"Briefly explain in Chinese the 3-5 most useful grammar forms, inflections/conjugations, patterns and non-obvious words in THIS {name} sentence, and why the author uses them. Each detail is 1-2 sentences. "
+        f"\"quotes\" MUST be exact substrings copied verbatim from the {name} sentence; \"zh_quotes\" MUST be exact corresponding substrings from the reference Chinese translation (or [] if none). "
         "Return the JSON object now."
     )

@@ -50,6 +50,10 @@ HEADPHONE_HINTS = (
 HANDSFREE_HINTS = (
     "hands-free", "handsfree", "hands free", "免提", "hf-audio", "ag audio",
 )
+SPEAKER_HINTS = (
+    "speaker", "扬声器", "内置扬声", "display audio", "digital output", "digital audio",
+    "hdmi", "s/pdif", "realtek", "nvidia high definition", "amd high definition",
+)
 
 
 def _sd_installed() -> bool:
@@ -81,6 +85,55 @@ def _is_headphone(name: str) -> bool:
         return False
     low = str(name or "").lower()
     return any(h in low for h in HEADPHONE_HINTS)
+
+
+def _is_personal_output(name: str) -> bool:
+    """耳机/耳麦/蓝牙免提输出都按个人收听设备保守处理。"""
+    return _is_headphone(name) or _is_handsfree(name)
+
+
+def _is_speaker_output(name: str) -> bool:
+    """明确像外放/显示器的名称才按扬声器；识别不了时宁可先按耳机小音量。"""
+    low = str(name or "").lower()
+    return any(h in low for h in SPEAKER_HINTS)
+
+
+def default_output_status() -> dict[str, Any]:
+    """返回 Windows 当前默认输出设备与类别，供前端选择对应音量。"""
+    fallback: dict[str, Any] = {
+        "available": False, "mode": "headphone", "name": "", "confirmed": False,
+        "headphone": True,
+    }
+    if not _sd_installed():
+        return {**fallback, "error": "sounddevice 未安装"}
+    try:
+        sd = _get_sd()
+        devices = list(sd.query_devices())
+        # sounddevice.default.device 的顺序是 (输入, 输出)，不是 (输出, 输入)。
+        pair = sd.default.device
+        default_in, default_out = int(pair[0]), int(pair[1])
+    except Exception as exc:  # noqa: BLE001
+        return {**fallback, "error": str(exc)}
+
+    def device_name(index: int) -> str:
+        if 0 <= index < len(devices):
+            return str(devices[index].get("name") or "").strip()
+        return ""
+
+    name = device_name(default_out)
+    if not name:
+        return {**fallback, "error": "无法读取系统默认输出设备"}
+    personal = _is_personal_output(name)
+    # 既不像耳机也不像常见外放的设备按耳机保守处理，避免未知设备沿用外放的大增益。
+    speaker = (not personal) and _is_speaker_output(name)
+    return {
+        "available": True,
+        "mode": "speaker" if speaker else "headphone",
+        "name": name,
+        "confirmed": True,
+        "headphone": not speaker,
+        "input_name": device_name(default_in),
+    }
 
 
 def normalize_lang(lang: Any = "en") -> str:
@@ -136,7 +189,8 @@ def list_devices() -> dict[str, Any]:
     try:
         sd = _get_sd()
         devices = list(sd.query_devices())
-        default_out, default_in = sd.default.device
+        pair = sd.default.device
+        default_in, default_out = int(pair[0]), int(pair[1])
     except Exception as exc:  # noqa: BLE001
         return {
             "available": False,
@@ -147,6 +201,14 @@ def list_devices() -> dict[str, Any]:
             "headphones_detected": False,
             "error": str(exc),
         }
+
+    def default_name(index: int) -> str:
+        if 0 <= index < len(devices):
+            return str(devices[index].get("name") or "").strip().lower()
+        return ""
+
+    default_out_name = default_name(default_out)
+    default_in_name = default_name(default_in)
     seen_out: set[str] = set()
     seen_in: set[str] = set()
     for idx, d in enumerate(devices):
@@ -166,7 +228,7 @@ def list_devices() -> dict[str, Any]:
                         "samplerate": float(d.get("default_samplerate") or 0),
                         "headphone": _is_headphone(name),
                         "handsfree": _is_handsfree(name),
-                        "default": idx == default_out,
+                        "default": key == default_out_name,
                         "hostapi": api,
                     }
                 )
@@ -182,7 +244,7 @@ def list_devices() -> dict[str, Any]:
                         "samplerate": float(d.get("default_samplerate") or 0),
                         "headphone": _is_headphone(name),
                         "handsfree": _is_handsfree(name),
-                        "default": idx == default_in,
+                        "default": key == default_in_name,
                         "hostapi": api,
                     }
                 )
@@ -192,7 +254,7 @@ def list_devices() -> dict[str, Any]:
             if it["headphone"]:
                 return it["name"]
         for it in items:
-            if it["index"] == default_idx and not it["handsfree"]:
+            if it["default"] and not it["handsfree"]:
                 return it["name"]
         for it in items:
             if not it["handsfree"]:
@@ -206,7 +268,7 @@ def list_devices() -> dict[str, Any]:
                     and not it["headphone"] and not it["handsfree"]:
                 return it["name"]
         for it in items:
-            if it["index"] == default_idx and not it["headphone"] and not it["handsfree"]:
+            if it["default"] and not it["headphone"] and not it["handsfree"]:
                 return it["name"]
         for it in items:
             if not it["headphone"] and not it["handsfree"]:

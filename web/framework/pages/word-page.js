@@ -221,7 +221,9 @@
       if(!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang || LANG.speech.defaultTag; u.rate = 0.92;
+      const sh = (window.DSShared && typeof window.DSShared.get === 'function') ? window.DSShared.get() : null;
+      const speed = Math.max(0.5, Math.min(1.6, Number(sh && sh.speed) || 1));
+      u.lang = lang || LANG.speech.defaultTag; u.rate = speed;
       window.speechSynthesis.speak(u);
     }catch(e){}
   }
@@ -246,6 +248,63 @@
       return;
     }
     fallbackSpeak(text, lang);
+  }
+  let autoVoiceKey = null;
+  let autoVoiceHold = false;
+  function stopSpeech(){
+    try{
+      if(window.DSVoice) window.DSVoice.stop();
+      else if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }catch(e){}
+  }
+  // 自动朗读的唯一判定入口：每次页面渲染后以及答题揭晓后调用。
+  // key 描述“当前实际展示的词 + 场景 + 阶段”，同一展示被异步重绘多次只读一次；
+  // 切到另一个词/揭晓答案/进入新场景时 key 变化，才会重新朗读。
+  function autoVoiceSpec(){
+    if(openingActive || autoVoiceHold || !store) return null;
+    const tag = LANG.speech.defaultTag;
+    if(store.view === 'detail'){
+      const w = store.detailWord;
+      if(!w) return null;
+      return { key: 'detail|' + store.book + '|' + w, text: w, lang: tag };
+    }
+    if(store.view === 'today'){
+      const p = curProg(), d = p && p.daily;
+      // 只有真正展示逐词学习卡时才读；卡包页、巩固页、完成页不读。
+      if(!d || !d.words || !d.words.length || !d.torn || !$('.study-main')) return null;
+      const w = d.words[d.i];
+      if(!w) return null;
+      return { key: 'study|' + store.book + '|' + w, text: w, lang: tag };
+    }
+    if(store.view === 'practice'){
+      const s = store.session;
+      if(!s || s.done || !s.words || !s.words.length) return null;
+      const w = curWord();
+      if(!w) return null;
+      const base = 'practice|' + store.book + '|' + s.i + '|' + w + '|';
+      if(s.mode === 'study') return { key: base + 'study', text: w, lang: tag };
+      if(s.mode === 'translate'){
+        // 英→中：题面本来就是英文，进入即读；揭晓时再读一次强化记忆。
+        return { key: base + (s.revealed ? 'translate-revealed' : 'translate-ask'), text: w, lang: tag };
+      }
+      if(s.mode === 'spell'){
+        // 中→英：未揭晓时绝不主动读出答案，否则会直接泄露拼写。
+        if(s.revealed) return s.skipped && s._spokeWrong ? null : { key: base + 'spell-' + (s.skipped ? 'skip' : 'ok'), text: w, lang: tag };
+        if(s.spellError && !s.composing) return { key: base + 'spell-wrong|' + (s._spellMistakes || 0), text: w, lang: tag };
+      }
+    }
+    return null;
+  }
+  function syncAutoVoice(){
+    const spec = autoVoiceSpec();
+    if(!spec){
+      // 离开自动朗读页面（例如进入练习结果页/词表/巩固页）时收掉可能仍在播的自动读音。
+      if(autoVoiceKey){ autoVoiceKey = null; stopSpeech(); }
+      return;
+    }
+    if(spec.key === autoVoiceKey) return;
+    autoVoiceKey = spec.key;
+    speak(spec.text, spec.lang);
   }
   function applyTheme(){
     const sh = window.DSShared ? window.DSShared.get() : null;
@@ -1019,6 +1078,7 @@
     }
     renderPop();
     postRender();
+    syncAutoVoice();
     // 列表正文是在 postRender 里才填充的；必须等内容撑开滚动高度后再还原位置，
     // 否则浏览器会把过早设置的 scrollTop 截断为 0（切教材又闪回顶部）。
     content.scrollTop = keepScroll;
@@ -1135,8 +1195,7 @@
   function openDetail(w, from){
     store.detailWord = w; store.returnView = from || store.view;
     nav('detail');
-    // 进入词条详情自动播放读音（所有列表入口共用）
-    setTimeout(() => speak(w, LANG.speech.defaultTag), 60);
+    // 进入词条详情的自动朗读统一由 render() → syncAutoVoice() 触发。
   }
   function openSession(s){
     if(store.view !== 'practice') navStack.push({view:store.view});
@@ -1694,7 +1753,8 @@
     const s = Object.assign({
       id:null, _server:false, localOnly:false, groups:null, group_size:null, _answered:{},
       kind:'today', mode:'translate', words:[], label:'练习', back:'wordlist',
-      i:0, answers:{}, sel:null, revealed:false, typed:'', wrongThis:0, skipped:false, done:false, startedAt:Date.now(), elapsedMs:0, _optWord:null, _opts:null
+      i:0, answers:{}, sel:null, revealed:false, typed:'', wrongThis:0, skipped:false, done:false, startedAt:Date.now(), elapsedMs:0, _optWord:null, _opts:null,
+      _spellMistakes:0, _spokeWrong:false
     }, o);
     s.elapsedMs = 0;
     if(serverMode && !s.localOnly){
@@ -1979,6 +2039,7 @@
   function nextQuestion(s){
     if(s.i >= s.words.length - 1){ finishSession(s); return; }
     s.i++; s.sel = null; s.revealed = false; s.typed = ''; s.wrongThis = 0; s.skipped = false; s.spellError = false; s.composing = false; s._optWord = null; s._opts = null;
+    s._spellMistakes = 0; s._spokeWrong = false;
     save(); render({ steady: true });
   }
   function setSel(i){
@@ -1997,12 +2058,29 @@
   function commitSpellInput(raw){
     const s = store.session; if(!s || s.mode !== 'spell' || s.done || s.revealed) return;
     const w = curWord();
-    const val = JUDGE.normalize(raw, { trim: false });
+    const normalized = JUDGE.normalize(raw, { trim: false });
+    const goalUnits = JUDGE.targetUnits(w), typedUnits = JUDGE.units(normalized);
+    // The native input overlays the visible slots and is transparent. Keep its
+    // grapheme count bounded by the slots so an overflow character can never
+    // stay hidden in input.value and make Backspace delete unseen text first.
+    const val = typedUnits.length > goalUnits.length ? typedUnits.slice(0, goalUnits.length).join('') : normalized;
+    const inp = $('#spellInput');
+    if(inp && inp.value !== val){
+      inp.value = val;
+      try{ inp.setSelectionRange(val.length, val.length); }catch(e){}
+    }
     s.typed = val;
     s.composing = false;
     s.wrongThis = s.wrongThis || 0;
+    const wasError = !!s.spellError;
     const analysis = JUDGE.analyze(val, w);
     s.spellError = analysis.error;
+    // 拼错时自动读一遍正确读音；同一次连续错误只读一次，退格修正后再次
+    // 拼错才重新提示，避免每敲一个字母都反复打断。
+    if(s.spellError && !wasError && !s.revealed){
+      s._spellMistakes = (s._spellMistakes || 0) + 1;
+      s._spokeWrong = true;
+    }
     if(analysis.complete && JUDGE.matches(val, w)){
       s.revealed = true;
       s.skipped = false;
@@ -2147,6 +2225,7 @@
     }
     const row = $('.pside .srow[data-i="'+s.i+'"]');
     if(row) row.outerHTML = practiceSideRow(id, s, w, s.i);
+    syncAutoVoice();
   }
 
   /* ---------- 启动 / 事件 ---------- */
@@ -2296,7 +2375,9 @@
     d.torn = true; d.i = 0; save();
     if(reduceMotion() || packAnimMode() !== 'full'){ render(); return; }
     // 先把学习页渲染成最终状态（标记第 1 个词已看），随后纯色幕布盖住它
-    render();
+    // 背景渲染期间不自动朗读：等开包动画结束、真正露出学习卡时再读第一个词。
+    autoVoiceHold = true;
+    try{ render(); } finally { autoVoiceHold = false; }
     openingActive = true;
     document.body.classList.add('opening-on');
     mountOpening();
@@ -2858,8 +2939,8 @@
     if(act === 'start-free'){ startFree(); return; }
     if(act === 'pick'){ setSel(Number(t.dataset.i)); return; }
     if(act === 'next-q'){ const s = store.session; if(!s || s.done) return; if(s.mode !== 'study' && !s.revealed) return; nextQuestion(s); return; }
-    if(act === 'prev-q'){ const s = store.session; if(!s || s.done) return; if(s.i > 0){ s.i--; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s._optWord=null; s._opts=null; save(); render(); } return; }
-    if(act === 'jump-q'){ const s = store.session; if(!s || s.done) return; const i = Number(t.dataset.i)||0; if(i>=0 && i<s.words.length){ s.i=i; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._optWord=null; s._opts=null; save(); render({ steady: true }); } return; }
+    if(act === 'prev-q'){ const s = store.session; if(!s || s.done) return; if(s.i > 0){ s.i--; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._spellMistakes=0; s._spokeWrong=false; s._optWord=null; s._opts=null; save(); render(); } return; }
+    if(act === 'jump-q'){ const s = store.session; if(!s || s.done) return; const i = Number(t.dataset.i)||0; if(i>=0 && i<s.words.length){ s.i=i; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._spellMistakes=0; s._spokeWrong=false; s._optWord=null; s._opts=null; save(); render({ steady: true }); } return; }
     if(act === 'self-yes' || act === 'self-no'){
       const s = store.session; if(!s || s.done) return;
       const w = curWord(); const ok = act === 'self-yes';
@@ -2970,7 +3051,7 @@
       if(e.key === 'Enter'){ if(s.mode === 'study'){ nextQuestion(s); } else if(s.revealed){ nextQuestion(s); } return; }
       if(s.mode === 'translate'){
         if(/^[1-4]$/.test(e.key)){ setSel(Number(e.key)-1); return; }
-        if(e.key === 'ArrowLeft' && s.i > 0){ s.i--; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; save(); render(); }
+        if(e.key === 'ArrowLeft' && s.i > 0){ s.i--; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._spellMistakes=0; s._spokeWrong=false; save(); render(); }
         return;
       }
       if(s.mode === 'spell'){

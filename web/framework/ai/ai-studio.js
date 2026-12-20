@@ -21,6 +21,7 @@
     profile: null, profileCollapsed: false, insightModal: false, factsDraft: '', factsBusy: false,
     busy: false, busyText: '', input: '', error: '', retryText: '', pendingArtifactId: '',
     artifact: null, artifactLoading: false, artifactError: '', mode: 'bi', selectedSent: -1, speech: 'idle',
+    speakingScope: '', speakingAnchor: -1, activeExp: -1,
     readerScroll: 0, readerIgnoreScrollUntil: 0, explain: null, explainFor: -1, explainBusy: false, explainErr: '', explainSeq: 0, explainCache: {},
     practiceRole: '', practice: null, practiceBusy: false, practiceInput: '', practiceError: '',
     config: null, configBusy: false, configForm: null, cfgError: '', cfgSaved: '', cfgTesting: false,
@@ -54,7 +55,7 @@
     if (r && Date.now() > (D.readerIgnoreScrollUntil || 0)) D.readerScroll = r.scrollTop;
     saveReaderPos();
   }
-  function resetExplain() { D.explainSeq++; D.explain = null; D.explainFor = -1; D.explainBusy = false; D.explainErr = ''; }
+  function resetExplain() { D.explainSeq++; D.explain = null; D.explainFor = -1; D.explainBusy = false; D.explainErr = ''; D.activeExp = -1; }
   function closeExplain() { resetExplain(); D.selectedSent = -1; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -105,9 +106,17 @@
   }
   /* ---------- data ---------- */
   async function refreshStatus() {
+    var seq = (D.statusSeq || 0) + 1; D.statusSeq = seq;
     D.statusBusy = true;
-    try { D.status = await api('/status'); D.statusError = ''; } catch (e) { D.status = null; D.statusError = extractErr(e); }
-    D.statusBusy = false; renderChrome(); if (D.view === 'chat') renderContent();
+    try {
+      var r = await api('/status');
+      if (seq !== D.statusSeq) return;
+      D.status = r; D.statusError = '';
+    } catch (e) {
+      if (seq !== D.statusSeq) return;
+      D.status = null; D.statusError = extractErr(e);
+    }
+    D.statusBusy = false; renderChrome(); renderSide(); if (D.view === 'chat') renderContent();
   }
   async function refreshSessions() {
     try { var r = await api('/sessions?lang=' + encodeURIComponent(code)); D.sessions = r.items || []; } catch (_) { D.sessions = D.sessions || []; }
@@ -292,6 +301,7 @@
         r.scrollTop = D.readerScroll || 0;
         window.requestAnimationFrame(function () { if (D.view === 'reader' && r.isConnected) { D.readerIgnoreScrollUntil = Date.now() + 120; r.scrollTop = D.readerScroll || 0; } });
       }
+      setActiveExp(D.activeExp);
     }
   }
   function readyBlock() {
@@ -375,11 +385,63 @@
     });
     return out;
   }
+  function explainKind(k) {
+    k = String(k || '').toLowerCase();
+    return /^(grammar|word_form|pattern|vocab|sentence|structure)$/.test(k) ? (k === 'structure' ? 'sentence' : k) : 'grammar';
+  }
+  /* Turn validated AI spans into nested semantic <mark> ranges.  Overlapping
+     points (for example verb form "went" inside "went to a small park") keep
+     both marks, so hovering either note still lights its complete phrase. */
+  function markedSentence(text, points, field) {
+    if (!points || !points.length) return esc(text);
+    var marks = [];
+    var bounds = { 0: 1 };
+    bounds[text.length] = 1;
+    points.forEach(function (p, pi) {
+      var list = Array.isArray(p && p[field]) ? p[field] : [];
+      var kind = explainKind(p && p.kind);
+      list.forEach(function (sp) {
+        var st = Math.max(0, Number(sp && sp.start)), en = Math.min(text.length, Number(sp && sp.end));
+        if (!(en > st)) return;
+        marks.push({ st: st, en: en, pi: pi, len: en - st, kind: kind });
+        bounds[st] = 1; bounds[en] = 1;
+      });
+    });
+    if (!marks.length) return esc(text);
+    var cuts = Object.keys(bounds).map(Number).filter(function (n) { return n >= 0 && n <= text.length; }).sort(function (a, b) { return a - b; });
+    var segs = [];
+    for (var k = 0; k < cuts.length - 1; k++) {
+      var a = cuts[k], b = cuts[k + 1]; if (b <= a) continue;
+      var covers = {}, list = [];
+      marks.forEach(function (m) {
+        if (m.st <= a && m.en >= b) {
+          var old = covers[m.pi];
+          if (!old || m.len > old.len) covers[m.pi] = m;
+        }
+      });
+      for (var key in covers) if (Object.prototype.hasOwnProperty.call(covers, key)) list.push(covers[key]);
+      list.sort(function (x, y) { return (y.len - x.len) || (x.pi - y.pi); });
+      var sig = list.map(function (m) { return m.pi; }).join(',');
+      if (segs.length && segs[segs.length - 1].sig === sig) segs[segs.length - 1].text += text.slice(a, b);
+      else segs.push({ sig: sig, text: text.slice(a, b), covers: list });
+    }
+    var html = '';
+    segs.forEach(function (seg) {
+      var inner = esc(seg.text);
+      for (var n = seg.covers.length - 1; n >= 0; n--) {
+        var m = seg.covers[n];
+        inner = '<mark class="st-hm k-' + m.kind + '" data-exp="' + m.pi + '">' + inner + '</mark>';
+      }
+      html += inner;
+    });
+    return html;
+  }
   function readerHtml() {
     var a = D.artifact;
     if (D.artifactLoading || !a) return '<div class="st-reader-loading"><div class="st-reader-topbar"><button type="button" class="st-toplink" data-st="nav" data-view="shelf">' + icon('back') + '返回书架</button></div><div class="st-reader-loadingbox">' + (D.artifactError ? '<b>文章打不开</b><p>' + esc(D.artifactError) + '</p><button type="button" class="btn" data-st="open-reader" data-id="' + esc(D.artifactId) + '">重试</button>' : '<span class="spinner"></span><p>正在打开文章…</p>') + '</div></div>';
     if (a.kind !== 'reading') return '<div class="st-reader-loading"><p>这份成果不是阅读稿。</p></div>';
     var d = a.data || {}, sents = readingSentences(a), mode = D.mode;
+    var exPts = (D.selectedSent >= 0 && D.explain && D.explainFor === D.selectedSent && Array.isArray(D.explain.points)) ? D.explain.points : null;
     var body = '', left = '', right = '', idx = 0; var paras = Array.isArray(d.paragraphs) ? d.paragraphs : [];
     paras.forEach(function (p, pi) {
       var list = Array.isArray(p) ? p : Array.isArray(p && p.sentences) ? p.sentences : [];
@@ -388,22 +450,29 @@
         if (!s || !s.text) return;
         var i = idx++;
         var cls = 'rsent' + (D.selectedSent === i ? ' is-selected' : '') + (D.speech === 'playing' && D.speakingIndex === i ? ' is-speaking' : '');
-        l += '<span class="' + cls + '" data-rsent="' + i + '" tabindex="0">' + esc(s.text) + '</span> ';
-        r += '<span class="' + cls + ' rsent-zh" data-rsent="' + i + '" tabindex="0">' + esc(s.zh || '（本句暂无译文）') + '</span> ';
+        var pts = i === D.selectedSent ? exPts : null;
+        var lText = pts ? markedSentence(s.text, pts, 'spans') : esc(s.text);
+        var rText = pts && s.zh ? markedSentence(s.zh, pts, 'zh_spans') : esc(s.zh || '（本句暂无译文）');
+        l += '<span class="' + cls + '" data-rsent="' + i + '" tabindex="0">' + lText + '</span> ';
+        r += '<span class="' + cls + ' rsent-zh" data-rsent="' + i + '" tabindex="0">' + rText + '</span> ';
       });
       if (l) { left += '<p class="rpara">' + l.trim() + '</p>'; right += '<p class="rpara rpara-zh">' + r.trim() + '</p>'; }
     });
     if (!left) left = '<p class="rpara st-muted">（这篇长文没有可显示的原文）</p>';
     var cs = artCounts(a);
+    var hasEx = D.selectedSent >= 0 && !!sents[D.selectedSent];
+    var paused = D.speech === 'paused';
     return '<div class="st-reader-scroll" data-reader-scroll="1"><div class="st-reader-topbar"><button type="button" class="st-toplink" data-st="nav" data-view="shelf">' + icon('back') + '返回书架</button><span class="st-topbar-sep"></span><span class="st-topbar-title">' + icon('read') + '阅读 <small>双语对照</small></span><span class="st-topbar-spacer"></span>' +
       '<div class="st-mode-switch" role="group" aria-label="语言显示"><button type="button" data-st="reader-mode" data-mode="bi" class="' + (mode === 'bi' ? 'is-on' : '') + '" aria-pressed="' + (mode === 'bi') + '">双语对照</button><button type="button" data-st="reader-mode" data-mode="orig" class="' + (mode === 'orig' ? 'is-on' : '') + '" aria-pressed="' + (mode === 'orig') + '">仅外语</button></div>' +
-      '<button type="button" class="st-tts-btn' + (D.speech === 'playing' ? ' is-on' : '') + '" data-st="reader-speak">' + icon('speaker') + (D.speech === 'paused' ? '继续' : '朗读') + '</button><button type="button" class="st-tts-btn" data-st="reader-pause" ' + (D.speech === 'playing' || D.speech === 'paused' ? '' : 'disabled') + '>' + (D.speech === 'paused' ? '继续' : '暂停') + '</button><button type="button" class="st-tts-btn" data-st="reader-stop" ' + (D.speech === 'idle' ? 'disabled' : '') + '>停止</button>' + (a.source === 'legacy' ? '' : '<button type="button" class="st-askmodify" data-st="ask-modify">' + icon('chat') + ' 回到对话修改</button>') + '</div>' +
-      '<article class="st-paper"><div class="st-paper-kicker">— &nbsp;ESSAY · READING&nbsp;&nbsp; 一篇普通的双语文章，就这样安静地读。</div>' +
+      '<button type="button" class="st-tts-btn' + (D.speech === 'playing' && D.speakingScope === 'all' ? ' is-on' : '') + '" data-st="reader-speak">' + icon('speaker') + '朗读全文</button><button type="button" class="st-tts-btn' + (paused ? ' is-on' : '') + '" data-st="reader-pause" ' + (D.speech === 'playing' || paused ? '' : 'disabled') + '>' + (paused ? '继续' : '暂停') + '</button><button type="button" class="st-tts-btn" data-st="reader-stop" ' + (D.speech === 'idle' ? 'disabled' : '') + '>停止</button>' + (a.source === 'legacy' ? '' : '<button type="button" class="st-askmodify" data-st="ask-modify">' + icon('chat') + ' 回到对话修改</button>') + '</div>' +
+      '<div class="st-reader-body' + (hasEx ? ' has-explain' : '') + '">' +
+      '<article class="st-paper' + (D.activeExp >= 0 ? ' has-active-point' : '') + '"><div class="st-paper-kicker">— &nbsp;ESSAY · READING&nbsp;&nbsp; 一篇普通的双语文章，就这样安静地读。</div>' +
       '<div class="st-paper-cols' + (mode === 'orig' ? ' only-orig' : '') + '"><div class="st-col st-col-orig"><header><h1>' + esc(a.title || 'Reading') + '</h1><div class="st-byline">' + esc(a.course_name || (course() || {}).name || '') + ' · ' + esc(a.level || '') + ' · ' + esc(cs.filter(function (x) { return /分钟/.test(x); })[0] || '') + '</div></header><div class="st-prose">' + left + '</div></div>' +
       '<div class="st-col st-col-zh"><header><h2>' + esc(a.title_zh || '中文译文') + '</h2><div class="st-byline">深空译文 · 中文对照' + (a.version ? ' · 第 ' + esc(a.version) + ' 版' : '') + '</div></header><div class="st-prose st-prose-zh">' + right + '</div></div></div>' +
       '</article>' +
-      (D.selectedSent >= 0 && sents[D.selectedSent] ? '<div class="st-sent-note" role="region" aria-label="逐句讲解">' + sentDetail(sents[D.selectedSent]) + '</div>' : '') +
-      '<div class="st-reader-foot"><span><i class="st-yellowkey"></i>鼠标停在任意一句：两侧原文和中文译文同时轻轻高亮</span><span>朗读时当前句同步标示，可暂停、可停止</span><span>只显示外语时隐藏右栏，不会调用 AI 翻译</span></div></div>';
+      (hasEx ? '<aside class="st-explain-panel" role="region" aria-label="本句精讲">' + sentDetail(sents[D.selectedSent]) + '</aside>' : '') +
+      '</div>' +
+      '<div class="st-reader-foot"><span class="st-legend"><i class="st-hlkey k-hover"></i>悬停·暖黄</span><span class="st-legend"><i class="st-hlkey k-selected"></i>点选·靛蓝</span><span class="st-legend"><i class="st-hlkey k-speaking"></i>朗读·橙红</span><span>解析里的词与语法按类别着色：移到知识点上，原文和译文同步高亮</span></div></div>';
   }
   function exKindLabel(k) {
     var map = { grammar: '语法', vocab: '词汇', vocabulary: '词汇', word: '词汇', word_form: '词形', phrase: '短语', collocation: '搭配', pattern: '句型', sentence: '句子结构', structure: '结构', tense: '时态', particle: '助词', pronunciation: '发音', usage: '用法' };
@@ -420,36 +489,44 @@
       else { try { var g = JSON.stringify(s.grammar); if (g && g !== '{}' && g !== '[]') items.push(esc(g)); } catch (_) {} }
     }
     if (!items.length) return '';
-    return '<div class="st-ex-basic"><b>生成时附带的词汇与语法</b><ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
+    return '<div class="st-ex-basic"><b>稿件自带笔记</b><ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
   }
   function sentDetail(s) {
     var idx = D.selectedSent, ex = D.explainFor === idx ? D.explain : null;
-    var h = '<div class="st-sent-note-head"><div class="st-sent-note-title">第 ' + (idx + 1) + ' 句<small>逐句讲解</small></div><div class="st-sent-note-actions">' +
-      (ex && !D.explainBusy ? '<button type="button" class="st-link-btn" data-st="explain-retry">重新解析</button>' : '') +
-      '<button type="button" class="st-link-btn" data-st="clear-sent">收起</button></div></div><div class="st-sent-note-body">' +
-      '<div class="st-ex-original">' + esc(s.text) + '</div>';
+    var pts = ex && Array.isArray(ex.points) ? ex.points : [];
+    var activeSpeech = (D.speech === 'playing' || D.speech === 'paused') && D.speakingAnchor === idx;
+    var isSentenceOn = activeSpeech && D.speakingScope === 'sentence';
+    var isFromOn = activeSpeech && D.speakingScope === 'from';
+    var h = '<div class="st-ex-head"><div class="st-ex-title"><span class="st-ex-kicker">本句精讲</span><span class="st-ex-ai">AI 解析</span><span class="st-ex-no">第 ' + (idx + 1) + ' 句</span></div><div class="st-ex-head-actions">' +
+      (ex && !D.explainBusy ? '<button type="button" class="st-ex-mini" data-st="explain-retry">重新解析</button>' : '') +
+      '<button type="button" class="st-ex-close" data-st="clear-sent" aria-label="收起解析" title="收起解析">×</button></div></div>' +
+      '<div class="st-ex-tools"><button type="button" class="st-ex-play' + (isSentenceOn && D.speech === 'playing' ? ' is-on' : '') + (isSentenceOn && D.speech === 'paused' ? ' is-paused' : '') + '" data-st="reader-speak-sentence" aria-pressed="' + isSentenceOn + '">' + icon('speaker') + '<span>阅读此句</span></button>' +
+      '<button type="button" class="st-ex-play st-ex-play-from' + (isFromOn && D.speech === 'playing' ? ' is-on' : '') + (isFromOn && D.speech === 'paused' ? ' is-paused' : '') + '" data-st="reader-speak-from" aria-pressed="' + isFromOn + '">' + icon('speaker') + '<span>从这句开始向下阅读</span></button></div>' +
+      '<div class="st-ex-selected">' + markedSentence(s.text, pts, 'spans') + '</div>' +
+      '<div class="st-ex-body">';
     if (D.explainBusy && D.explainFor === idx) {
-      h += '<div class="st-ex-loading"><span class="spinner"></span>AI 正在分析这句话的语法与词形…</div>';
+      h += '<div class="st-ex-loading"><span class="spinner"></span><div><b>正在拆解这句话</b><small>找出语法变形、词形变化与固定搭配…</small></div></div>';
     } else if (D.explainErr && D.explainFor === idx) {
-      h += '<div class="st-ex-error"><span>讲解失败：' + esc(D.explainErr) + '</span><button type="button" class="btn" data-st="explain-retry">重试</button></div>';
+      h += '<div class="st-ex-error"><div><b>这次解析没有成功</b><p>' + esc(D.explainErr) + '</p></div><button type="button" class="st-ex-retry" data-st="explain-retry">重试</button></div>' + sentBasicHtml(s);
     } else if (ex) {
-      if (ex.translation) h += '<div><b>整句翻译：</b>' + esc(ex.translation) + '</div>';
-      if (ex.structure) h += '<div><b>结构拆解：</b>' + esc(ex.structure) + '</div>';
-      if (ex.summary) h += '<div>' + esc(ex.summary) + '</div>';
-      var pts = Array.isArray(ex.points) ? ex.points : [];
+      var tr = ex.translation || s.zh || '';
+      if (tr) h += '<div class="st-ex-lead"><span class="st-ex-label">句意</span><p>' + esc(tr) + '</p></div>';
+      if (ex.structure) h += '<div class="st-ex-structure"><span class="st-ex-label">结构</span><code>' + esc(ex.structure) + '</code></div>';
+      if (ex.summary) h += '<div class="st-ex-why"><span class="st-ex-why-tag">为什么这样说</span><p>' + esc(ex.summary) + '</p></div>';
       if (!pts.length) h += '<div class="st-muted">这句话没有需要进一步展开的知识点。</div>';
-      pts.forEach(function (p) {
+      else h += '<div class="st-ex-points-head"><span>语法与词形</span><small>移到知识点上，原文和译文同步高亮</small></div>';
+      pts.forEach(function (p, pi) {
         if (!p || typeof p !== 'object') return;
-        var spans = Array.isArray(p.spans) ? p.spans : [];
-        var quotes = Array.isArray(p.quotes) ? p.quotes.slice() : [];
-        if (!quotes.length) spans.forEach(function (sp) { if (sp && sp.text) quotes.push(sp.text); });
-        h += '<div class="st-ex-point"><div class="st-ex-point-top"><b>' + esc(p.title || '知识点') + '</b><span>' + esc(exKindLabel(p.kind)) + '</span></div>' +
-          (p.detail ? '<div>' + esc(p.detail) + '</div>' : '') +
-          (quotes.length ? '<div class="st-ex-quotes">' + quotes.map(function (q) { return '<span class="st-ex-quote">' + esc(q) + '</span>'; }).join('') + '</div>' : '') +
-          (p.example ? '<div class="st-ex-example">' + esc(p.example) + '</div>' : '') + '</div>';
+        var kind = explainKind(p.kind);
+        h += '<div class="st-ex-point k-' + kind + '" data-exp="' + pi + '" tabindex="0" role="button" aria-label="' + esc(p.title || '知识点') + '">' +
+          '<div class="st-ex-point-top"><span class="st-ex-dot"></span><b>' + esc(p.title || '知识点') + '</b><em>' + esc(exKindLabel(p.kind)) + '</em></div>' +
+          (p.detail ? '<p>' + esc(p.detail) + '</p>' : '') +
+          (p.example ? '<div class="st-ex-example"><span>例句</span>' + esc(p.example) + '</div>' : '') + '</div>';
       });
+    } else {
+      h += sentBasicHtml(s);
     }
-    return h + sentBasicHtml(s) + '</div>';
+    return h + '</div>';
   }
   function explainKey(s, a) { return [code, courseId(), a && a.id || '', a && a.level || '', s && s.text || ''].join('|'); }
   function explainContext(a, s) {
@@ -462,6 +539,7 @@
     var a = D.artifact; if (!a) return;
     var sents = readingSentences(a), s = sents[i]; if (!s) return;
     var key = explainKey(s, a);
+    D.activeExp = -1;
     if (!force && D.explainCache[key]) {
       D.explainSeq++; D.explain = D.explainCache[key]; D.explainFor = i; D.explainBusy = false; D.explainErr = '';
       renderContent(); return;
@@ -490,6 +568,16 @@
     clearHighlights(); if (i < 0) return;
     var els = document.querySelectorAll('.rsent[data-rsent="' + i + '"]'); for (var k = 0; k < els.length; k++) els[k].classList.add('is-hover');
   }
+  function setActiveExp(i) {
+    D.activeExp = Number.isFinite(Number(i)) ? Number(i) : -1;
+    var st = $('.studio'); if (!st) return;
+    var paper = st.querySelector('.st-paper'); if (paper) paper.classList.toggle('has-active-point', D.activeExp >= 0);
+    var els = st.querySelectorAll('[data-exp]');
+    for (var k = 0; k < els.length; k++) {
+      var on = D.activeExp >= 0 && Number(els[k].getAttribute('data-exp')) === D.activeExp;
+      els[k].classList.toggle('is-active', on);
+    }
+  }
   async function openReader(id) {
     captureReaderScroll();
     D.view = 'reader'; D.artifactId = id; D.artifact = null; D.artifactError = ''; D.artifactLoading = true; D.readerScroll = 0; closeExplain(); stopReading();
@@ -502,12 +590,62 @@
     var sents = readingSentences(D.artifact);
     return sents.map(function (s, i) { return { text: s.text, sent: i, lang: code, role: 'narrator' }; });
   }
-  function stopReading() { D.speech = 'idle'; D.speakingIndex = -1; try { if (window.DSVoice) DSVoice.stop(); } catch (_) {} }
-  function speakReading() {
-    var parts = readerParts(); if (!parts.length) return toast('没有可朗读的内容', true);
+  function stopReading() {
+    D.speech = 'idle'; D.speakingIndex = -1; D.speakingScope = ''; D.speakingAnchor = -1;
+    try { if (window.DSVoice) DSVoice.stop(); } catch (_) {}
+  }
+  function followSpeaking(index) {
+    if (D.view !== 'reader') return;
+    var r = $('.st-reader-scroll'); if (!r) return;
+    var el = r.querySelector('.rsent[data-rsent="' + index + '"]'); if (!el) return;
+    var rr = r.getBoundingClientRect(), er = el.getBoundingClientRect();
+    var docked = r.querySelector('.st-explain-panel');
+    var narrowNote = window.innerWidth <= 1180 && docked;
+    if (er.top < rr.top + 76 || er.bottom > rr.bottom - (narrowNote ? 210 : 36)) {
+      var top = er.top - rr.top + r.scrollTop;
+      var target = Math.max(0, top - rr.height * 0.32);
+      try { r.scrollTo({ top: target, behavior: 'smooth' }); } catch (_) { r.scrollTop = target; }
+    }
+  }
+  function syncReaderVoiceUi() {
+    if (D.view !== 'reader') return;
+    var r = $('.st-reader-scroll'); if (!r) return;
+    var spans = r.querySelectorAll('.rsent');
+    for (var i = 0; i < spans.length; i++) spans[i].classList.toggle('is-speaking', D.speech === 'playing' && Number(spans[i].getAttribute('data-rsent')) === D.speakingIndex);
+    var bPlay = r.querySelector('[data-st="reader-speak"]'), bPause = r.querySelector('[data-st="reader-pause"]'), bStop = r.querySelector('[data-st="reader-stop"]');
+    var paused = D.speech === 'paused', idle = D.speech === 'idle';
+    if (bPlay) bPlay.classList.toggle('is-on', D.speech === 'playing' && D.speakingScope === 'all');
+    if (bPause) { bPause.disabled = idle; bPause.classList.toggle('is-on', paused); bPause.textContent = paused ? '继续' : '暂停'; }
+    if (bStop) bStop.disabled = idle;
+    var on = !idle && D.speakingAnchor === D.selectedSent;
+    ['sentence', 'from'].forEach(function (scope) {
+      var b = r.querySelector('[data-st="' + (scope === 'sentence' ? 'reader-speak-sentence' : 'reader-speak-from') + '"]'); if (!b) return;
+      var active = on && D.speakingScope === scope;
+      b.classList.toggle('is-on', active && D.speech === 'playing');
+      b.classList.toggle('is-paused', active && paused);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  function speakReading(from, to, scope) {
+    var parts = readerParts(), n = parts.length; if (!n) return toast('没有可朗读的内容', true);
+    from = Math.max(0, Math.min(n - 1, Number(from == null ? 0 : from)));
+    to = Math.max(from, Math.min(n - 1, Number(to == null ? n - 1 : to)));
+    var slice = parts.slice(from, to + 1); if (!slice.length) return;
     if (!window.DSVoice || !DSVoice.playParts) return toast('本机朗读组件尚未就绪', true);
-    D.speech = 'playing'; D.speakingIndex = -1; renderContent();
-    try { DSVoice.playParts(parts, { lang: L.speechTag || code, engine: 'neural', onError: function (err) { D.speech = 'idle'; D.speakingIndex = -1; toast('朗读失败：' + (err && err.message || err || '本机语音暂不可用'), true); renderContent(); } }); } catch (e) { D.speech = 'idle'; toast('朗读失败：' + extractErr(e), true); renderContent(); }
+    D.speech = 'playing'; D.speakingIndex = from; D.speakingScope = scope || 'all'; D.speakingAnchor = scope && scope !== 'all' ? from : -1;
+    renderContent();
+    try {
+      DSVoice.playParts(slice, {
+        lang: L.speechTag || code, engine: 'neural',
+        onError: function (err) {
+          D.speech = 'idle'; D.speakingIndex = -1; D.speakingScope = ''; D.speakingAnchor = -1;
+          toast('朗读失败：' + (err && err.message || err || '本机语音暂不可用'), true); renderContent();
+        }
+      });
+    } catch (e) {
+      D.speech = 'idle'; D.speakingIndex = -1; D.speakingScope = ''; D.speakingAnchor = -1;
+      toast('朗读失败：' + extractErr(e), true); renderContent();
+    }
   }
   /* ---------- dialogue lab ---------- */
   async function openPractice(id) {
@@ -651,9 +789,15 @@
     try {
       var payload = { provider: f.provider || 'custom', base_url: f.base_url, model: f.model, temperature: 0.7, system_prompt: f.system_prompt || '' }; if (f.api_key) payload.api_key = f.api_key;
       var c = await oldConfigApi('/config', { method: 'PUT', body: payload }); D.config = c; D.configForm = { provider: c.provider || f.provider, base_url: c.base_url || f.base_url, model: c.model || f.model, api_key: '', temperature: 0.7, system_prompt: f.system_prompt || '' };
-      D.cfgSaved = '已保存到本机。'; D.modal = ''; toast('已保存到本机，可以开始对话了'); await refreshStatus();
+      /* The PUT above is the save. A slow status probe must never hold the
+         already-successful save modal on “保存中…”. Close it now, reflect the
+         saved configuration immediately, then confirm readiness in background. */
+      D.status = { ready: !!c.ready, configured: !!c.ready, channel: c.channel || 'user', model: c.model || f.model, provider: 'user-configured', error: c.error || '', release: !!c.release };
+      D.cfgSaved = '已保存到本机。'; D.configBusy = false; D.modal = ''; renderModal(); renderChrome(); renderSide(); if (D.view === 'chat') renderContent();
+      toast('已保存到本机，可以开始对话了');
+      refreshStatus();
     } catch (e) { D.cfgError = '保存失败：' + extractErr(e); }
-    D.configBusy = false; if (D.modal === 'config') renderModal();
+    finally { D.configBusy = false; if (D.modal === 'config') renderModal(); }
   }
   async function testConfig() {
     if (D.configBusy || D.cfgTesting) return; var f = readCfgForm(); var saved = D.config && D.config.api_key_set;
@@ -665,8 +809,14 @@
   }
   async function clearConfigKey() {
     if (D.configBusy) return; D.configBusy = true; D.cfgError = ''; renderModal();
-    try { var f = readCfgForm(); var r = await oldConfigApi('/config', { method: 'PUT', body: { provider: f.provider || 'custom', base_url: f.base_url, model: f.model, api_key: '', clear_key: true } }); D.config = r; D.configForm = { provider: r.provider || f.provider, base_url: r.base_url || f.base_url, model: r.model || f.model, api_key: '' }; toast('已清除保存在本机的 API Key'); await refreshStatus(); } catch (e) { D.cfgError = '清除失败：' + extractErr(e); }
-    D.configBusy = false; renderModal();
+    try {
+      var f = readCfgForm(); var r = await oldConfigApi('/config', { method: 'PUT', body: { provider: f.provider || 'custom', base_url: f.base_url, model: f.model, api_key: '', clear_key: true } });
+      D.config = r; D.configForm = { provider: r.provider || f.provider, base_url: r.base_url || f.base_url, model: r.model || f.model, api_key: '' };
+      D.status = { ready: !!r.ready, configured: !!r.ready, channel: r.channel || 'user', model: r.model || f.model, provider: 'user-configured', error: r.error || '', release: !!r.release };
+      D.configBusy = false; renderModal(); renderChrome(); renderSide(); if (D.view === 'chat') renderContent();
+      toast('已清除保存在本机的 API Key'); refreshStatus();
+    } catch (e) { D.cfgError = '清除失败：' + extractErr(e); }
+    finally { D.configBusy = false; renderModal(); }
   }
   async function deleteArtifact(id) {
     D.modal = 'confirm-delete'; D.modalError = ''; D.confirmId = id; renderModal();
@@ -763,8 +913,10 @@
     if (act === 'open-reader') { var id = t.getAttribute('data-id'); openReader(id); if (D.library.length && !libItem(id)) refreshLibrary(); return; }
     if (act === 'open-practice') { openPractice(t.getAttribute('data-id')); return; }
     if (act === 'reader-mode') { D.mode = t.getAttribute('data-mode') === 'orig' ? 'orig' : 'bi'; renderContent(); return; }
-    if (act === 'reader-speak') { if (D.speech === 'paused' && window.DSVoice) { DSVoice.resume(); D.speech = 'playing'; renderContent(); } else speakReading(); return; }
-    if (act === 'reader-pause') { try { if (D.speech === 'paused') { DSVoice.resume(); D.speech = 'playing'; } else { DSVoice.pause(); D.speech = 'paused'; } } catch (_) { D.speech = 'paused'; } renderContent(); return; }
+    if (act === 'reader-speak') { if (D.speech === 'paused' && D.speakingScope === 'all' && window.DSVoice) { DSVoice.resume(); D.speech = 'playing'; syncReaderVoiceUi(); } else speakReading(0, readingSentences(D.artifact).length - 1, 'all'); return; }
+    if (act === 'reader-speak-sentence') { var si = D.selectedSent; if (!(si >= 0) || !D.artifact) return; if (D.speech === 'paused' && D.speakingScope === 'sentence' && D.speakingAnchor === si && window.DSVoice) { DSVoice.resume(); D.speech = 'playing'; syncReaderVoiceUi(); } else speakReading(si, si, 'sentence'); return; }
+    if (act === 'reader-speak-from') { var fi = D.selectedSent; if (!(fi >= 0) || !D.artifact) return; if (D.speech === 'paused' && D.speakingScope === 'from' && D.speakingAnchor === fi && window.DSVoice) { DSVoice.resume(); D.speech = 'playing'; syncReaderVoiceUi(); } else speakReading(fi, readingSentences(D.artifact).length - 1, 'from'); return; }
+    if (act === 'reader-pause') { try { if (D.speech === 'paused') { DSVoice.resume(); D.speech = 'playing'; } else if (D.speech === 'playing') { DSVoice.pause(); D.speech = 'paused'; } } catch (_) { D.speech = 'paused'; } syncReaderVoiceUi(); return; }
     if (act === 'reader-stop') { stopReading(); renderContent(); return; }
     if (act === 'clear-sent') { closeExplain(); renderContent(); return; }
     if (act === 'explain-retry') { if (D.selectedSent >= 0) loadExplain(D.selectedSent, true); return; }
@@ -808,22 +960,37 @@
     D.readerScroll = t.scrollTop;
     clearTimeout(readerSaveTimer); readerSaveTimer = setTimeout(saveReaderPos, 80);
   }, true);
-  document.addEventListener('mouseover', function (e) { var t = e.target && e.target.closest && e.target.closest('.rsent'); if (t) highlightSentence(Number(t.getAttribute('data-rsent'))); });
-  document.addEventListener('mouseout', function (e) { var t = e.target && e.target.closest && e.target.closest('.rsent'); if (t) { var to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.rsent'); if (to && to.getAttribute('data-rsent') === t.getAttribute('data-rsent')) return; highlightSentence(-1); } });
-  document.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('.rsent'); if (t && D.view === 'reader') selectReaderSentence(Number(t.getAttribute('data-rsent'))); });
+  function expFromEvent(e) {
+    if (!e || !e.target || !e.target.closest || D.view !== 'reader') return -1;
+    var el = e.target.closest('[data-exp]'); return el ? Number(el.getAttribute('data-exp')) : -1;
+  }
+  document.addEventListener('mouseover', function (e) {
+    if (expFromEvent(e) >= 0) { setActiveExp(expFromEvent(e)); return; }
+    var t = e.target && e.target.closest && e.target.closest('.rsent'); if (t) highlightSentence(Number(t.getAttribute('data-rsent')));
+  });
+  document.addEventListener('mouseout', function (e) {
+    var pi = expFromEvent(e);
+    if (pi >= 0) { var toExp = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-exp]'); if (!toExp) setActiveExp(-1); }
+    var t = e.target && e.target.closest && e.target.closest('.rsent'); if (t) { var to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.rsent'); if (to && to.getAttribute('data-rsent') === t.getAttribute('data-rsent')) return; highlightSentence(-1); }
+  });
+  document.addEventListener('focusin', function (e) { var pi = expFromEvent(e); if (pi >= 0) setActiveExp(pi); });
+  document.addEventListener('focusout', function (e) { var pi = expFromEvent(e); if (pi >= 0) window.setTimeout(function () { var a = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-exp]'); if (!a) setActiveExp(-1); }, 0); });
+  document.addEventListener('click', function (e) {
+    if (D.view !== 'reader') return;
+    var pi = expFromEvent(e);
+    if (pi >= 0) { e.preventDefault(); setActiveExp(D.activeExp === pi && window.innerWidth <= 1180 ? -1 : pi); return; }
+    var t = e.target && e.target.closest && e.target.closest('.rsent'); if (t) selectReaderSentence(Number(t.getAttribute('data-rsent')));
+  });
   window.addEventListener('ds-voice-state', function (ev) {
     var d = ev && ev.detail || {}; if (D.view !== 'reader' && D.view !== 'practice') return;
-    if (d.state === 'playing') {
+    if (d.state === 'loading' || d.state === 'playing') {
       if (typeof d.part === 'object' && d.part && d.part.sent !== undefined) { D.speakingIndex = Number(d.part.sent); }
       D.speech = 'playing';
     } else if (d.state === 'paused') D.speech = 'paused';
-    else if (d.state === 'idle') { D.speech = 'idle'; D.speakingIndex = -1; }
+    else if (d.state === 'idle') { D.speech = 'idle'; D.speakingIndex = -1; D.speakingScope = ''; D.speakingAnchor = -1; }
     if (D.view === 'reader') {
-      var spans = document.querySelectorAll('.rsent'); for (var i = 0; i < spans.length; i++) spans[i].classList.toggle('is-speaking', D.speech === 'playing' && Number(spans[i].getAttribute('data-rsent')) === D.speakingIndex);
-      var bPlay = $('[data-st="reader-speak"]'), bPause = $('[data-st="reader-pause"]'), bStop = $('[data-st="reader-stop"]');
-      if (bPlay) { bPlay.classList.toggle('is-on', D.speech === 'playing'); bPlay.innerHTML = icon('speaker') + (D.speech === 'paused' ? '继续' : '朗读'); }
-      if (bPause) { bPause.disabled = D.speech === 'idle'; bPause.textContent = D.speech === 'paused' ? '继续' : '暂停'; }
-      if (bStop) bStop.disabled = D.speech === 'idle';
+      syncReaderVoiceUi();
+      if (D.speech === 'playing' && (d.state === 'playing' || d.state === 'loading')) followSpeaking(D.speakingIndex);
     } else if (D.view === 'practice' && d.state === 'idle') { var all = $('.st-speak-all'); if (all) all.disabled = false; }
   });
   window.addEventListener('ds-shared-change', function () { applyTheme(); });
@@ -860,6 +1027,6 @@
     renderChrome(); renderSide(); renderTop(); renderContent();
     setTimeout(notifyParentReady, 0);
   }
-  window.DSAIStudio = { active: true, version: '20261219-r55', state: D, openConfig: openConfig, go: goView, refresh: refreshMeta };
+  window.DSAIStudio = { active: true, version: '20261219-r60', state: D, openConfig: openConfig, go: goView, refresh: refreshMeta };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

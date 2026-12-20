@@ -261,3 +261,27 @@ PASS integrator scope: 1 file(s) declared as shared/integration changes
 - R3 AI 仅无 Key 路径与隔离开发测试通道的生成/评估片段通过，完整多轮、阅读生成/查词讲解、真实用户 Key 发布流程未完整验证；不标 AI 全通过。
 - R4 未达标：缺 5 本独立分级词书、例句中译覆盖 72/9798、字段覆盖/每词溯源/审校不足；详见 R4 报告。既有用户进度/localStorage 未删除。
 - 本窗口自有 QA 服务（端口 8744 / job `bash-5d1e2b780a0641a2`）收尾时已停止；未触碰真实 `data/`。
+
+## 9. 2026-12-20 追加：共享拼写输入“隐藏溢出字符”修复（用户当场直接授权）
+
+- **用户要求**：韩语拼写练习中，目标词有 5 个音节时多打了两个字母，按一次退格屏幕上的最后一个字母没有变化；用户在我给出根因后明确要求「修改掉」。这是本轮对共享文件 `web/framework/pages/word-page.js` 的直接授权，范围仅限拼写提交函数，不包含其它共享逻辑；不表示旧的并行边界失效。
+- **根因**：`commitSpellInput(raw)` 只把 `JUDGE.normalize(raw)` 写入 `s.typed`，没有把清理后的值同步回原生透明输入框 `#spellInput`。槽位只按目标词的 grapheme 数生成，所以多出的字符被留在 `input.value` 里看不见；原生 Backspace 会先删这些隐藏尾字符，前三下都可能“没反应”。
+- **共享层实际改动（仅一个 hunk）**：在 `web/framework/pages/word-page.js` 的 `commitSpellInput` 中，先按 `JUDGE.targetUnits(w)` 的 grapheme 数把 `JUDGE.normalize(raw,{trim:false})` 截断到可见槽数量；若 `$('#spellInput').value !== val`，回写 `inp.value = val` 并把选区移到末尾；随后才沿用原有 `s.typed = val`、`s.composing = false`、`JUDGE.analyze/matches`、反馈与保存逻辑。合成期间仍由 platform 拥有 preedit，不截断、不判错；只在 `compositionend`/非合成 `input` 提交时收敛。反馈继续复用原槽下划线，不新增第二条线。
+- **并发说明**：`git diff` 显示当前共享 `web/framework/pages/word-page.js` 还包含其他窗口在同一工作树加入的自动朗读/语速逻辑（`syncAutoVoice`、`wasError` 等），不是本窗口改动；本窗口只改上述截断/回写 hunk，没有回退、覆盖或提交任何他人改动。回归运行时这些并发改动已在工作树中并被我实测到（自动朗读提示条/读音），无控制台错误。
+- **新增 owned 回归资产**：`.lang-dev/ko/spell-input-qa.mjs`（Playwright Core 1.66.1，系统 Microsoft Edge 159.0.4402.55 headless，隔离服务 `http://127.0.0.1:8742`、隔离数据 `.lang-dev/ko/data`）、`.lang-dev/ko/spell-input-qa.log`、`.lang-dev/ko/spell-input-qa-report.json`、`.lang-dev/ko/shots/spell-*.png`（10 张）。
+- **已验证（自动化真实浏览器）**：
+
+```text
+node .lang-dev/ko/spell-input-qa.mjs
+ALL PASS (79 checkpoints), browser=system Edge (headless) 159.0.4402.55, shots=10
+exit 0
+```
+
+  1. 六个语种共享单词页（ko/en/ja/de/fr/es）从共享应用外壳真实 iframe 进入自由练习拼写：目标槽位数依次 5/4/4/3/7/4，原生输入多打 2 个字符后 `input.value` 与可见槽都只保留 N 个；一次 Backspace 后 `input.value` 与可见槽同时变成 N-1 个，最后一个槽成为空 `cur`；连续退格清零恢复空态；各页无 console/page error、无横向溢出。
+  2. 韩语 `안녕하세요`：用 Chromium DevTools `Input.imeSetComposition` + `Input.insertText` 触发真实 `compositionstart/compositionend`。合成第 1 音 `안` 时槽仍空、`.is-composing`、提示合成中、无 `.bad`；逐个确认 `안녕하세` 后第 5 个输入错误 `야`（错误只在可见第 5 槽出现下划线）；继续输入第 6 个 `요` 并确认后 `input.value` 被截回 `안녕하세야`（5 个音节），仍错、未 falsely complete；**按一次 Backspace 后 `input.value=안녕하세`、可见槽 `안 녕 하 세 □`、第 5 槽为 `cur`、错误下划线/提示消失**；再输入正确 `요` 后 `안녕하세요` 五槽全满、`input.readOnly=true`、沿用 `slots ok` 与 `✓ 拼写正确`。
+  3. 韩语批量输入 `안녕하세요요`（一次 input 事件的目标词+1 余字符）：截断为 `안녕하세요` 并正常判定正确、readOnly，无隐藏字符。
+  4. 390×844 窄屏韩语：输入 `안녕하세야요` 后只保留 5 个可见音节；按一次 Backspace 变成 `안녕하세`，页面 `scrollWidth=innerWidth=390`，无 console/page error。
+  5. 截图/遥测：`.lang-dev/ko/shots/spell-ko-ime-composing.png`、`spell-ko-overflow-clamped.png`、`spell-ko-after-extra-commit.png`、`spell-ko-after-backspace.png`、`spell-ko-correct-completed.png`、`spell-ko-bulk-correct.png`、`spell-ko-clamped.png`、`spell-ko-cleared.png`、`spell-mobile-ko-clamped.png`、`spell-mobile-ko-after-backspace.png`；详细数值见 `.lang-dev/ko/spell-input-qa-report.json`。
+
+- **验证边界（不得夸大）**：键盘输入、退格与 IME 合成由 Playwright/Chromium CDP 驱动真实 Edge 浏览器事件，不是人工在实体键盘上用 Windows 微软韩语输入法逐键输入，也不是人工听音；未回归仓库全量测试/打包，未验证 Safari/Firefox 或移动设备软键盘。原有 `.lang-dev/ko` 的旧全量套件在本次会话开始时已被清理，不在本次重跑证据内；本次只声明上述 79 个新检查点结果。
+- **范围检查**：owned 回归资产/文档用 `--lang ko` PASS；共享 `web/framework/pages/word-page.js` 用 `--lang ko` 按规则报 shared 越界（因为它本来就是共享文件，本次由用户直接授权修改），用 `--role integrator` 单独声明该共享文件 PASS。主窗口合并/发布时请保留 `commitSpellInput` 的截断回写并重跑上述脚本；其它并发改动请按各自交接单审查。

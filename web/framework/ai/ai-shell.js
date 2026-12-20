@@ -39,7 +39,7 @@
   document.title = meta.title;
   meta.css.forEach(function (name) {
     var href = name === 'language-switch' ? '/static/framework/styles/language-switch.css'
-      : name === 'ai-base' ? '/static/framework/ai/ai-base.css?v=20261219-r55'
+      : name === 'ai-base' ? '/static/framework/ai/ai-base.css?v=20261219-r60'
       : name === 'ja-theme-polish' ? '/static/framework/languages/ja-theme-polish.css'
       : name === 'tokens' ? '/static/framework/theme/tokens.css'
       : name.indexOf('ai-') === 0 ? '/static/framework/ai/' + name + '.css'
@@ -49,6 +49,11 @@
     link.href = href;
     document.head.appendChild(link);
   });
+  // Unified final palette pass across every AI language.
+  var harmonyLink = document.createElement('link');
+  harmonyLink.rel = 'stylesheet';
+  harmonyLink.href = '/static/framework/theme/color-harmony.css?v=20261219-r60';
+  document.head.appendChild(harmonyLink);
   var page = (code === 'en'
       ? { word: '/static/word-module.html', grammar: '/static/grammar-module.html?kind=grammar', reading: '/static/grammar-module.html?kind=phonetic', ai: '/static/ai-module.html' }
       : { word: '/static/' + code + '-word.html', grammar: '/static/' + code + '-grammar.html', reading: '/static/' + code + '-reading.html', ai: '/static/' + code + '-ai.html' });

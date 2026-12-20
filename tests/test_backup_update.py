@@ -59,18 +59,18 @@ def valid_feed(**overrides):
     feed = {
         "schema": 1,
         "channel": "stable",
-        "latest": "0.3.0",
+        "latest": "9.0.0",
         "published_at": "2026-12-18T12:00:00+08:00",
         "release_notes": "修复备份恢复边界情况\n增加更新检测",
-        "release_url": "https://example.com/deepspace/releases/v0.3.0",
+        "release_url": "https://example.com/deepspace/releases/v9.0.0",
         "minimum_supported_version": "0.2.0",
         "required": False,
         "assets": [
             {
                 "platform": "windows-x64",
                 "kind": "installer",
-                "name": "DeepSpace-Setup-0.3.0.exe",
-                "url": "https://example.com/deepspace/download/DeepSpace-Setup-0.3.0.exe",
+                "name": "DeepSpace-Setup-9.0.0.exe",
+                "url": "https://example.com/deepspace/download/DeepSpace-Setup-9.0.0.exe",
                 "sha256": "a" * 64,
                 "size": 123456789,
             }
@@ -170,6 +170,25 @@ class BackupServiceTests(unittest.TestCase):
 
     def _raw_bytes(self, name: str):
         return (self.data / name).read_bytes() if (self.data / name).exists() else None
+
+    def _forge_backup(self, source: str | Path, name: str, mutate, *, refresh_hashes: bool = True) -> Path:
+        """基于真实备份改写一个包；默认同步更新清单中的大小/哈希，只让目标字段失效。"""
+        with zipfile.ZipFile(source) as zin:
+            files = {info.filename: zin.read(info.filename) for info in zin.infolist()}
+        manifest = json.loads(files.pop("manifest.json"))
+        mutate(files, manifest)
+        if refresh_hashes:
+            for entry in manifest.get("entries", []):
+                if isinstance(entry, dict) and entry.get("path") in files:
+                    data = files[entry["path"]]
+                    entry["size"] = len(data)
+                    entry["sha256"] = sha256_bytes(data)
+        files["manifest.json"] = json.dumps(manifest, ensure_ascii=False).encode("utf-8")
+        dest = self.external / name
+        with zipfile.ZipFile(dest, "w") as zout:
+            for arcname, data in files.items():
+                zout.writestr(arcname, data)
+        return dest
 
     def test_run_verify_manifest_whitelist_and_key_sanitization(self):
         self._seed_a()
@@ -454,6 +473,181 @@ class BackupServiceTests(unittest.TestCase):
         self.assertIn("迁移预检失败", str(ctx.exception))
         self.assertEqual(self.db_path.read_bytes(), before)
 
+    def test_verify_rejects_bad_v2_metadata_and_inconsistent_entries(self):
+        self._seed_a()
+        learning.update_profile({"backup_directory": str(self.external)})
+        result = learning.run_backup(str(self.external), trigger="manual")
+        src = Path(result["file"])
+
+        def set_key(key, value):
+            return lambda files, manifest: manifest.__setitem__(key, value)
+
+        metadata_cases = [
+            ("format", lambda f, m: m.__setitem__("format", "deepspace-backup-v1"), "格式标识"),
+            ("version", set_key("version", ""), "来源版本"),
+            ("api-flag", set_key("contains_api_key", True), "contains_api_key"),
+            ("api-missing", lambda f, m: m.pop("contains_api_key"), "contains_api_key"),
+            ("warnings", set_key("warnings", "not-a-list"), "warnings"),
+            ("db-type", set_key("db_user_version", "13"), "db_user_version"),
+            ("db-mismatch", set_key("db_user_version", learning._max_migration_version() - 1), "不一致"),
+            ("schema-bool", set_key("schema", True), "格式版本"),
+            (
+                "digest-chars",
+                lambda f, m: m["entries"][0].__setitem__("sha256", "z" * 64),
+                "SHA-256",
+            ),
+            ("size-bool", lambda f, m: m["entries"][0].__setitem__("size", True), "大小或 SHA-256"),
+        ]
+        for label, mutate, pattern in metadata_cases:
+            with self.subTest(meta=label):
+                # 清单条目本身的校验字段被破坏时不再自动重算覆盖它们。
+                bad = self._forge_backup(
+                    src, f"DeepSpace-bad-{label}.zip", mutate, refresh_hashes=label not in ("digest-chars", "size-bool")
+                )
+                with self.assertRaisesRegex(ValueError, pattern):
+                    learning.verify_backup(bad.name)
+
+        def set_json(path, value):
+            return lambda files, manifest: files.__setitem__(path, value)
+
+        structure_cases = [
+            (
+                "profile-lang",
+                lambda f, m: f.__setitem__(
+                    "data/profile.json",
+                    json.dumps({**json.loads(f["data/profile.json"]), "learning_language": "xx"}).encode(),
+                ),
+                "学习语言",
+            ),
+            (
+                "profile-missing",
+                lambda f, m: f.__setitem__(
+                    "data/profile.json",
+                    json.dumps({k: v for k, v in json.loads(f["data/profile.json"]).items() if k != "goal"}).encode(),
+                ),
+                "缺少有效的学习配置",
+            ),
+            ("progress-language", set_json("data/progress.json", b'{"xx": {"learned": 1}}'), "progress.json"),
+            ("progress-value", set_json("data/progress.json", b'{"fr": [1, 2]}'), "progress.json"),
+            ("aichat-config", set_json("data/aichat.json", b'{"config": "broken"}'), "aichat.json"),
+        ]
+        for label, mutate, pattern in structure_cases:
+            with self.subTest(structure=label):
+                bad = self._forge_backup(src, f"DeepSpace-bad-{label}.zip", mutate)
+                with self.assertRaisesRegex(ValueError, pattern):
+                    learning.verify_backup(bad.name)
+
+    def test_legacy_schema_one_still_verifies_but_must_register_all_files(self):
+        self._seed_a()
+        learning.update_profile({"backup_directory": str(self.external)})
+        result = learning.run_backup(str(self.external), trigger="manual")
+        with zipfile.ZipFile(result["file"]) as zin:
+            files = {i.filename: zin.read(i.filename) for i in zin.infolist() if i.filename != "manifest.json"}
+        manifest = {"app": "DeepSpace", "schema": 1, "entries": sorted(files)}
+        legacy = self.external / "DeepSpace-legacy-v1.zip"
+        with zipfile.ZipFile(legacy, "w") as zout:
+            for arcname, data in files.items():
+                zout.writestr(arcname, data)
+            zout.writestr("manifest.json", json.dumps(manifest))
+        checked = learning.verify_backup(legacy.name)
+        self.assertTrue(checked["ok"])
+        self.assertTrue(checked["legacy"])
+        self.assertEqual(checked["schema"], 1)
+        self.assertTrue(any("schema 1" in w for w in checked["warnings"]))
+
+        manifest["entries"].remove("data/progress.json")
+        missing = self.external / "DeepSpace-legacy-unlisted.zip"
+        with zipfile.ZipFile(missing, "w") as zout:
+            for arcname, data in files.items():
+                zout.writestr(arcname, data)
+            zout.writestr("manifest.json", json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "未登记或缺失"):
+            learning.verify_backup(missing.name)
+
+    def test_backup_self_check_blocks_unverified_publish_and_records_no_success(self):
+        self._seed_a()
+        learning.update_profile({"backup_directory": str(self.external)})
+        with mock.patch.object(learning, "_inspect_backup", side_effect=ValueError("模拟自检失败")):
+            with self.assertRaisesRegex(ValueError, "模拟自检失败"):
+                learning.run_backup(trigger="manual")
+        self.assertEqual(list(self.external.iterdir()), [])
+        self.assertEqual(learning._load_raw()["backup"]["last_file"], "")
+
+    def test_corrupt_optional_progress_is_skipped_and_reported_not_published_as_broken(self):
+        self._seed_a()
+        self.progress_path.write_text("{broken-json", encoding="utf-8")
+        learning.update_profile({"backup_directory": str(self.external)})
+        result = learning.run_backup(trigger="manual")
+        self.assertTrue(result["ok"])
+        self.assertTrue(any("progress.json" in w for w in result["warnings"]))
+        checked = learning.verify_backup(result["name"])
+        self.assertTrue(checked["ok"])
+        self.assertNotIn("data/progress.json", {e["path"] for e in checked["entries"]})
+        with zipfile.ZipFile(result["file"]) as zf:
+            self.assertNotIn("data/progress.json", zf.namelist())
+            manifest = json.loads(zf.read("manifest.json"))
+            self.assertTrue(any("progress.json" in w for w in manifest["warnings"]))
+
+    def test_restore_with_active_wal_reader_uses_online_backup_without_losing_consistency(self):
+        self._seed_a()
+        learning.update_profile({"backup_directory": str(self.external)})
+        backup_a = learning.run_backup(str(self.external), trigger="manual")
+        # 当前库切换到 WAL，并写入一个备份里不存在的本地表，模拟备份之后的新数据。
+        live = sqlite3.connect(self.db_path, timeout=10)
+        self.addCleanup(live.close)
+        self.assertEqual(live.execute("PRAGMA journal_mode = WAL").fetchone()[0], "wal")
+        live.execute("CREATE TABLE backup_wal_probe(marker TEXT)")
+        live.execute("INSERT INTO backup_wal_probe(marker) VALUES ('latest-local-wal')")
+        live.commit()
+        self.assertGreater((self.data / "deepspace.db-wal").stat().st_size, 0)
+        # 保持一个活跃读事务（旧实现会尝试删除正在使用的 WAL/替换主库文件）。
+        live.execute("BEGIN")
+        self.assertEqual(live.execute("SELECT marker FROM backup_wal_probe").fetchone()[0], "latest-local-wal")
+
+        restored = learning.restore_backup(backup_a["name"], confirm=True)
+        self.assertTrue(restored["ok"])
+        self.assertTrue((self.data / "deepspace.db-wal").exists())
+        # 旧读事务结束前仍看到旧快照；结束后同一连接应看到恢复后的新库，而不是混合状态。
+        self.assertEqual(live.execute("SELECT marker FROM backup_wal_probe").fetchone()[0], "latest-local-wal")
+        live.rollback()
+        tables = {row[0] for row in live.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        self.assertNotIn("backup_wal_probe", tables)
+        self.assertEqual(live.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+        self.assertEqual(live.execute("PRAGMA user_version").fetchone()[0], learning._max_migration_version())
+        self.assertEqual(learning._load_raw()["learning_language"], "fr")
+
+    def test_restore_db_failure_rolls_back_configs_and_keeps_live_database(self):
+        self._seed_a()
+        learning.update_profile({"backup_directory": str(self.external)})
+        backup_a = learning.run_backup(str(self.external), trigger="manual")
+        self._seed_b()
+        learning.update_profile({"backup_directory": str(self.external)})
+        con = sqlite3.connect(self.db_path)
+        try:
+            con.execute("CREATE TABLE restore_failure_probe(marker TEXT)")
+            con.execute("INSERT INTO restore_failure_probe(marker) VALUES ('keep-live-after-failure')")
+            con.commit()
+        finally:
+            con.close()
+        before = {name: self._raw_bytes(name) for name in ("profile.json", "progress.json", "aichat.json")}
+        with mock.patch.object(
+            learning, "_write_live_db_from_staged", side_effect=sqlite3.OperationalError("simulated write failure")
+        ):
+            with self.assertRaisesRegex(sqlite3.OperationalError, "simulated write failure"):
+                learning.restore_backup(backup_a["name"], confirm=True)
+        for name, raw in before.items():
+            self.assertEqual(self._raw_bytes(name), raw, name)
+        self.assertEqual(learning._load_raw()["learning_language"], "en")
+        con = sqlite3.connect(self.db_path)
+        try:
+            self.assertEqual(
+                con.execute("SELECT marker FROM restore_failure_probe").fetchone()[0], "keep-live-after-failure"
+            )
+            self.assertEqual(con.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+        finally:
+            con.close()
+        self.assertTrue(any(p.name.startswith("DeepSpace-backup-") for p in self.backups.iterdir()))
+
 
 class UpdateServiceTests(unittest.TestCase):
     def setUp(self):
@@ -515,7 +709,7 @@ class UpdateServiceTests(unittest.TestCase):
         self.assertEqual(info["feed_host"], "127.0.0.1")
         res = update.check_update()
         self.assertEqual(res["status"], "update_available")
-        self.assertEqual(res["latest_version"], "0.3.0")
+        self.assertEqual(res["latest_version"], "9.0.0")
         self.assertTrue(res["update_available"])
         self.assertFalse(res["update_required"])
         self.assertEqual(res["release_notes"], "修复备份恢复边界情况\n增加更新检测")
@@ -581,7 +775,7 @@ class UpdateServiceTests(unittest.TestCase):
             ("asset-url", valid_feed(assets=[{"platform": "win", "url": "http://evil.example/a.exe", "sha256": "a" * 64, "size": 1}]), "HTTPS"),
             ("asset-sha", valid_feed(assets=[{"platform": "win", "url": "https://example.com/a.exe", "sha256": "xyz", "size": 1}]), "64"),
             ("asset-size", valid_feed(assets=[{"platform": "win", "url": "https://example.com/a.exe", "sha256": "a" * 64, "size": -1}]), "非负"),
-            ("min-gt-latest", valid_feed(minimum_supported_version="9.0.0"), "不能高于"),
+            ("min-gt-latest", valid_feed(minimum_supported_version="10.0.0"), "不能高于"),
             ("release-url", valid_feed(release_url="javascript:alert(1)"), "http"),
         ]
         for name, data, pattern in cases:

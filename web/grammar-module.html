@@ -448,9 +448,10 @@ code{font:600 11.5px/1.4 var(--font-mono);color:var(--ink-2);background:var(--su
 .rail__item:active{transform:scale(.97)}
 @media (max-width:720px){.rail__sep{display:none}}
 </style>
+<link rel="stylesheet" href="/static/framework/theme/color-harmony.css?v=20261219-r60">
 <link rel="icon" href="/static/assets/favicon.ico">
 <link rel="apple-touch-icon" href="/static/assets/apple-touch-icon.png">
-<script src="/static/ds-shared.js?v=20261218-r24"></script>
+<script src="/static/ds-shared.js?v=20261220-r66"></script>
 <script src="/static/framework/course-catalog.js?v=20261219-r29"></script>
 </head>
 <body>
@@ -721,6 +722,11 @@ function playPhoneme(slug, btn) {
   const audio = new Audio('/static/audio/ipa/' + encodeURIComponent(slug) + '.mp3');
   if (window.DSShared && window.DSShared.applyVolume) window.DSShared.applyVolume(audio);
   else audio.volume = 0.85;
+  // 音标示范音频同样跟随全局语速（0.5×–1.6×），避免只有朗读语音能调速。
+  if (window.DSShared && typeof window.DSShared.get === 'function') {
+    const speed = Number(window.DSShared.get().speed);
+    if (isFinite(speed) && speed > 0) audio.playbackRate = Math.max(0.5, Math.min(1.6, speed));
+  }
   phonAudio = audio;
   let failed = false;
   const clear = () => { if (phonBtn === btn && btn) btn.classList.remove('is-playing'); };

@@ -39,6 +39,14 @@ foreach ($Model in $VoskModels) {
 Write-Host ("已随包分发语音模型: " + (($VoskModels | ForEach-Object { $_.Name }) -join ', '))
 Copy-Item -Force README.md $Out -ErrorAction SilentlyContinue
 Copy-Item -Force docs\发行与迁移.md $Out -ErrorAction SilentlyContinue
+# 便携版没有安装程序：随包提供一键创建桌面/开始菜单快捷方式的脚本。
+Copy-Item -Force packaging\portable\* $Out
+
+# 安装程序使用去重后的暂存副本；便携版 zip 仍使用上面的完整 $Out。
+$SlimOut = Join-Path $Root ("dist\DeepSpace-portable-v$Version-slim")
+& $Python (Join-Path $Root 'packaging\slim_for_installer.py') $Out $SlimOut
+if ($LASTEXITCODE -ne 0) { throw '安装包精简暂存失败' }
+Write-Host "安装包精简暂存已生成: $SlimOut"
 
 if (!$SkipZip) {
   $Zip = Join-Path $Root ("release\DeepSpace-portable-v$Version-win64.zip")
