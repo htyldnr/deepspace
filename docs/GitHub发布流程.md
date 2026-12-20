@@ -51,14 +51,15 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
 
 - 默认更新源定义在 `app/core/config.py` 的 `PUBLIC_UPDATE_FEED_URL`：
   `https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json`
+- 官方默认源不可达（超时、连接重置、HTTP 错误或清单校验失败）时，后端按 `PUBLIC_UPDATE_FEED_MIRRORS` 顺序尝试 jsDelivr CDN 镜像读取同一清单；成功时结果 `warnings` 会提示使用了备用镜像，`feed_host` 显示实际来源。显式配置的其他 `DEEPSPACE_UPDATE_FEED_URL` 不会回退。发版更新清单后如急用镜像，可访问 `https://purge.jsdelivr.net/gh/htyldnr/deepspace@main/update/stable/feed.json` 刷新缓存。
 - 后端启动入口 `main.py` 在初始化时调用 `apply_public_update_defaults()`，未显式设置环境变量时自动注入默认更新源。桌面入口 `desktop.py` 导入 `main.py`，因此源码运行、桌面运行和打包后的桌面进程都走同一入口，用户无需手工配置。
 - 管理员/测试仍可用环境变量覆盖：
   - `DEEPSPACE_UPDATE_FEED_URL`：自定义 HTTPS 清单地址（离线验证可用本机回环 HTTP）。
   - 显式设为空字符串：关闭在线检测，`/api/update/info` 返回未配置。
   - `DEEPSPACE_UPDATE_CHANNEL`：默认 `stable`。目前公开仓库只托管 `update/stable/feed.json`；若启用 `beta`，需要同时提供对应 `channel=beta` 的清单并配置 URL。
 - 更新检测只读取公开 JSON 清单并比较语义化版本；发现新版本时显示发布日期、说明、发布说明链接和清单中真实登记的下载项。**不会自动下载、执行或安装任何文件**，目前也没有官方代码签名。
-- 当前稳定清单为 v1.0.2 公开更新测试版：`release_url` 指向 `v1.0.2` 标签，`assets` 登记了已上传到该 Release 的 Windows x64 安装包（真实名称、大小、SHA-256 与下载链接）。应用发现新版本后只展示说明、资产信息和链接，仍需用户手动下载、核对哈希并安装；完整的清单字段、安全限制与升级前备份步骤见 [更新发布与备份格式规范.md](更新发布与备份格式规范.md)。
-- `raw.githubusercontent.com` 可能有数分钟缓存；刚切换正式版后重新检测即可。
+- 当前稳定清单为 v1.0.3 公开更新测试版：`release_url` 指向 `v1.0.3` 标签，`assets` 登记了已上传到该 Release 的 Windows x64 安装包（真实名称、大小、SHA-256 与下载链接）。应用发现新版本后只展示说明、资产信息和链接，仍需用户手动下载、核对哈希并安装；完整的清单字段、安全限制与升级前备份步骤见 [更新发布与备份格式规范.md](更新发布与备份格式规范.md)。
+- `raw.githubusercontent.com` 与 CDN 镜像均可能有缓存；刚切换正式版后重新检测即可，必要时先刷新 jsDelivr 缓存。
 
 ## 5. 分支与提交约定
 

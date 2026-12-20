@@ -688,6 +688,11 @@ class UpdateServiceTests(unittest.TestCase):
         self.assertTrue(info["feed_configured"])
         self.assertEqual(info["feed_host"], "raw.githubusercontent.com")
         self.assertEqual(info["status"], "ok")
+        candidates = update._feed_candidates()
+        self.assertEqual(candidates[0], PUBLIC_UPDATE_FEED_URL)
+        self.assertGreaterEqual(len(candidates), 2)
+        self.assertTrue(all(item.startswith("https://") for item in candidates))
+        self.assertTrue(any("jsdelivr.net" in item for item in candidates[1:]))
 
         # An operator-provided mirror/staging URL must not be overwritten.
         os.environ[update.UPDATE_FEED_ENV] = "https://mirror.example.invalid/feed.json"
@@ -700,6 +705,33 @@ class UpdateServiceTests(unittest.TestCase):
         self.assertEqual(update._feed_url(), "")
         self.assertFalse(update.update_info()["feed_configured"])
         self.assertEqual(update.check_update()["status"], "unconfigured")
+
+    def test_official_feed_falls_back_to_mirror_when_primary_unavailable(self):
+        apply_public_update_defaults()
+        candidates = update._feed_candidates()
+        self.assertGreaterEqual(len(candidates), 2)
+        primary = candidates[0]
+
+        def fake_fetch(url: str):
+            if url == primary:
+                raise FeedError("连接更新源超时，请检查网络后重试")
+            return valid_feed(latest="9.0.0", minimum_supported_version="0.2.0")
+
+        with mock.patch.object(update, "_fetch_feed", side_effect=fake_fetch):
+            res = update.check_update()
+        self.assertEqual(res["status"], "update_available")
+        self.assertEqual(res["latest_version"], "9.0.0")
+        self.assertEqual(res["feed_host"], update._feed_host(candidates[1]))
+        self.assertTrue(any("备用镜像" in item for item in res["warnings"]))
+
+    def test_custom_feed_does_not_fall_back_to_official_mirror(self):
+        url, handler = self._serve(valid_feed(), status=404)
+        os.environ[update.UPDATE_FEED_ENV] = url
+        self.assertEqual(update._feed_candidates(), [url])
+        res = update.check_update()
+        self.assertEqual(res["status"], "error")
+        self.assertEqual(handler.requests, 1)
+        self.assertEqual(res["warnings"], [])
 
     def test_http_feed_available_required_and_up_to_date(self):
         url, handler = self._serve(valid_feed())

@@ -1,7 +1,7 @@
 ; DeepSpace Windows 安装程序（Inno Setup 6）
 ; 先运行 scripts\build_release.ps1 生成 dist\DeepSpace-portable，再用 ISCC 编译本文件。
 #define MyAppName "DeepSpace"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "DeepSpace"
 #define MyAppExeName "DeepSpace.exe"
 
@@ -21,8 +21,9 @@ PrivilegesRequired=lowest
 OutputDir=..\release
 OutputBaseFilename=DeepSpace-Setup-{#MyAppVersion}
 SetupIconFile=..\assets\favicon.ico
-; 单文件需控制在 GitHub 的 2 GiB 附件上限内；lzma2/ultra64 比 max 更省体积。
-Compression=lzma2/ultra64
+; 单文件需控制在 GitHub 的 2 GiB 附件上限内。
+; lzma2/ultra64 压缩率更高但耗时过长；正常压缩在保持体积低于上限的同时显著缩短发版时间。
+Compression=lzma2/normal
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible

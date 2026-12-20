@@ -17,13 +17,19 @@ import sys
 from pathlib import Path
 
 APP_NAME = "DeepSpace"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 
 # 官方公开仓库里的稳定版更新清单。应用入口在用户未显式设置
 # DEEPSPACE_UPDATE_FEED_URL 时注入它；显式设为空字符串可关闭在线检测，
 # 设置为本机回环地址可用于离线测试或镜像。
 PUBLIC_UPDATE_FEED_URL = (
     "https://raw.githubusercontent.com/htyldnr/deepspace/main/update/stable/feed.json"
+)
+# 官方默认源的只读 CDN 镜像。仅在主源不可达时由更新服务顺序回退，
+# 不覆盖用户显式配置的其他更新源。清单仍经过同一套 HTTPS 与字段校验。
+PUBLIC_UPDATE_FEED_MIRRORS = (
+    "https://fastly.jsdelivr.net/gh/htyldnr/deepspace@main/update/stable/feed.json",
+    "https://cdn.jsdelivr.net/gh/htyldnr/deepspace@main/update/stable/feed.json",
 )
 
 

@@ -20,7 +20,7 @@ import urllib.request
 from datetime import datetime
 from typing import Any
 
-from app.core.config import APP_VERSION
+from app.core.config import APP_VERSION, PUBLIC_UPDATE_FEED_MIRRORS, PUBLIC_UPDATE_FEED_URL
 
 UPDATE_FEED_ENV = "DEEPSPACE_UPDATE_FEED_URL"
 UPDATE_CHANNEL_ENV = "DEEPSPACE_UPDATE_CHANNEL"
@@ -52,6 +52,24 @@ def _channel() -> str:
 
 def _feed_url() -> str:
     return (os.environ.get(UPDATE_FEED_ENV) or "").strip()
+
+
+def _feed_candidates() -> list[str]:
+    """返回本次检测依次尝试的清单地址。
+
+    只有使用官方默认源时才附带 CDN 镜像；管理员或测试显式设置的其他地址
+    必须原样单独使用，避免配置了内网/预发源却悄悄读到线上版本。
+    """
+    url = _feed_url()
+    if not url:
+        return []
+    if url != PUBLIC_UPDATE_FEED_URL:
+        return [url]
+    candidates = [url]
+    for mirror in PUBLIC_UPDATE_FEED_MIRRORS:
+        if mirror and mirror not in candidates:
+            candidates.append(mirror)
+    return candidates
 
 
 def _feed_host(url: str) -> str:
@@ -306,19 +324,30 @@ def check_update() -> dict[str, Any]:
         "feed_host": "",
         "warnings": [],
     }
-    url = _feed_url()
-    if not url:
+    candidates = _feed_candidates()
+    if not candidates:
         base["status"] = "unconfigured"
         base["message"] = "未配置更新源，无法检查更新；请由发布方或管理员设置 DEEPSPACE_UPDATE_FEED_URL。"
         return base
     if channel not in ALLOWED_CHANNELS:
         base["message"] = f"本机更新通道配置无效：{channel!r}（仅支持 stable / beta）"
         return base
-    base["feed_host"] = _feed_host(url)
-    try:
-        feed = validate_feed(_fetch_feed(url), channel)
-    except FeedError as exc:
-        base["message"] = str(exc)
+    base["feed_host"] = _feed_host(candidates[0])
+    errors: list[str] = []
+    feed: dict[str, Any] | None = None
+    for index, candidate in enumerate(candidates):
+        try:
+            feed = validate_feed(_fetch_feed(candidate), channel)
+            base["feed_host"] = _feed_host(candidate)
+            if index > 0:
+                base["warnings"].append("主更新源暂时不可用，本次已通过备用镜像读取更新清单。")
+            break
+        except FeedError as exc:
+            errors.append(str(exc))
+    if feed is None:
+        base["message"] = errors[0] if errors else "更新源不可用"
+        if len(errors) > 1:
+            base["message"] += "；备用更新源也不可用"
         return base
     latest = feed["latest_version"]
     cmp = compare_versions(latest, current)

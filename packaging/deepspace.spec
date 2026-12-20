@@ -69,7 +69,7 @@ a = Analysis(
     runtime_hooks=[],
     # 这些是开发环境里已安装、但桌面端运行时从不导入的大型 ML 包。
     # 它们会被 PyInstaller 的间接分析带进 _internal（实测多出约 440 MiB），
-    # 把 1.0.2 安装包推过 GitHub Release 单附件 2 GiB 上限。
+    # 把安装包推过 GitHub Release 单附件 2 GiB 上限。
     # 口语听辨与语音合成走随包 vendor 的 onnxruntime / sherpa-onnx，不依赖它们。
     excludes=[
         "torch",
