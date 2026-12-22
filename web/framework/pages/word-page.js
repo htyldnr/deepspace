@@ -43,6 +43,7 @@
     spellShort: '中 → 英，逐字母拼写。',
     spellingTarget: '英文',
     wrongHint: '红色下划线处有误，请按 Backspace 修改',
+    spellTooLongHint: '多出了字符：请按 Backspace 删掉右侧红色标出的多余部分',
     searchPlaceholder: '搜索英文、音标或中文…',
     bookLibraryNote: '词书与词条来自本地离线词库（CET-4/6、考研、IELTS、中考词汇）；学习进度保存在本机。',
     wordCardPhonNote: '每个词都有音标 + 点读；英 / 美两套音标与发音，可在词条右上切换「英美 / 仅英 / 仅美」。',
@@ -288,9 +289,12 @@
         return { key: base + (s.revealed ? 'translate-revealed' : 'translate-ask'), text: w, lang: tag };
       }
       if(s.mode === 'spell'){
-        // 中→英：未揭晓时绝不主动读出答案，否则会直接泄露拼写。
-        if(s.revealed) return s.skipped && s._spokeWrong ? null : { key: base + 'spell-' + (s.skipped ? 'skip' : 'ok'), text: w, lang: tag };
+        // 中→英拼写：进入每个词（含自动恢复的当前题）立即读一遍，不等打完字；
+        // 同一题的重绘/输入不重复读，拼错时再读一次作纠错提示。
+        // 答对/跳过后的状态只收口 key，不再延迟补读或在播报中途停声。
+        if(s.revealed) return { key: base + 'spell-done', text: w, lang: tag, silent: true };
         if(s.spellError && !s.composing) return { key: base + 'spell-wrong|' + (s._spellMistakes || 0), text: w, lang: tag };
+        return { key: base + 'spell-prompt', text: w, lang: tag };
       }
     }
     return null;
@@ -304,6 +308,7 @@
     }
     if(spec.key === autoVoiceKey) return;
     autoVoiceKey = spec.key;
+    if(spec.silent) return;
     speak(spec.text, spec.lang);
   }
   function applyTheme(){
@@ -466,6 +471,13 @@
     p.daily = nd;
     p._serverLoaded = true;
   }
+  // 今日任务与复习池是两种缓存。学会/取消学会或答题改变到期时间后，
+  // 必须让旧的「本次复习词 / 随机复习词」失效，否则从详情返回时仍会先画出旧名单。
+  function invalidateReviewCache(p){
+    if(!p || !p.daily) return;
+    p.daily.reviewWords = null;
+    p.daily.randomWords = null;
+  }
   async function loadServerBook(id){
     if(!serverMode) return;
     const [wr, sr, tr] = await Promise.all([
@@ -525,6 +537,9 @@
       if(resp.wrong_times > 0 && (!ok || skipped)) p.wrongAt[w] = today();
     }
     if(resp.fsrs) p.fsrs[w] = resp.fsrs;
+    if(typeof resp.learned === 'boolean' || typeof resp.wrong_times === 'number' || resp.fsrs){
+      invalidateReviewCache(p);
+    }
     if(resp.daily) applyDailyFromServer(id, resp.daily);
     save();
   }
@@ -666,11 +681,28 @@
   function activePhonMode(){ const m = prefPhon(); return phonModes().includes(m) ? m : phonModes()[0]; }
   function variantShown(v){ const m = activePhonMode(); return m === 'both' || m === v.key || (m === 'reading' && v.key === 'reading'); }
   function phonValue(o, v){ return o[v.key] || ''; }
+  function phonLabel(v){ return LANG.phonetics.variantLabels ? (LANG.phonetics.variantLabels[v.key] || v.short) : v.short; }
+  // 短语、缩略词等没有人工校订音标时，语音合成仍可正常点读。
+  // 不伪造 IPA，也不把“缺少音标”误写成“不能发音”。
+  function phonPairHTMLForText(text, o){
+    let h = '';
+    phonVariants().forEach(v => {
+      if(!variantShown(v)) return;
+      const val = phonValue(o, v);
+      if(val){
+        h += '<button class="ph" data-act="speak" data-text="'+esc(text)+'" data-lang="'+esc(v.tag)+'">'+phonTag(v)+esc(val)+'<span class="spk">'+SPK+'</span></button>';
+      } else {
+        h += '<button class="ph ph--voice" data-act="speak" data-text="'+esc(text)+'" data-lang="'+esc(v.tag)+'" aria-label="'+esc(phonLabel(v))+'朗读 '+esc(text)+'">'+phonTag(v)+'<span class="ph__voice">朗读</span><span class="spk">'+SPK+'</span></button>';
+      }
+    });
+    return h;
+  }
   function phonBtn(id, w){
     const o = wordOf(id, w);
     const v = phonVariants().find(x => variantShown(x)) || phonVariants()[0];
     if(!v) return '';
-    return '<button class="phon" data-act="speak" data-text="'+esc(o.w)+'" data-lang="'+esc(v.tag)+'">'+esc(phonValue(o, v))+' <span class="spk">'+SPK+'</span></button>';
+    const val = phonValue(o, v);
+    return '<button class="phon'+(val ? '' : ' phon--voice')+'" data-act="speak" data-text="'+esc(o.w)+'" data-lang="'+esc(v.tag)+'">'+(val ? esc(val) : '<span class="ph__voice">点读</span>')+' <span class="spk">'+SPK+'</span></button>';
   }
   function speakBtn(text, lang){
     return '<button class="speak" data-act="speak" data-text="'+esc(text)+'" data-lang="'+esc(lang || LANG.speech.defaultTag)+'" aria-label="播放发音">'+SPK+'</button>';
@@ -678,13 +710,7 @@
   function phonTag(v){ return '<span class="ph__tag">'+esc(LANG.phonetics.variantLabels ? (LANG.phonetics.variantLabels[v.key] || v.short) : v.short)+'</span>'; }
   function phonPairHTML(id, w){
     const o = wordOf(id, w);
-    let h = '';
-    phonVariants().forEach(v => {
-      if(!variantShown(v)) return;
-      const val = phonValue(o, v) || (LANG.phonetics.missingLabel || '未收录');
-      h += '<button class="ph" data-act="speak" data-text="'+esc(o.w)+'" data-lang="'+esc(v.tag)+'">'+phonTag(v)+esc(val)+'<span class="spk">'+SPK+'</span></button>';
-    });
-    return h;
+    return phonPairHTMLForText(o.w, o);
   }
   function phonSeg(){
     if(phonModes().length < 2) return '';
@@ -717,20 +743,92 @@
     if(kind === 'pending' || /规则未覆盖|活用：未收录/.test(note)) return '';
     return '';
   }
-  function formsBlockHTML(forms, title){
+  // 词形匹配：只把单个词形值（以及所点原文）规范化后做全等比较，
+  // 忽略大小写、Unicode 组合与直/弯撇号；不做子串匹配，也不比较整行文本。
+  function normFormValue(s){
+    return String(s == null ? '' : s).normalize('NFC')
+      .replace(/[\u2018\u2019\u02bc\uff07`\u00b4]/g, "'")
+      .trim().toLowerCase();
+  }
+  function formHits(forms, clicked){
+    const key = normFormValue(clicked);
+    if(!key || !forms || typeof forms !== 'object') return [];
+    // 原形本身不属于词形变化项；词库给出 forms.base 时优先据此排除（同形异读也不高亮）。
+    if(forms.base && normFormValue(forms.base) === key) return [];
+    return formEntries(forms).filter(([, val]) => normFormValue(val) === key).map(([label]) => label);
+  }
+  function formsBlockHTML(forms, title, clicked){
     const entries = formEntries(forms);
     if(!entries.length) return '';
+    const hits = formHits(forms, clicked);
     let h = '<div class="wpop__sec" data-forms-block><div class="sec__t">' + (title || '词形变化') + '</div><div class="wforms">';
-    entries.forEach(([label, val]) => { h += '<span class="wf"><i>' + esc(label) + '</i><b>' + esc(val) + '</b></span>'; });
+    entries.forEach(([label, val]) => {
+      const hit = hits.indexOf(label) >= 0;
+      h += '<span class="wf' + (hit ? ' wf--hit' : '') + '"><i>' + esc(label) + '</i><b>' + esc(val) + '</b></span>';
+    });
     return h + '</div></div>';
   }
   function generatedForms(word){ return LANG.forms.generated(word); }
   function wordVariants(headword, forms){ return LANG.tokens.variants(headword, forms); }
   function wordTokens(text, headword, extraForms){
-    return LANG.tokens.tokenize(text, headword, extraForms).map(seg => {
-      if(!seg.word) return esc(seg.text);
-      return '<span class="w-tok' + (seg.matched ? ' w-tok--hl' : '') + '" data-act="lookup-word" data-w="' + esc(seg.text) + '">' + esc(seg.text) + '</span>';
-    }).join('');
+    const phraseHead = String(headword || '').trim();
+    const phraseVariants = (/\s/.test(phraseHead) && typeof LANG.tokens.phraseForms === 'function')
+      ? LANG.tokens.phraseForms(phraseHead, extraForms)
+      : [];
+    const segs = LANG.tokens.tokenize(text, headword, extraForms);
+    if(!phraseVariants.length){
+      return segs.map(seg => {
+        if(!seg.word) return esc(seg.text);
+        return '<span class="w-tok' + (seg.matched ? ' w-tok--hl' : '') + '" data-act="lookup-word" data-w="' + esc(seg.text) + '">' + esc(seg.text) + '</span>';
+      }).join('');
+    }
+    // 词组按连续词元整段着色（如 break down / broke down），不把孤立的
+    // break 或 down 当成命中；点击仍查整条词组。
+    const phraseKey = typeof LANG.tokens.phraseKey === 'function'
+      ? LANG.tokens.phraseKey
+      : (text => String(text || '').trim().toLowerCase().replace(/\s+/g, ' '));
+    const byParts = new Map();
+    phraseVariants.forEach(value => {
+      const key = phraseKey(value);
+      const count = key.split(' ').filter(Boolean).length;
+      if(count < 2) return;
+      if(!byParts.has(count)) byParts.set(count, new Set());
+      byParts.get(count).add(key);
+    });
+    const maxParts = Math.max(0, ...byParts.keys());
+    if(!maxParts){
+      return segs.map(seg => {
+        if(!seg.word) return esc(seg.text);
+        return '<span class="w-tok' + (seg.matched ? ' w-tok--hl' : '') + '" data-act="lookup-word" data-w="' + esc(seg.text) + '">' + esc(seg.text) + '</span>';
+      }).join('');
+    }
+    let out = '', i = 0;
+    while(i < segs.length){
+      if(segs[i].word){
+        const wordIdx = [];
+        for(let j = i; j < segs.length && wordIdx.length < maxParts; j++){
+          if(segs[j].word) wordIdx.push(j);
+          else if(!/^[\s'’\-\u2010-\u2015]+$/.test(segs[j].text)) break;
+        }
+        let hitParts = 0;
+        for(let n = Math.min(wordIdx.length, maxParts); n >= 2; n--){
+          const key = wordIdx.slice(0, n).map(j => phraseKey(segs[j].text)).join(' ');
+          if(byParts.get(n) && byParts.get(n).has(key)){ hitParts = n; break; }
+        }
+        if(hitParts){
+          const last = wordIdx[hitParts - 1];
+          const raw = segs.slice(wordIdx[0], last + 1).map(seg => seg.text).join('');
+          out += '<span class="w-tok w-tok--hl" data-act="lookup-word" data-w="' + esc(phraseHead) + '">' + esc(raw) + '</span>';
+          i = last + 1;
+          continue;
+        }
+      }
+      const seg = segs[i];
+      if(!seg.word){ out += esc(seg.text); i++; continue; }
+      out += '<span class="w-tok' + (seg.matched ? ' w-tok--hl' : '') + '" data-act="lookup-word" data-w="' + esc(seg.text) + '">' + esc(seg.text) + '</span>';
+      i++;
+    }
+    return out;
   }
   function synTokensHTML(text){
     return String(text || '').split(/\s*\/\s*/).filter(Boolean).map(t =>
@@ -750,11 +848,12 @@
     const phTitle = TXT.phrasesTitle || '短语';
     const means = (o.extra && o.extra.means) || [[POS_CN[o.pos] || TXT.posShort || '待补', o.m]];
     const learned = !!p.learned[w];
+    const level = String(o.lv || '').trim();
     let h = '<article class="wcard" data-card-word="'+esc(w)+'" style="--pos:'+(POS_COLOR[o.pos]||'var(--brand)')+'">';
     h += '<div class="wcard__top">'+
-      '<span class="vchip on">'+esc(o.lv)+'</span>'+
-      '<span class="vchip">'+esc(bookOf(id).name)+'</span>'+
-      '<span class="vchip">'+esc(POS_CN[o.pos]||TXT.posMissing)+'</span>'+
+      (level ? '<span class="vchip on">'+esc(level)+'</span>' : '')+
+      '<span class="vchip vchip--book">'+esc(bookOf(id).name)+'</span>'+
+      '<span class="vchip vchip--pos" style="--pos:'+(POS_COLOR[o.pos]||'var(--brand)')+'">'+esc(POS_CN[o.pos]||TXT.posMissing)+'</span>'+
       '<span class="wcard__sp"></span>'+
       (opts.actions === false ? '' : '<button class="btn btn--line btn--sm" data-act="toggle-learn" data-w="'+esc(w)+'">'+(learned ? '✓ 已学（点击取消）' : '记作已学')+'</button>')+
       '</div>';
@@ -776,7 +875,7 @@
     }
     if(ex.length){
       h += '<div class="sec"><div class="sec__t">例句</div>';
-      ex.forEach(e => { h += '<div class="ex"><div class="ex__n"><div class="ex__en" data-tok-src="'+esc(e[0])+'" data-tok-head="'+esc(o.w)+'">'+wordTokens(e[0], o.w)+'</div><div class="ex__c">'+esc(e[1] || TXT.translationMissing || '翻译：未收录（待补）')+'</div></div>'+speakBtn(e[0], LANG.speech.sentenceTag || LANG.speech.defaultTag)+'</div>'; });
+      ex.forEach(e => { const sub = e[1] || (e[2] ? ('英文释义：' + e[2]) : (TXT.translationMissing || '翻译：未收录（待补）')); h += '<div class="ex"><div class="ex__n"><div class="ex__en" data-tok-src="'+esc(e[0])+'" data-tok-head="'+esc(o.w)+'">'+wordTokens(e[0], o.w)+'</div><div class="ex__c">'+esc(sub)+'</div></div>'+speakBtn(e[0], LANG.speech.sentenceTag || LANG.speech.defaultTag)+'</div>'; });
       h += '</div>';
     } else if(TXT.explicitMissing) h += '<div class="sec"><div class="sec__t">例句</div><div class="syn">'+esc(TXT.missingEx)+'</div></div>';
     if(ph.length){
@@ -785,12 +884,12 @@
       h += '</div>';
     }
     if(syn.length){
-      h += '<div class="sec"><div class="sec__t">'+esc(LANG.labels.synonyms || '近义词')+'</div>';
-      syn.forEach(x => { h += '<div class="syn"><b>'+esc(x[0])+'</b>'+esc(x[1])+'<br><span class="wsyn" style="margin-left:36px">'+synTokensHTML(x[2])+'</span></div>'; });
+      h += '<div class="sec"><div class="sec__t">'+esc(o.pos === 'phrase' && syn.some(x => /^[A-Za-z]/.test(String(x[1] || ''))) ? '英文释义 / 近义词' : (LANG.labels.synonyms || '近义词'))+'</div>';
+      syn.forEach(x => { h += '<div class="syn"><b>'+esc(x[0])+'</b>'+esc(x[1])+(x[2] ? '<br><span class="wsyn" style="margin-left:36px">'+synTokensHTML(x[2])+'</span>' : '')+'</div>'; });
       h += '</div>';
     }
     if(!ex.length && !ph.length && !syn.length){
-      if(!TXT.explicitMissing) h += '<div class="sec"><div class="sec__t">扩展</div><div class="syn">'+esc(TXT.missingExt)+'</div></div>';
+      if(!TXT.explicitMissing) h += '<div class="sec"><div class="sec__t">扩展</div><div class="syn">'+esc(o.pos === 'phrase' ? '该词组暂未收录拓展词条，可点上方「朗读」听发音。' : TXT.missingExt)+'</div></div>';
     }
     h += '</article>';
     return h;
@@ -800,12 +899,42 @@
   const wordLookupCache = new Map();
   let wordPopOpen = false;
   let wordPopToken = 0;
+  /* 已点词的持续高亮（只在浮层打开期间存在）：
+     - selectedTok：当前带 .w-tok--sel 的词元节点，同一时间至多一个；
+     - popSelectedKey：所点词元位于浮层内时，重绘会销毁锚点，故记下其规范化原文，
+       等新浮层渲染后再定位；主页面词元的选中类不依赖 :hover，触屏轻点后也能保持。 */
+  let selectedTok = null;
+  let popSelectedKey = '';
+  function clearSelectedTok(){
+    if(selectedTok && selectedTok.classList) selectedTok.classList.remove('w-tok--sel');
+    if(selectedTok && selectedTok.removeAttribute) selectedTok.removeAttribute('aria-current');
+    selectedTok = null;
+  }
+  function markSelectedTok(el){
+    clearSelectedTok();
+    if(!el || !el.classList) return;
+    selectedTok = el;
+    el.classList.add('w-tok--sel');
+    if(el.setAttribute) el.setAttribute('aria-current', 'true');
+  }
+  function applyWordPopSelection(el){
+    if(!popSelectedKey || !el || !el.querySelectorAll) return;
+    const key = popSelectedKey;
+    const hit = Array.prototype.slice.call(el.querySelectorAll('.w-tok[data-w]'))
+      .find(t => normFormValue(t.dataset && t.dataset.w) === key);
+    if(hit) markSelectedTok(hit); else clearSelectedTok();
+  }
   function closeWordPop(){
+    clearSelectedTok();
+    popSelectedKey = '';
     const el = $('#wordPop');
     if(!el) return;
     el.hidden = true; el.innerHTML = '';
     wordPopOpen = false;
     wordPopToken++;
+  }
+  function isWordPopScroll(target){
+    return !!(target && typeof target.closest === 'function' && target.closest('#wordPop'));
   }
   function lookupLocalWord(raw){
     const q = String(raw || '').trim().toLowerCase();
@@ -867,17 +996,14 @@
   function wordPopHTML(d, clicked){
     const w = d.word || '';
     const fvs = formValues(d.forms);
+    const clickedKey = normFormValue(clicked);
+    const fromBase = !clickedKey || clickedKey === normFormValue(w);
     let h = '<button class="iconbtn wpop__x" data-act="wordpop-close" aria-label="关闭">✕</button>';
     h += '<div class="wpop__w">' + esc(w) + '</div>';
-    if(clicked && String(clicked).toLowerCase() !== w.toLowerCase()){
+    if(clicked && !fromBase){
       h += '<div class="wpop__from">' + esc(clicked) + ' → 原形 ' + esc(w) + '</div>';
     }
-    let phs = '';
-    phonVariants().forEach(v => {
-      if(!variantShown(v)) return;
-      const val = d[v.key] || '';
-      if(val) phs += '<button class="ph" data-act="speak" data-text="'+esc(w)+'" data-lang="'+esc(v.tag)+'">'+phonTag(v)+esc(val)+'<span class="spk">'+SPK+'</span></button>';
-    });
+    let phs = phonPairHTMLForText(w, d);
     if(!phs) phs = speakBtn(w, LANG.speech.defaultTag);
     if(d.kana) phs += '<span class="ph ph--static" title="假名读音（EDRDG JMdict）">假名 ' + esc(d.kana) + '</span>';
     h += '<div class="wpop__phon">' + phs + '</div>';
@@ -886,7 +1012,7 @@
     if(means.length) means.slice(0,4).forEach(m => { h += '<div class="mean"><span class="mean__pos">'+esc(m[0])+'</span><span class="mean__txt">'+esc(m[1])+'</span></div>'; });
     else h += '<div class="wpop__empty">'+esc(TXT.missingMeaning)+'</div>';
     h += '</div>';
-    h += formsBlockHTML(d.forms);
+    h += formsBlockHTML(d.forms, null, fromBase ? '' : clicked);
     if(d.formsNote && !formEntries(d.forms).length){
       const hint = formsHint(d);
       if(hint) h += '<div class="wpop__sec"><div class="sec__t">'+esc(LANG.labels.formsTitle || '活用')+'</div><div class="wpop__empty">'+esc(hint)+'</div></div>';
@@ -943,6 +1069,7 @@
     el.innerHTML = wordPopHTML(d, clicked);
     el.hidden = false;
     wordPopOpen = true;
+    applyWordPopSelection(el);
     placeWordPop(el, anchor);
   }
   function openWordPop(raw, anchor){
@@ -951,14 +1078,26 @@
     const el = $('#wordPop'); if(!el) return;
     const token = ++wordPopToken;
     const key = word.toLowerCase();
+    // 同一时间只选中一个词元；在浮层内再点新词时旧内容马上被替换，选中态等新内容渲染后恢复。
+    const fromPop = !!(anchor.closest && anchor.closest('#wordPop'));
+    let posAnchor = anchor;
+    if(fromPop){
+      const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+      if(r) posAnchor = { getBoundingClientRect: function(){ return r; } };
+      clearSelectedTok();
+      popSelectedKey = normFormValue(word);
+    } else {
+      popSelectedKey = '';
+      markSelectedTok(anchor);
+    }
     el.style.left = '0px'; el.style.top = '0px';
     el.innerHTML = '<div class="wpop__loading">查询中…</div>';
     el.hidden = false;
     wordPopOpen = true;
-    placeWordPop(el, anchor);
+    placeWordPop(el, posAnchor);
     const done = data => {
       if(token !== wordPopToken) return;
-      renderWordPop(data, anchor, word);
+      renderWordPop(data, posAnchor, word);
     };
     const cached = wordLookupCache.get(key);
     if(cached){ done(cached); return; }
@@ -988,6 +1127,17 @@
       const u = new URL(window.location.href);
       if(id) u.searchParams.set('book', id); else u.searchParams.delete('book');
       window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }catch(e){}
+  }
+  function hasUnifiedCourse(id){
+    const C = window.DSLearningCourse;
+    return !!(C && id && C.list(LANG.code).some(c => c.books && c.books.word === id));
+  }
+  function syncShellBook(id){
+    if(hasUnifiedCourse(id)) return;
+    try{
+      const shell = window.parent && window.parent !== window && window.parent.DSLangShell;
+      if(shell && typeof shell.noteBook === 'function') shell.noteBook(LANG.code, 'word', id);
     }catch(e){}
   }
   function routeUnifiedCourse(id){
@@ -1029,6 +1179,8 @@
       save(); render({ steady: true });
       syncBookQuery(store.book);
       if(window.DSLanguageSwitch && window.DSLanguageSwitch.refreshEntry) window.DSLanguageSwitch.refreshEntry();
+      // 常用词组是补充词书，不属于共享课程目录；让父壳记住它，避免沿用旧课程地址。
+      syncShellBook(store.book);
     } else {
       if(!RAW[id]) await ensureBookData(id);
       if(store.book !== id){
@@ -1052,6 +1204,17 @@
     const app = $('#app');
     if(wordPopOpen) closeWordPop();
     const content = $('#content');
+    // 单词页的练习侧栏/学习侧栏与横向分组条都是独立滚动容器；
+    // steady 重绘只换内容，必须同时还原这些容器，不能只记最外层 #content。
+    const innerScroll = {};
+    if(opts.steady){
+      ['pside', 'study-side'].forEach(cls => {
+        const el = $('.' + cls, content);
+        if(el) innerScroll[cls] = el.scrollTop;
+      });
+      const tabs = $('#wlTabs', content);
+      if(tabs) innerScroll.wlTabs = tabs.scrollLeft;
+    }
     // steady: 原地刷新当前页，保留当前位置。
     // restoreScroll: 返回上一页，恢复离开该页时记录的位置。
     const restoreScroll = typeof opts.restoreScroll === 'number' ? opts.restoreScroll : null;
@@ -1083,6 +1246,14 @@
     // 否则浏览器会把过早设置的 scrollTop 截断为 0（切教材又闪回顶部）。
     content.scrollTop = keepScroll;
     if(EXPERIENCE.theme) EXPERIENCE.hydrateIcons(content);
+    if(opts.steady){
+      ['pside', 'study-side'].forEach(cls => {
+        const el = $('.' + cls, content);
+        if(el && typeof innerScroll[cls] === 'number') el.scrollTop = innerScroll[cls];
+      });
+      const tabs = $('#wlTabs', content);
+      if(tabs && typeof innerScroll.wlTabs === 'number') tabs.scrollLeft = innerScroll.wlTabs;
+    }
   }
   function crumbHTML(){
     const b = bookOf(store.book).name;
@@ -1148,7 +1319,7 @@
           if(res && res.ok && res.data){
             const pp = store.books[bid];
             if(pp && pp.daily) pp.daily.reviewWords = (res.data.words || []).slice();
-            if(store.view === 'review' && store.book === bid) render();
+            if(store.view === 'review' && store.book === bid) render({ steady: true });
           }
         });
       } else if(view === 'random'){
@@ -1156,7 +1327,7 @@
           if(res && res.ok && res.data){
             const pp = store.books[bid];
             if(pp && pp.daily) pp.daily.randomWords = (res.data.words || []).slice();
-            if(store.view === 'random' && store.book === bid) render();
+            if(store.view === 'random' && store.book === bid) render({ steady: true });
           }
         });
       }
@@ -1206,10 +1377,11 @@
   function viewWordlist(){
     const id = store.book, p = getProg(id), list = allWords(id);
     const totalL = list.filter(x => p.learned[x.w]).length;
+    const hasPhrasebook = id !== 'phrases' && BOOKS.some(b => b.id === 'phrases');
     return '<div class="page">'+
       '<div class="pagehead"><div><h2>总词表 <span class="cap">TOTAL LIST</span></h2>'+
       '<p class="sub">'+esc(bookOf(id).name)+' · '+list.length+' / '+bookOf(id).total+' 词 · 按词书顺序学</p></div>'+
-      '<div class="head-actions"><span class="chip">已学 '+totalL+' / '+list.length+'</span></div></div>'+
+      '<div class="head-actions">'+(hasPhrasebook?'<button class="btn btn--sm" data-act="open-phrasebook" type="button">常用词组 →</button>':'')+'<span class="chip">已学 '+totalL+' / '+list.length+'</span></div></div>'+
       '<div class="panel">'+
         '<div class="panel__bar"><div class="panel__title">词表</div><div class="head-actions">'+
         '<button class="btn btn--sm" data-nav="today">今日学习</button>'+
@@ -1276,7 +1448,14 @@
       arr = arr.slice(from, to);
     }
     if(meta) meta.textContent = arr.length + ' 词 · 已学 ' + all.filter(x => p.learned[x.w]).length;
-    if(!arr.length){ body.innerHTML = '<div class="empty"><b>没有匹配的词</b>换一个关键词，或在 ⚙ 里把“显示”改成“全部”。</div>'; return; }
+    if(!arr.length){
+      const q = (store.ui.search || '').trim();
+      const canTryPhrases = q && id !== 'phrases' && BOOKS.some(b => b.id === 'phrases');
+      body.innerHTML = '<div class="empty"><b>没有匹配的词</b>换一个关键词，或在 ⚙ 里把“显示”改成“全部”。'+
+        (canTryPhrases ? '<div style="margin-top:12px"><button class="btn btn--sm" data-act="open-phrasebook" type="button">去“常用词组”里查找 “'+esc(q)+'” →</button></div>' : '')+
+        '</div>';
+      return;
+    }
     const two = store.ui.layout === 'two';
     const groups = new Map();
     arr.forEach((x, pos) => {
@@ -1327,28 +1506,165 @@
   }
 
   /* ---------- 已学词 ---------- */
+  function poolUi(key, fallback){
+    const v = store.ui ? store.ui[key] : undefined;
+    return (v === undefined || v === null || v === '') ? fallback : v;
+  }
+  function poolSearchText(v){
+    return String(v == null ? '' : v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+  function poolTypeOf(o){
+    const pos = String(o && o.pos || '').toLowerCase();
+    if(pos === 'phrase' || pos === 'phr') return 'phrase';
+    if(pos === 'abbr' || pos === 'abbrev') return 'abbr';
+    return 'word';
+  }
+  // 已学词表：默认沿用词书原始顺序，再按筛选条件过滤和用户选择的排序展示。
+  // 返回条目保留 idx（原词书位置），供默认排序和详情定位复用。
+  function poolFiltered(){
+    const id = store.book, p = getProg(id);
+    const q = poolSearchText(poolUi('poolSearch', '').trim());
+    const time = poolUi('poolTime', 'all');
+    const type = poolUi('poolType', 'all');
+    const wrongMode = poolUi('poolWrong', 'all');
+    const now = today(), d7 = dayShift(now, -6), d30 = dayShift(now, -29);
+    let arr = allWords(id).map((o, idx) => ({ o, idx })).filter(x => !!p.learned[x.o.w]);
+    if(q){
+      arr = arr.filter(x => {
+        const o = x.o;
+        return poolSearchText([o.w, o.m, o.uk, o.us].join(' ')).includes(q);
+      });
+    }
+    if(time !== 'all'){
+      arr = arr.filter(x => {
+        const d = p.learnedAt[x.o.w] || '';
+        if(time === 'today') return d === now;
+        if(time === '7') return !!d && d >= d7;
+        if(time === '30') return !!d && d >= d30;
+        return true;
+      });
+    }
+    if(type !== 'all') arr = arr.filter(x => poolTypeOf(x.o) === type);
+    if(wrongMode !== 'all'){
+      arr = arr.filter(x => {
+        const wrong = (p.wrong[x.o.w] || 0) > 0;
+        return wrongMode === 'wrong' ? wrong : !wrong;
+      });
+    }
+    const sort = poolUi('poolSort', 'book');
+    if(sort === 'alpha'){
+      arr.sort((a,b) => a.o.w.localeCompare(b.o.w, undefined, { sensitivity: 'base' }) || a.idx - b.idx);
+    } else if(sort === 'recent'){
+      arr.sort((a,b) => (p.learnedAt[b.o.w] || '').localeCompare(p.learnedAt[a.o.w] || '') || a.idx - b.idx);
+    } else if(sort === 'oldest'){
+      arr.sort((a,b) => (p.learnedAt[a.o.w] || '9999-12-31').localeCompare(p.learnedAt[b.o.w] || '9999-12-31') || a.idx - b.idx);
+    } else {
+      arr.sort((a,b) => a.idx - b.idx);
+    }
+    return arr;
+  }
+  function poolFilteredCount(){ return poolFiltered().length; }
+  function poolSortLabel(){
+    const map = { book:'词书顺序', alpha:'首字母', recent:'最近学会', oldest:'最早学会' };
+    return '排序：' + (map[poolUi('poolSort', 'book')] || map.book) + ' · 每组 ' + wlGroups() + ' 词';
+  }
+  function poolBigCount(count){
+    const gs = wlGroups(), bs = Math.max(1, Number(store.ui.bigGroups) || 10);
+    return Math.ceil(Math.max(0, Number(count) || 0) / (gs * bs));
+  }
+  function poolActiveTab(count){
+    const n = poolBigCount(count), tab = Math.max(0, Number(store.ui.poolTab) || 0);
+    return (n && tab >= 1 && tab <= n) ? tab : 0;
+  }
+  function poolTabsHTML(count){
+    const bigCount = poolBigCount(count), tab = poolActiveTab(count);
+    let h = '<button class="tab" data-act="pool-tab" data-tab="0" role="tab" aria-selected="'+(tab===0)+'">全部已学</button>';
+    for(let i = 0; i < bigCount; i++) h += '<button class="tab" data-act="pool-tab" data-tab="'+(i+1)+'" role="tab" aria-selected="'+(tab===i+1)+'">第 '+(i+1)+' 大组</button>';
+    return h;
+  }
+  function poolBodyHTML(){
+    const id = store.book, p = getProg(id), arr = poolFiltered();
+    const gs = wlGroups(), bs = Math.max(1, Number(store.ui.bigGroups) || 10), perPage = gs * bs;
+    const tab = poolActiveTab(arr.length);
+    store.ui.poolTab = tab;
+    let shown = arr;
+    if(tab > 0) shown = arr.slice((tab-1)*perPage, tab*perPage);
+    if(!shown.length) return '';
+    const groups = new Map();
+    shown.forEach((x, pos) => {
+      const gi = Math.floor(pos / gs) + 1;
+      if(!groups.has(gi)) groups.set(gi, []);
+      groups.get(gi).push({ x, pos });
+    });
+    let h = '';
+    Array.from(groups.entries()).sort((a,b) => a[0]-b[0]).forEach(([gi, rows]) => {
+      const from = (gi-1)*gs + 1, to = Math.min(gi*gs, shown.length);
+      h += '<div class="wgroup"><div class="group">第 '+gi+' 组 · '+from+'–'+to+'</div>';
+      rows.forEach(r => {
+        const o = r.x.o, wrongN = p.wrong[o.w] || 0;
+        h += '<div class="wrow wrow--pool" role="button" tabindex="0" data-act="open-detail" data-w="'+esc(o.w)+'" data-from="pool">'+
+          '<span class="wrow__idx">'+pad2(r.pos+1)+'</span>'+
+          '<span class="wrow__main"><b>'+esc(o.w)+'</b>'+phonBtn(id, o.w)+'</span>'+
+          posCellHTML(o)+
+          '<span class="wrow__mean">'+esc(o.m)+'</span>'+
+          '<span class="wrow__state '+(wrongN>0?'st--wrong':'st--none')+'">'+esc(p.learnedAt[o.w]||'—')+' · 错 '+wrongN+'</span>'+
+          '</div>';
+      });
+      h += '</div>';
+    });
+    return h;
+  }
+  function poolRenderBody(){
+    const id = store.book, p = getProg(id), body = $('#poolBody'), meta = $('#poolMeta');
+    if(!body) return;
+    const total = allWords(id).filter(x => p.learned[x.w]).length;
+    const arr = poolFiltered(), shown = poolBodyHTML();
+    if(meta){
+      const count = arr.length === total ? total + ' 词 · 已学 ' + total : '筛选后 ' + arr.length + ' / ' + total + ' 词';
+      meta.innerHTML = '<span>'+esc(count)+'</span><span>'+esc(poolSortLabel())+'</span>';
+    }
+    body.className = 'wbody';
+    if(shown){ body.innerHTML = shown; return; }
+    if(!total){
+      body.innerHTML = '<div class="empty"><b>还没有已学的词</b>做完今日学习（翻译 + 拼写都答对）就会自动进来；也可以在学习页点「记作已学」。</div>';
+    } else {
+      body.innerHTML = '<div class="empty"><b>没有符合条件的已学词</b>可以换个关键词，或清空搜索和筛选再看全部已学词。<div style="margin-top:12px"><button class="btn btn--sm" data-act="pool-reset" type="button">清空搜索与筛选</button></div></div>';
+    }
+  }
+  function poolRefresh(resetTab){
+    if(resetTab) store.ui.poolTab = 0;
+    save();
+    const tabs = $('#poolTabs');
+    if(tabs){
+      const sl = tabs.scrollLeft;
+      tabs.innerHTML = poolTabsHTML(poolFilteredCount());
+      tabs.scrollLeft = sl;
+    }
+    poolRenderBody();
+  }
   function viewPool(){
     const id = store.book, p = getProg(id), list = allWords(id);
     const learned = list.filter(x => p.learned[x.w]);
     const recent7 = learned.filter(x => p.learnedAt[x.w] && p.learnedAt[x.w] >= dayShift(today(), -6)).length;
     const wrongN = learned.filter(x => (p.wrong[x.w] || 0) > 0).length;
-    let rows = '';
-    learned.slice().sort((a,b) => (p.learnedAt[b.w]||'').localeCompare(p.learnedAt[a.w]||'')).forEach(o => {
-      const st = stateOf(p, o.w);
-      rows += '<div class="wrow" role="button" tabindex="0" data-act="open-detail" data-w="'+esc(o.w)+'" data-from="pool">'+
-        '<span class="wrow__idx"></span>'+
-        '<span class="wrow__main"><b>'+esc(o.w)+'</b>'+phonBtn(id, o.w)+'</span>'+
-        posCellHTML(o)+
-        '<span class="wrow__mean">'+esc(o.m)+'</span>'+
-        '<span class="wrow__state st--none">'+(p.learnedAt[o.w]||'')+' · 错 '+(p.wrong[o.w]||0)+'</span>'+
-        '</div>';
-    });
+    const opt = (val, cur, label) => '<option value="'+val+'"'+(cur===val?' selected':'')+'>'+label+'</option>';
+    const sort = poolUi('poolSort', 'book'), time = poolUi('poolTime', 'all'), type = poolUi('poolType', 'all'), wrong = poolUi('poolWrong', 'all');
     return '<div class="page">'+
       '<div class="pagehead"><div><h2>已学词 <span class="cap">LEARNED WORDS</span></h2><p class="sub">'+esc(bookOf(id).name)+' · 已经记下的词都在这里，可随时点开复习或点 '+SPK+' 听发音</p></div>'+
       '<div class="head-actions"><button class="btn btn--sm" data-nav="review">去复习</button></div></div>'+
       '<div class="statrow"><div class="stat"><b>'+learned.length+'</b><span>已学</span></div><div class="stat"><b>'+recent7+'</b><span>近七天学过</span></div><div class="stat"><b>'+wrongN+'</b><span>曾答错</span></div><div class="stat"><b>'+(list.length-learned.length)+'</b><span>还没学</span></div></div>'+
-      '<div class="panel"><div class="panel__bar"><div class="panel__title">词条 <span class="cnt">'+learned.length+' 词</span></div></div>'+
-      (learned.length ? '<div class="wbody">'+rows+'</div>' : '<div class="empty"><b>还没有已学的词</b>做完今日学习（翻译 + 拼写都答对）就会自动进来；也可以在学习页点「记作已学」。</div>')+
+      '<div class="panel"><div class="panel__bar"><div class="panel__title">已学词表 <span class="cnt">按大组、小组分开查看</span></div></div>'+
+      '<div class="tabs" id="poolTabs">'+poolTabsHTML(poolFilteredCount())+'</div>'+
+      '<div class="wtools"><label class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'+
+      '<input id="poolSearch" type="search" placeholder="搜索已学词的英文、音标或中文…" aria-label="搜索已学词" value="'+esc(poolUi('poolSearch', ''))+'"></label></div>'+
+      '<div class="pfilters" aria-label="已学词筛选与排序">'+
+        '<label class="pfilter">排序<select id="poolSort">'+opt('book',sort,'词书顺序')+opt('alpha',sort,'首字母 A–Z')+opt('recent',sort,'最近学会')+opt('oldest',sort,'最早学会')+'</select></label>'+
+        '<label class="pfilter">时间<select id="poolTime">'+opt('all',time,'全部时间')+opt('today',time,'今天')+opt('7',time,'近 7 天')+opt('30',time,'近 30 天')+'</select></label>'+
+        '<label class="pfilter">类型<select id="poolType">'+opt('all',type,'全部类型')+opt('word',type,'单词')+opt('phrase',type,'词组')+opt('abbr',type,'缩写')+'</select></label>'+
+        '<label class="pfilter">错题<select id="poolWrong">'+opt('all',wrong,'全部')+opt('wrong',wrong,'曾答错')+opt('clean',wrong,'没有答错')+'</select></label>'+
+      '</div>'+
+      '<div class="wmeta" id="poolMeta"></div>'+
+      '<div id="poolBody" class="wbody"></div>'+
       '</div></div>';
   }
 
@@ -1358,8 +1674,8 @@
     if(!w) return '<div class="empty">没有选中的词</div>';
     const o = wordOf(id, w), ex = (o.extra && o.extra.ex) || [], ph = (o.extra && o.extra.ph) || [], syn = (o.extra && o.extra.syn) || [];
     const hasPhon = phonVariants().some(v => variantShown(v) && phonValue(o, v));
-    const caps = ['单词'];
-    if(hasPhon) caps.push('读音');
+    const caps = [o.pos === 'phrase' ? '词组' : (o.pos === 'abbr' ? '缩写' : '单词')];
+    caps.push(hasPhon ? '读音' : '点读');
     caps.push('释义');
     if(ex.length) caps.push('例句');
     if(ph.length) caps.push(TXT.phrasesTitle || '短语');
@@ -1460,7 +1776,7 @@
           api('POST', '/api/word-module/books/' + encodeURIComponent(bid) + '/today/view', { word: w }).then(res => {
             if(res && res.ok && res.data){
               applyDailyFromServer(bid, res.data);
-              if(store.view === 'today' && !openingActive) render();
+              if(store.view === 'today' && !openingActive) render({ steady: true });
             }
           });
         }
@@ -1610,8 +1926,8 @@
     m.words.forEach((w, i) => {
       const o = wordOf(id, w);
       const tags = (p.learnedAt[w]===today()?'今日学会 ':'') + ((p.wrong[w]||0)>0?'错 '+(p.wrong[w]||0)+' 次':'');
-      list += '<div class="srow" data-act="open-detail" data-w="'+esc(w)+'" role="button" tabindex="0"><span class="sidx">'+(i+1)+'</span><b>'+esc(w)+'</b><span class="sph">'+esc(o.uk)+'</span>'+
-        '<button class="speak sspk" data-act="speak" data-text="'+esc(w)+'" data-lang="'+esc(LANG.speech.defaultTag)+'" aria-label="播放发音">'+SPK+'</button>'+
+      list += '<div class="srow" data-act="open-detail" data-w="'+esc(w)+'" role="button" tabindex="0"><span class="sidx">'+(i+1)+'</span><b>'+esc(w)+'</b><span class="sph">'+esc(o.uk || '点读')+'</span>'+
+        '<button class="speak sspk" data-act="speak" data-text="'+esc(w)+'" data-lang="'+esc(LANG.speech.defaultTag)+'" aria-label="朗读 '+esc(w)+'">'+SPK+'</button>'+
         '<span class="pstate">'+esc(tags)+'</span></div>';
     });
     const resume = resumeHTML('review');
@@ -1649,8 +1965,8 @@
     let list = '';
     words.forEach(w => {
       const o = wordOf(id, w);
-      list += '<div class="srow" data-act="open-detail" data-w="'+esc(w)+'" role="button" tabindex="0"><b>'+esc(w)+'</b><span class="sph">'+esc(o.uk)+'</span>'+
-        '<button class="speak sspk" data-act="speak" data-text="'+esc(w)+'" data-lang="'+esc(LANG.speech.defaultTag)+'" aria-label="播放发音">'+SPK+'</button><span class="pstate">'+esc(p.learnedAt[w]||'')+'</span></div>';
+      list += '<div class="srow" data-act="open-detail" data-w="'+esc(w)+'" role="button" tabindex="0"><b>'+esc(w)+'</b><span class="sph">'+esc(o.uk || '点读')+'</span>'+
+        '<button class="speak sspk" data-act="speak" data-text="'+esc(w)+'" data-lang="'+esc(LANG.speech.defaultTag)+'" aria-label="朗读 '+esc(w)+'">'+SPK+'</button><span class="pstate">'+esc(p.learnedAt[w]||'')+'</span></div>';
     });
     return '<div class="page">'+
       '<div class="pagehead"><div><h2>近期复习 <span class="cap">近 7 天</span></h2><p class="sub">'+esc(bookOf(id).name)+' · 最近七天学会的词（自然日，含今天），与复习、随机复习分开统计</p></div>'+
@@ -1667,8 +1983,9 @@
 
   /* ---------- 随机复习（智能间隔） ---------- */
   function ensureRandomWords(id, p){
-    if(!p.daily.randomWords){
-      const pool = learnedList(id, p);
+    const pool = learnedList(id, p);
+    const cached = p.daily.randomWords;
+    if(!Array.isArray(cached) || cached.some(w => !pool.includes(w))){
       const t = today();
       const due = pool.filter(w => !p.fsrs[w] || p.fsrs[w].due <= t)
         .sort((a,b) => ((p.fsrs[a]&&p.fsrs[a].due)||'').localeCompare((p.fsrs[b]&&p.fsrs[b].due)||''));
@@ -1689,8 +2006,8 @@
     let list = '';
     words.forEach(w => {
       const o = wordOf(id, w); const f = p.fsrs[w];
-      list += '<div class="srow" data-act="open-detail" data-w="'+esc(w)+'" role="button" tabindex="0"><b>'+esc(w)+'</b><span class="sph">'+esc(o.uk)+'</span>'+
-        '<button class="speak sspk" data-act="speak" data-text="'+esc(w)+'" data-lang="'+esc(LANG.speech.defaultTag)+'" aria-label="播放发音">'+SPK+'</button>'+
+      list += '<div class="srow" data-act="open-detail" data-w="'+esc(w)+'" role="button" tabindex="0"><b>'+esc(w)+'</b><span class="sph">'+esc(o.uk || '点读')+'</span>'+
+        '<button class="speak sspk" data-act="speak" data-text="'+esc(w)+'" data-lang="'+esc(LANG.speech.defaultTag)+'" aria-label="朗读 '+esc(w)+'">'+SPK+'</button>'+
         '<span class="pstate">下次复习 '+esc(f?f.due:'-')+'</span></div>';
     });
     return '<div class="page">'+
@@ -1741,10 +2058,28 @@
     const cur = s.words[s.i];
     if(s._optWord === cur && s._opts) return s._opts;
     const o = wordOf(id, cur);
-    const pool = allWords(id).filter(x => x.w !== cur && x.pos === o.pos && x.m !== o.m);
-    let others = pool.slice();
-    if(others.length < 3) others = allWords(id).filter(x => x.w !== cur && x.m !== o.m);
-    others = shuffle(others).slice(0, 3).map(x => x.m);
+    // 干扰项按释义去重：不少词条共享同一个中文释义，甚至同词性仍完全相同。
+    // 先取同词性、再跨词性补足；正确答案和已选干扰项的规范化释义都不再重复出现。
+    const all = allWords(id);
+    const meaningKey = x => String((x && x.m) || '').replace(/\s+/g, ' ').trim();
+    const usedMeanings = new Set([meaningKey(o)]);
+    const pickMeanings = (list, max) => {
+      const out = [];
+      for(const x of shuffle(list)){
+        const key = meaningKey(x);
+        if(!key || usedMeanings.has(key)) continue;
+        usedMeanings.add(key);
+        out.push(x.m);
+        if(out.length >= max) break;
+      }
+      return out;
+    };
+    const samePos = all.filter(x => x.w !== cur && x.pos === o.pos);
+    let others = pickMeanings(samePos, 3);
+    if(others.length < 3){
+      const rest = all.filter(x => x.w !== cur && x.pos !== o.pos);
+      others = others.concat(pickMeanings(rest, 3 - others.length));
+    }
     s._opts = shuffle([o.m].concat(others));
     s._optWord = cur;
     return s._opts;
@@ -1862,22 +2197,36 @@
         '<span class="pside__mask">待拼写</span></div>';
     }
     return '<div class="'+cls+'" data-act="jump-q" data-i="'+i+'" role="button" tabindex="0">'+
-      '<span class="sidx">'+(i+1)+'</span><b>'+esc(x)+'</b><span class="sph">'+esc(oo.uk)+'</span>'+
-      '<button class="speak sspk" data-act="speak" data-text="'+esc(x)+'" data-lang="'+esc(LANG.speech.defaultTag)+'" aria-label="播放发音">'+SPK+'</button>'+
+        '<span class="sidx">'+(i+1)+'</span><b>'+esc(x)+'</b><span class="sph">'+esc(oo.uk || '点读')+'</span>'+
+        '<button class="speak sspk" data-act="speak" data-text="'+esc(x)+'" data-lang="'+esc(LANG.speech.defaultTag)+'" aria-label="朗读 '+esc(x)+'">'+SPK+'</button>'+
       (ans ? '<span class="pstate">'+(ans.ok?'✓':'✗')+'</span>' : '')+'</div>';
   }
   function spellCharEquals(a, b){ return JUDGE.equal(a, b); }
-  function spellAnalyze(s, target){ return JUDGE.analyze(s.typed || '', target, { composing: !!s.composing }); }
+  // 词组拼写只练字母：答案里的分隔空格不占槽位、不要求输入，也不参与判错。
+  // 原始输入仍完整保留在 s.typed；展示槽位单独记下词首偏移，保留词组间距。
+  function spellPracticeText(value){ return String(value == null ? '' : value).normalize('NFC').replace(/\s+/g, ''); }
+  function spellSlotWordStarts(target){
+    const out = []; let gap = false;
+    for(const ch of String(target == null ? '' : target).normalize('NFC')){
+      if(/\s/.test(ch)){ gap = true; continue; }
+      out.push(gap && out.length > 0); gap = false;
+    }
+    return out;
+  }
+  function spellAnalyze(s, target){
+    return JUDGE.analyze(spellPracticeText(s.typed || ''), spellPracticeText(target), { composing: !!s.composing });
+  }
   function spellHasError(s, target){
     if(s.revealed) return false;
     return spellAnalyze(s, target).error;
   }
   function spellEntryHTML(s, target){
     const analysis = spellAnalyze(s, target);
-    const units = analysis.units, typedUnits = JUDGE.units(analysis.typed);
+    const units = analysis.units, typedUnits = analysis.typedUnits || JUDGE.units(analysis.typed);
+    const wordStarts = spellSlotWordStarts(target);
     let slots = '';
     for(let i = 0; i < units.length; i++){
-      let cls = 'slot';
+      let cls = 'slot' + (wordStarts[i] ? ' slot--word-start' : '');
       const shown = i < typedUnits.length ? typedUnits[i] : (s.revealed && s.skipped ? units[i] : '');
       const wrong = i < typedUnits.length && !s.revealed && !s.composing && !spellCharEquals(typedUnits[i], units[i]);
       if(shown) cls += ' filled';
@@ -1885,15 +2234,24 @@
       if(!shown && !s.revealed && i === typedUnits.length) cls += ' cur';
       slots += '<span class="'+cls+'">'+esc(shown)+'</span>';
     }
+    // 完整输入超出答案长度时，把多出的字符明确画在右侧，不能把输入截短，
+    // 否则多打一个字母会被悄悄吞掉，甚至误判为拼写正确。
+    if(!s.revealed && typedUnits.length > units.length){
+      slots += typedUnits.slice(units.length).map(ch => '<span class="xchar">' + esc(ch) + '</span>').join('');
+    }
     const bad = spellHasError(s, target);
     const wrapCls = 'slots' + (s.revealed && !s.skipped ? ' ok' : (s.revealed && s.skipped ? ' skip' : (bad ? ' bad' : '')));
-    return '<div class="spell-entry'+(s.composing ? ' is-composing' : '')+'"><input id="spellInput" class="spell-input" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="'+esc(analysis.typed)+'"'+(s.revealed ? ' readonly' : '')+' aria-label="'+esc(TXT.spellingInputAria)+'" />'+
+    return '<div class="spell-entry'+(s.composing ? ' is-composing' : '')+'"><input id="spellInput" class="spell-input" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="'+esc(s.typed || '')+'"'+(s.revealed ? ' readonly' : '')+' aria-label="'+esc(TXT.spellingInputAria)+'" />'+
       '<div class="'+wrapCls+'">'+slots+'</div></div>';
   }
   function spellHintText(s, target){
     if(s.composing && !s.revealed) return TXT.composingHint;
     if(s.revealed) return s.skipped ? '已跳过，正确答案：'+target : '✓ '+TXT.correct;
-    if(spellHasError(s, target)) return TXT.wrongHint || '红色下划线处有误，请按 Backspace 修改';
+    if(spellHasError(s, target)){
+      const analysis = spellAnalyze(s, target);
+      if(analysis.tooLong) return TXT.spellTooLongHint || '多出了字符：请按 Backspace 删掉右侧红色标出的多余部分';
+      return TXT.wrongHint || '红色下划线处有误，请按 Backspace 修改';
+    }
     return TXT.spellInputHint;
   }
   function viewPractice(){
@@ -1937,7 +2295,7 @@
       main = '<div class="opts" style="display:none"></div>'+
         '<div style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
           '<button class="pph" data-act="speak" data-text="'+esc(w)+'" data-lang="'+esc(LANG.speech.defaultTag)+'">'+SPK+' 听发音</button>'+
-          (showPhon ? phonVariants().filter(variantShown).map(v => '<span class="pph" style="cursor:default">'+esc(LANG.phonetics.variantLabels ? (LANG.phonetics.variantLabels[v.key] || v.short) : v.short)+' '+esc(phonValue(o, v))+'</span>').join('') : '')+
+          (showPhon ? phonVariants().filter(variantShown).map(v => phonValue(o, v) ? '<span class="pph" style="cursor:default">'+esc(phonLabel(v))+' '+esc(phonValue(o, v))+'</span>' : '').join('') : '')+
           '<span style="font-size:11.5px;color:var(--paper-ink-4)">'+esc(TXT.spellPromptLong || '听音 + 看中文，用真实键盘或系统输入法写出目标词')+'</span>'+
         '</div>'+
         spellEntryHTML(s, target)+
@@ -1960,7 +2318,7 @@
     if(s.mode === 'translate'){
       cardTop = '<div class="pcard__top"><span class="vchip">'+esc(o.lv)+'</span><span class="vchip">'+esc(POS_CN[o.pos]||TXT.posMissing)+'</span><span class="pcard__skip">跳过 Tab</span></div>'+
         '<h2 class="pword">'+esc(o.w)+'</h2><div class="pphons">'+
-        phonVariants().filter(variantShown).map(v => '<button class="pph" data-act="speak" data-text="'+esc(o.w)+'" data-lang="'+esc(v.tag)+'" aria-label="播放发音"><span style="font-family:var(--font-mono);font-size:10px">'+esc(LANG.phonetics.variantLabels ? (LANG.phonetics.variantLabels[v.key] || v.short) : v.short)+'</span> '+esc(phonValue(o, v) || (LANG.phonetics.missingLabel || '未收录'))+' '+SPK+'</button>').join('')+
+        phonVariants().filter(variantShown).map(v => { const pv = phonValue(o, v); return '<button class="pph" data-act="speak" data-text="'+esc(o.w)+'" data-lang="'+esc(v.tag)+'" aria-label="'+esc(phonLabel(v))+'朗读"><span style="font-family:var(--font-mono);font-size:10px">'+esc(phonLabel(v))+'</span> '+(pv ? esc(pv) : '<span class="ph__voice">朗读</span>')+' '+SPK+'</button>'; }).join('')+
         '</div>';
     } else if(s.mode === 'spell'){
       cardTop = '<div class="pcard__top"><span class="vchip">'+esc(o.lv)+'</span><span class="vchip">'+esc(POS_CN[o.pos]||TXT.posMissing)+'</span><span class="pcard__skip">跳过 Tab</span></div>'+
@@ -2004,7 +2362,7 @@
       api('POST', '/api/word-module/sessions/' + encodeURIComponent(sid) + '/finish').then(res => {
         if(res && res.ok && res.data && res.data.session){
           s.elapsedMs = res.data.session.duration_ms || s.elapsedMs;
-          if(store.session === s && store.view === 'practice') render();
+          if(store.session === s && store.view === 'practice') render({ steady: true });
         }
       });
     }
@@ -2059,21 +2417,15 @@
     const s = store.session; if(!s || s.mode !== 'spell' || s.done || s.revealed) return;
     const w = curWord();
     const normalized = JUDGE.normalize(raw, { trim: false });
-    const goalUnits = JUDGE.targetUnits(w), typedUnits = JUDGE.units(normalized);
-    // The native input overlays the visible slots and is transparent. Keep its
-    // grapheme count bounded by the slots so an overflow character can never
-    // stay hidden in input.value and make Backspace delete unseen text first.
-    const val = typedUnits.length > goalUnits.length ? typedUnits.slice(0, goalUnits.length).join('') : normalized;
-    const inp = $('#spellInput');
-    if(inp && inp.value !== val){
-      inp.value = val;
-      try{ inp.setSelectionRange(val.length, val.length); }catch(e){}
-    }
-    s.typed = val;
+    // 保留完整原文：末尾空格可能是多词短语正在输入的分隔，多出的字符
+    // 也会由 spellEntryHTML/refreshPracticeAnswer 画在右侧，绝不截断输入。
+    s.typed = normalized;
     s.composing = false;
     s.wrongThis = s.wrongThis || 0;
     const wasError = !!s.spellError;
-    const analysis = JUDGE.analyze(val, w);
+    const practiceInput = spellPracticeText(normalized);
+    const practiceTarget = spellPracticeText(w);
+    const analysis = JUDGE.analyze(practiceInput, practiceTarget);
     s.spellError = analysis.error;
     // 拼错时自动读一遍正确读音；同一次连续错误只读一次，退格修正后再次
     // 拼错才重新提示，避免每敲一个字母都反复打断。
@@ -2081,7 +2433,7 @@
       s._spellMistakes = (s._spellMistakes || 0) + 1;
       s._spokeWrong = true;
     }
-    if(analysis.complete && JUDGE.matches(val, w)){
+    if(analysis.complete && JUDGE.matches(practiceInput, practiceTarget)){
       s.revealed = true;
       s.skipped = false;
       s.spellError = false;
@@ -2181,8 +2533,9 @@
     } else if(s.mode === 'spell'){
       const slotsWrap = $('.slots', card);
       const slots = $$('.slot', card);
-      const units = JUDGE.targetUnits(w);
-      const typedUnits = JUDGE.units(s.typed || '');
+      const analysis = spellAnalyze(s, w);
+      const units = analysis.units;
+      const typedUnits = analysis.typedUnits || JUDGE.units(analysis.typed);
       if(slots.length !== units.length){ render(); return; }
       const bad = spellHasError(s, w);
       slots.forEach((el, i) => {
@@ -2202,6 +2555,12 @@
         el.classList.toggle('cur', !ch && !s.revealed && i === typedUnits.length);
       });
       if(slotsWrap){
+        slotsWrap.querySelectorAll('.xchar').forEach(el => el.remove());
+        if(!s.revealed && typedUnits.length > units.length){
+          typedUnits.slice(units.length).forEach(ch => {
+            const x = document.createElement('span'); x.className = 'xchar'; x.textContent = ch; slotsWrap.appendChild(x);
+          });
+        }
         slotsWrap.classList.toggle('ok', !!(s.revealed && !s.skipped));
         slotsWrap.classList.toggle('skip', !!(s.revealed && s.skipped));
         slotsWrap.classList.toggle('bad', !!(bad && !s.revealed && !s.composing));
@@ -2246,6 +2605,22 @@
         const tabs = $('#wlTabs');
         if(tabs) tabs.onclick = e => { const b = e.target.closest('[data-tab]'); if(!b) return; store.ui.listTab = Number(b.dataset.tab)||0; save(); const nb = $('#wlTabs'); if(nb) nb.innerHTML = wlTabsHTML(); wlRenderBody(); };
       }
+    }
+    if(store.view === 'pool'){
+      poolRenderBody();
+      const inp = $('#poolSearch');
+      if(inp) inp.addEventListener('input', () => { store.ui.poolSearch = inp.value; poolRefresh(true); });
+      [['poolSort','poolSort'],['poolTime','poolTime'],['poolType','poolType'],['poolWrong','poolWrong']].forEach(([id,key]) => {
+        const sel = $('#' + id);
+        if(sel) sel.addEventListener('change', () => { store.ui[key] = sel.value; poolRefresh(true); });
+      });
+      const tabs = $('#poolTabs');
+      if(tabs) tabs.onclick = e => {
+        const b = e.target.closest('[data-tab]'); if(!b) return;
+        store.ui.poolTab = Number(b.dataset.tab) || 0; save();
+        const nb = $('#poolTabs'); if(nb){ const sl = nb.scrollLeft; nb.innerHTML = poolTabsHTML(poolFilteredCount()); nb.scrollLeft = sl; }
+        poolRenderBody();
+      };
     }
     if(store.view === 'free'){
       $$('[data-free-group]').forEach(cb => cb.addEventListener('change', () => {
@@ -2860,16 +3235,18 @@
             const m = res.data;
             if(m.learned){ p.learned[w] = true; p.learnedAt[w] = m.learned_at || today(); p.learnedBy[w] = m.learned_by || 'manual'; }
             else { delete p.learned[w]; delete p.learnedAt[w]; delete p.learnedBy[w]; }
+            invalidateReviewCache(p);
             if(p.daily && m.phase) p.daily.phase = m.phase;
             if(m.learned) reportWordActivity('word_learned', 'word:' + bid + ':' + w, w, (bookOf(bid).name || bid) + ' · 手动已学');
-            save(); render();
+            save(); render({ steady: true });
           } else if(res && res.data && res.data.detail){ alert(res.data.detail); }
         });
         return;
       }
       if(p.learned[w]){ p.learned[w] = false; delete p.learnedAt[w]; delete p.learnedBy[w]; }
       else { markLearned(p, w, 'manual'); reportWordActivity('word_learned', 'word:' + store.book + ':' + w, w, (bookOf(store.book).name || store.book) + ' · 手动已学'); }
-      save(); render(); return;
+      invalidateReviewCache(p);
+      save(); render({ steady: true }); return;
     }
     if(act === 'set-phonetic-ui'){ store.ui.phonetic = t.dataset.val; save(); pushSettings(); render(); return; }
     if(act === 'back'){ back(); return; }
@@ -2877,14 +3254,22 @@
     if(act === 'ui-display'){ store.ui.display = t.dataset.v; save(); renderPop(); wlRenderBody(); return; }
     if(act === 'ui-sort'){ store.ui.sort = t.dataset.v; save(); renderPop(); wlRenderBody(); return; }
     if(act === 'ui-layout'){ store.ui.layout = t.dataset.v; save(); renderPop(); wlRenderBody(); return; }
-    if(act === 'wl-tab'){ store.ui.listTab = Number(t.dataset.tab)||0; save(); const nb = $('#wlTabs'); if(nb) nb.innerHTML = wlTabsHTML(); wlRenderBody(); return; }
+    if(act === 'wl-tab'){
+      store.ui.listTab = Number(t.dataset.tab)||0; save();
+      const nb = $('#wlTabs'); if(nb){ const sl = nb.scrollLeft; nb.innerHTML = wlTabsHTML(); nb.scrollLeft = sl; }
+      wlRenderBody(); return;
+    }
+    if(act === 'pool-reset'){
+      store.ui.poolSearch = ''; store.ui.poolTime = 'all'; store.ui.poolType = 'all'; store.ui.poolWrong = 'all'; store.ui.poolSort = 'book'; store.ui.poolTab = 0;
+      save(); render(); return;
+    }
     if(act === 'study-prev' || act === 'study-next'){
       const p = curProg(), d = p.daily; if(!d.words.length) return;
       if(act === 'study-prev' && d.i > 0) d.i--;
       if(act === 'study-next' && d.i < d.words.length-1) d.i++;
-      save(); render(); return;
+      save(); render({ steady: true }); return;
     }
-    if(act === 'study-jump'){ const p = curProg(), d = p.daily; const i = Number(t.dataset.i)||0; if(i>=0 && i<d.words.length){ d.i = i; save(); render(); } return; }
+    if(act === 'study-jump'){ const p = curProg(), d = p.daily; const i = Number(t.dataset.i)||0; if(i>=0 && i<d.words.length){ d.i = i; save(); render({ steady: true }); } return; }
     if(act === 'finish-study'){
       const p = curProg(), d = p.daily;
       if(!d || !d.words.length) return;
@@ -2911,13 +3296,13 @@
           if(res && res.ok && res.data){
             p.reviewTotal = res.data.review_total;
             if(p.daily){ p.daily.reviewWords = null; p.daily.randomWords = null; }
-            save(); render();
+            save(); render({ steady: true });
           }
         });
         return;
       }
       p.reviewTotal = next; p.daily.reviewWords = null; p.daily.randomWords = null;
-      save(); render(); return;
+      save(); render({ steady: true }); return;
     }
     if(act === 'start-review'){ startReview(t.dataset.mode); return; }
     if(act === 'start-recent'){ startRecent(t.dataset.mode); return; }
@@ -2928,18 +3313,18 @@
         api('POST', '/api/word-module/books/' + encodeURIComponent(bid) + '/random/shuffle').then(res => {
           if(res && res.ok && res.data){
             if(p.daily) p.daily.randomWords = (res.data.words || []).slice();
-            save(); render();
+            save(); render({ steady: true });
           }
         });
         return;
       }
-      p.daily.randomWords = null; save(); render(); return;
+      p.daily.randomWords = null; save(); render({ steady: true }); return;
     }
-    if(act === 'free-mode'){ store.ui.freeMode = t.dataset.mode; save(); render(); return; }
+    if(act === 'free-mode'){ store.ui.freeMode = t.dataset.mode; save(); render({ steady: true }); return; }
     if(act === 'start-free'){ startFree(); return; }
     if(act === 'pick'){ setSel(Number(t.dataset.i)); return; }
     if(act === 'next-q'){ const s = store.session; if(!s || s.done) return; if(s.mode !== 'study' && !s.revealed) return; nextQuestion(s); return; }
-    if(act === 'prev-q'){ const s = store.session; if(!s || s.done) return; if(s.i > 0){ s.i--; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._spellMistakes=0; s._spokeWrong=false; s._optWord=null; s._opts=null; save(); render(); } return; }
+    if(act === 'prev-q'){ const s = store.session; if(!s || s.done) return; if(s.i > 0){ s.i--; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._spellMistakes=0; s._spokeWrong=false; s._optWord=null; s._opts=null; save(); render({ steady: true }); } return; }
     if(act === 'jump-q'){ const s = store.session; if(!s || s.done) return; const i = Number(t.dataset.i)||0; if(i>=0 && i<s.words.length){ s.i=i; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._spellMistakes=0; s._spokeWrong=false; s._optWord=null; s._opts=null; save(); render({ steady: true }); } return; }
     if(act === 'self-yes' || act === 'self-no'){
       const s = store.session; if(!s || s.done) return;
@@ -2985,6 +3370,10 @@
     }
     if(act === 'select-book'){
       switchBook(t.dataset.id);
+      return;
+    }
+    if(act === 'open-phrasebook'){
+      switchBook('phrases');
       return;
     }
     if(act === 'ask-reset'){ openResetConfirm(); return; }
@@ -3040,8 +3429,8 @@
       const packEl = $('#pack');
       if(packEl && e.key === ' '){ e.preventDefault(); packEl.click(); return; }
       if(!packEl && d.phase === 'new' && d.torn){
-        if(e.key === 'ArrowLeft' && d.i > 0){ d.i--; save(); render(); }
-        if(e.key === 'ArrowRight' && d.i < d.words.length-1){ d.i++; save(); render(); }
+        if(e.key === 'ArrowLeft' && d.i > 0){ d.i--; save(); render({ steady: true }); }
+        if(e.key === 'ArrowRight' && d.i < d.words.length-1){ d.i++; save(); render({ steady: true }); }
       }
       return;
     }
@@ -3051,7 +3440,7 @@
       if(e.key === 'Enter'){ if(s.mode === 'study'){ nextQuestion(s); } else if(s.revealed){ nextQuestion(s); } return; }
       if(s.mode === 'translate'){
         if(/^[1-4]$/.test(e.key)){ setSel(Number(e.key)-1); return; }
-        if(e.key === 'ArrowLeft' && s.i > 0){ s.i--; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._spellMistakes=0; s._spokeWrong=false; save(); render(); }
+        if(e.key === 'ArrowLeft' && s.i > 0){ s.i--; s.sel=null; s.revealed=false; s.typed=''; s.wrongThis=0; s.skipped=false; s.spellError=false; s.composing=false; s._spellMistakes=0; s._spokeWrong=false; save(); render({ steady: true }); }
         return;
       }
       if(s.mode === 'spell'){
@@ -3078,7 +3467,12 @@
       render();
     }
   });
-  window.addEventListener('scroll', () => { if(wordPopOpen) closeWordPop(); }, true);
+  // 浮层自身可滚动；只有它背后的页面滚动才关闭浮层。
+  // 之前这里用捕获监听无条件 closeWordPop，浮层里一滚轮就产生 scroll 事件把自己关掉。
+  window.addEventListener('scroll', e => {
+    if(!wordPopOpen || isWordPopScroll(e && e.target)) return;
+    closeWordPop();
+  }, true);
   try{
     const rmQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     if(rmQuery && rmQuery.addEventListener) rmQuery.addEventListener('change', () => { if(openingActive && reduceMotion()) finishOpening(); });
@@ -3109,9 +3503,13 @@
   (async () => {
     try{
       await bootServer();
+      const restoredBook = store.book;
       let queryBook = '';
       try { queryBook = new URLSearchParams(location.search).get('book') || ''; } catch(e) {}
-      if(queryBook && queryBook !== store.book && BOOKS.some(b => b.id === queryBook)){
+      // 父壳的课程地址可能仍是中考核心，但用户主动选的补充词书（如常用词组）
+      // 已保存在服务端。刷新时应保留补充词书；普通课程之间的显式选择仍按地址生效。
+      const keepSupplementaryBook = serverMode && !hasUnifiedCourse(restoredBook) && hasUnifiedCourse(queryBook);
+      if(queryBook && queryBook !== store.book && BOOKS.some(b => b.id === queryBook) && !keepSupplementaryBook){
         // Initial selection from the shared language/book picker. Keep progress,
         // only switch the active book and show its word list.
         if(serverMode){

@@ -13,6 +13,7 @@ import importlib.util
 import io
 import json
 import re
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR_PATH = ROOT / "scripts" / "content_pipeline" / "validate_word_content.py"
+IMPORT_DICT_PATH = ROOT / "scripts" / "import_dict.py"
+SEED_WORDBOOKS_PATH = ROOT / "scripts" / "seed_wordbooks.py"
 
 
 def _load_validator():
@@ -107,6 +110,59 @@ VALID = {
 
 def sample(lang: str) -> dict:
     return copy.deepcopy(VALID[lang])
+
+
+def _load_import_dict():
+    """按文件加载导入清洗器；只调用纯函数，不连接 ECDICT 或业务数据库。"""
+    scripts_dir = str(ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    spec = importlib.util.spec_from_file_location("import_dict_under_test", IMPORT_DICT_PATH)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_seed_wordbooks():
+    """加载词书种子脚本（只调用纯函数与显式连接的内存库，不打开项目数据库）。"""
+    for p in (str(ROOT), str(ROOT / "scripts")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    spec = importlib.util.spec_from_file_location("seed_wordbooks_under_test", SEED_WORDBOOKS_PATH)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+GENERAL_READINGS = {
+    "en": {"phonetic_uk": "/həˈləʊ/", "phonetic_us": "/həˈloʊ/"},
+    "fr": {"ipa": "/bɔ̃ʒuʁ/"},
+    "de": {"ipa": "/ˈdankə/"},
+    "es": {"ipa": "/ˈɡɾaθjas/"},
+}
+GENERAL_LEVELS = {"en": "C1", "fr": "进阶", "de": "进阶", "es": "进阶"}
+
+
+def general_record(lang: str, word: str, pos: str, label: str, example: str,
+                   *, phrases: list | None = None, synonyms: list | None = None,
+                   variants=None) -> dict:
+    """构造一条最小合法的拉丁语种通用词条（使用固定、与词头不同的合规音标）。"""
+    rec = {
+        "lang": lang, "word": word, "pos": pos, "level": GENERAL_LEVELS[lang],
+        "book_id": f"general-{lang}", "seq": 1, "translation": "通用词条测试释义",
+        "means": [[label, "核心释义"]],
+        "examples": [[example, "例句译文示例。"]],
+        "phrases": phrases if phrases is not None else [[word + " example", "常用搭配示例。"]],
+        "synonyms": synonyms if synonyms is not None else [],
+    }
+    rec.update(GENERAL_READINGS[lang])
+    if variants is not None:
+        rec["accepted_variants"] = variants
+    return rec
 
 
 class WordContentContractTest(unittest.TestCase):
@@ -555,6 +611,486 @@ class WordContentContractTest(unittest.TestCase):
                 for result in results:
                     found_langs.add(result.lang)
         self.assertEqual(found_langs, set(validator.LANGS), "六份语种提示语各自必须至少包含一个能自动识别为该语种的合法真实词条样例")
+
+    # ------------------------------------------------------------------ 通用英语/拉丁词条（词组、缩写、专名、变体）
+    def _issues_for_one(self, rec: dict) -> list:
+        path = self.write_jsonl("one.jsonl", [rec])
+        issues, _results, _meta = validator.load_and_validate([str(path)], "all")
+        return issues
+
+    def _codes_for_one(self, rec: dict) -> list[str]:
+        return [issue.code for issue in self._issues_for_one(rec)]
+
+    def test_general_latin_headwords_phrases_and_abbreviations_pass(self) -> None:
+        cases = [
+            ("en", "according to", "phrase", "短语", "According to the map, the station is near the river."),
+            ("en", "well-known", "adj", "形容词", "She is a well-known writer in this city."),
+            ("en", "don't", "abbr", "缩写", "I don't like cold weather."),
+            ("en", "a.m.", "abbr", "缩写", "The train leaves at nine a.m. tomorrow."),
+            ("en", "T-shirt", "noun", "名词", "He wears a blue T-shirt today."),
+            ("en", "Alzheimer's Disease", "noun", "名词", "Alzheimer's disease is a serious illness for older people."),
+            ("en", "Monday", "noun", "名词", "We have an English class on Monday morning."),
+            ("en", "AI", "abbr", "缩写", "The AI tool is a great help for us."),
+            ("en", "USA", "abbr", "缩写", "She is from the USA and speaks English."),
+            ("fr", "chemin de fer", "phrase", "短语", "Le chemin de fer est très utile pour les voyageurs."),
+            ("fr", "peut-être", "adv", "副词", "Il est peut-être malade aujourd'hui, mais il vient avec nous."),
+            ("fr", "Noël", "noun", "名词", "Nous fêtons Noël en famille avec les enfants."),
+            ("de", "Guten Tag", "phrase", "短语", "Guten Tag, ich heiße Anna und bin heute hier."),
+            ("de", "z.B.", "abbr", "缩写", "Ich lerne Deutsch, z.B. mit diesem Buch."),
+            ("es", "por favor", "phrase", "短语", "¿Puede ayudarme, por favor? Muchas gracias."),
+            ("es", "EE. UU.", "abbr", "缩写", "Viajé a los EE. UU. el año pasado."),
+        ]
+        for lang, word, pos, label, example in cases:
+            with self.subTest(lang=lang, word=word):
+                issues = self._issues_for_one(general_record(lang, word, pos, label, example))
+                self.assertEqual([i.format() for i in issues], [])
+
+    def test_general_headword_forms_accept_and_reject_by_language(self) -> None:
+        good = [
+            ("en", "according to"), ("en", "well-known"), ("en", "don't"), ("en", "o'clock"),
+            ("en", "a.m."), ("en", "U.S.A."), ("en", "Alzheimer's Disease"), ("en", "I"),
+            ("fr", "chemin de fer"), ("fr", "peut-être"), ("fr", "c'est"), ("fr", "Noël"),
+            ("de", "Guten Tag"), ("de", "z.B."), ("de", "Straße"),
+            ("es", "por favor"), ("es", "EE. UU."), ("es", "niño"),
+            ("ja", "ありがとう"), ("ja", "コンピューター"),
+            ("ko", "감사합니다"), ("ko", "감사 합니다"),
+        ]
+        for lang, word in good:
+            with self.subTest(good=word):
+                self.assertIsNone(validator.word_form_error(lang, word))
+        bad = [
+            ("en", "hello world foo bar baz"), ("en", "hello  world"), ("en", " hello"),
+            ("en", "hello."), ("en", "ice cream 123"), ("en", "http://example.com"),
+            ("en", "naïve café"), ("en", "日本語"), ("en", "(hello)"), ("en", "hello-world-"),
+            ("fr", "straße"), ("de", "naïve"), ("es", "straße"),
+            ("ja", "ありがとう ございます"), ("ja", "hello"),
+            ("ko", "color"), ("ko", "感謝"),
+        ]
+        for lang, word in bad:
+            with self.subTest(bad=(lang, word)):
+                err = validator.word_form_error(lang, word)
+                self.assertIsNotNone(err)
+                self.assertTrue(any(token in err for token in ("词头", "词内", "只用", "只允许")), err)
+
+    def test_general_pos_and_means_label_rules(self) -> None:
+        for lang in ("en", "fr", "de", "es"):
+            self.assertIn("phrase", validator.POS[lang])
+            self.assertIn("abbr", validator.POS[lang])
+        for lang in ("ja", "ko"):
+            self.assertNotIn("phrase", validator.POS[lang])
+            self.assertNotIn("abbr", validator.POS[lang])
+        phrase_rec = general_record("en", "according to", "phrase", "短语", "According to the map, the station is near the river.")
+        self.assertEqual([i.code for i in self._issues_for_one(phrase_rec)], [])
+        abbr_rec = general_record("en", "USA", "abbr", "缩写", "She is from the USA and speaks English.")
+        self.assertEqual([i.code for i in self._issues_for_one(abbr_rec)], [])
+        mismatch = general_record("en", "according to", "phrase", "名词", "According to the map, the station is near the river.")
+        self.assertIn("means_pos_mismatch", self._codes_for_one(mismatch))
+        bad_pos = general_record("en", "according to", "idiom", "短语", "According to the map, the station is near the river.")
+        self.assertIn("pos_invalid", self._codes_for_one(bad_pos))
+        # 日语/韩语词性表未扩展：abbr 仍被拒绝
+        ja_rec = sample("ja")
+        ja_rec["pos"] = "abbr"
+        self.assertIn("pos_invalid", self._codes_for_one(ja_rec))
+        # 新增中文标签只进入拉丁四语种的 LABEL_TO_POS
+        self.assertIn("短语", validator.LABEL_TO_POS["en"])
+        self.assertIn("缩写", validator.LABEL_TO_POS["en"])
+        self.assertIn("缩写", validator.LABEL_TO_POS["de"])
+        self.assertIn("缩写", validator.LABEL_TO_POS["fr"])
+        self.assertIn("缩写", validator.LABEL_TO_POS["es"])
+        self.assertNotIn("缩写", validator.LABEL_TO_POS["ja"])
+        self.assertNotIn("缩写", validator.LABEL_TO_POS["ko"])
+
+    def test_accepted_variants_are_validated_and_used_for_matching(self) -> None:
+        rec = general_record("en", "colour", "noun", "名词", "The color blue is popular this year.", variants=["color"])
+        self.assertEqual([i.format() for i in self._issues_for_one(rec)], [])
+        # 去掉 accepted_variants 后，同条例句不再匹配词头
+        without = general_record("en", "colour", "noun", "名词", "The color blue is popular this year.")
+        self.assertIn("example_missing_headword", self._codes_for_one(without))
+        # 短语只需包含词头或变体之一
+        phrased = general_record("en", "colour", "noun", "名词", "Her favourite colour is blue.", variants=["color"],
+                                 phrases=[["a bright color", "鲜艳的颜色"]])
+        self.assertEqual([i.code for i in self._issues_for_one(phrased)], [])
+        # 法语词组 + 变体（重音字母、词组均可作为变体）
+        fr = general_record("fr", "chemin de fer", "phrase", "短语",
+                            "Le train à grande vitesse est plus rapide que la voie ferrée.", variants=["voie ferrée"])
+        self.assertEqual([i.format() for i in self._issues_for_one(fr)], [])
+        # 日/韩变体沿用各自正字法规则
+        ja = sample("ja")
+        ja["accepted_variants"] = ["有難う"]
+        self.assertEqual([i.code for i in self._issues_for_one(ja)], [])
+        ko = sample("ko")
+        ko["synonyms"] = []
+        ko["accepted_variants"] = ["고맙습니다"]
+        self.assertEqual([i.code for i in self._issues_for_one(ko)], [])
+        # 英文缩写与全称互为变体：例句只写全称也能命中变体
+        ai = general_record("en", "AI", "abbr", "缩写",
+                            "Artificial intelligence helps students learn English with the help of computers.",
+                            variants=["artificial intelligence"])
+        self.assertEqual([i.format() for i in self._issues_for_one(ai)], [])
+
+    def test_accepted_variants_reject_malformed_entries(self) -> None:
+        base_example = "Her favourite colour is blue."
+        color_example = "The color blue is popular this year."
+        cases = [
+            ("type", general_record("en", "colour", "noun", "名词", base_example, variants="color"), "variants_type"),
+            ("empty", general_record("en", "colour", "noun", "名词", base_example, variants=[]), "variants_length"),
+            ("too_many", general_record("en", "colour", "noun", "名词", base_example, variants=[
+                "color", "hue", "shade", "tint", "tone", "complexion", "pigment", "coloration", "chroma"]), "variants_length"),
+            ("item_type", general_record("en", "colour", "noun", "名词", base_example, variants=["color", 12]), "variant_type"),
+            ("blank_item", general_record("en", "colour", "noun", "名词", base_example, variants=["color", "  "]), "variant_type"),
+            ("same_as_word", general_record("en", "colour", "noun", "名词", base_example, variants=["Colour"]), "variant_same_as_word"),
+            ("duplicate", general_record("en", "colour", "noun", "名词", color_example, variants=["color", "Color"]), "duplicate_variant"),
+            ("digits", general_record("en", "colour", "noun", "名词", color_example, variants=["colour 123"]), "variant_form"),
+            ("non_ascii_en", general_record("en", "colour", "noun", "名词", base_example, variants=["couleur préférée"]), "variant_form"),
+            ("too_many_words", general_record("en", "colour", "noun", "名词", base_example, variants=["a very long colour phrase"]), "variant_form"),
+            ("fr_wrong_alphabet", general_record("fr", "bonjour", "interj", "感叹词",
+                                                  "Bonjour, je m'appelle Marie et j'habite à Paris.", variants=["straße"]), "variant_form"),
+            ("ja_bad_variant", {**sample("ja"), "accepted_variants": ["カラー123"]}, "variant_form"),
+            ("ko_bad_variant", {**sample("ko"), "accepted_variants": ["color"]}, "variant_form"),
+        ]
+        for name, rec, expected in cases:
+            with self.subTest(case=name):
+                self.assertIn(expected, self._codes_for_one(rec))
+        # 未按契约命名的字段仍是 unknown_field，而不是被悄悄接受
+        wrong_name = general_record("en", "colour", "noun", "名词", base_example)
+        wrong_name["variants"] = ["color"]
+        self.assertIn("unknown_field", self._codes_for_one(wrong_name))
+
+    def test_variants_and_phrase_headwords_participate_in_uniqueness_checks(self) -> None:
+        # 短语项只是重复了 accepted_variants 中的写法 → 仍视为仅重复词头
+        dup_phrase = general_record("en", "colour", "noun", "名词", "Her favourite colour is blue.", variants=["color"],
+                                    phrases=[["color", "颜色"]])
+        self.assertIn("phrase_is_headword", self._codes_for_one(dup_phrase))
+        # 近义词项等于变体 → synonym_is_headword
+        dup_syn = general_record("en", "colour", "noun", "名词", "Her favourite colour is blue.", variants=["color"],
+                                 synonyms=[["名词", "同义拼写", "color"]])
+        self.assertIn("synonym_is_headword", self._codes_for_one(dup_syn))
+        # 多词词头也进入同语种重复检测（大小写不敏感）
+        first = general_record("en", "according to", "phrase", "短语", "According to the map, the station is near the river.")
+        second = general_record("en", "According To", "phrase", "短语", "According to the map, the station is near the river.")
+        first["book_id"], second["book_id"] = "general-a", "general-b"
+        path = self.write_jsonl("multiword-dup.jsonl", [first, second])
+        issues, _results, _meta = validator.load_and_validate([str(path)], "all")
+        self.assertIn("duplicate_word", [issue.code for issue in issues])
+
+    # ------------------------------------------------------------------ ECDICT 导入过滤（仅纯函数与内存假数据）
+    @staticmethod
+    def _import_row(word: str, translation: str = "测试释义", *, tag: str = "", collins: int = 0,
+                    oxford: int = 0, frq: int = 0, bnc: int = 0, exchange: str = "",
+                    phonetic: str = "", pos: str = "") -> dict:
+        return {"word": word, "phonetic": phonetic, "pos": pos, "translation": translation, "tag": tag,
+                "collins": collins, "oxford": oxford, "bnc": bnc, "frq": frq, "exchange": exchange}
+
+    def test_import_dict_filter_rules(self) -> None:
+        imp = _load_import_dict()
+        for word, category in [
+            ("hello", "word"), ("according to", "phrase"), ("well-known", "hyphen"),
+            ("don't", "contraction"), ("a.m.", "abbrev"), ("Monday", "proper"), ("NASA", "abbrev"),
+            ("pH", "mixed_abbrev"), ("c/o", "invalid"), ("n't", "fragment"), ("B", "single_letter"),
+            ("AMERICAS", "upper_long"), ("ice cream 123", "invalid"), ("hello  world", "invalid"),
+        ]:
+            with self.subTest(classify=word):
+                self.assertEqual(imp.classify_word(word), category)
+
+        def decide(word, **kw):
+            params = {"translation": "测试释义", "exchange": "", "tag": "", "collins": 0,
+                      "oxford": 0, "frq": 0, "bnc": 0}
+            params.update(kw)
+            return imp.decide_keep(word, **params)
+
+        kept = [
+            ("hello", dict(frq=100), "word"),
+            ("according to", dict(translation="adv. 根据", tag="toefl"), "phrase"),
+            ("well-known", dict(translation="adj. 著名的", tag="cet4"), "hyphen"),
+            ("don't", dict(translation="缩写 不"), "contraction"),
+            ("Monday", dict(translation="n. 星期一", tag="zk gk", collins=4, oxford=1, bnc=100), "proper"),
+            ("NASA", dict(translation="abbr. 美国国家航空航天局", collins=2, bnc=13017), "abbrev"),
+            ("a.m.", dict(translation="abbr. 上午", collins=2), "abbrev"),
+            ("ceo", dict(translation="abbr. 首席执行官", collins=3, frq=5000), "abbrev"),
+            ("CD-ROM", dict(translation="abbr. 只读光盘", tag="zk", collins=1), "hyphen"),
+            ("I", dict(translation="pron. 我", frq=300), "word"),
+            ("pH", dict(translation="n. 酸碱度", frq=10000), "mixed_abbrev"),
+        ]
+        for word, kw, category in kept:
+            with self.subTest(keep=word):
+                d = decide(word, **kw)
+                self.assertTrue(d.keep, d)
+                self.assertEqual(d.category, category)
+
+        rejected = [
+            ("actions", dict(exchange="0:action/1:s", frq=0), "variant"),
+            ("abandoned", dict(exchange="0:abandon/1:dp", frq=100), "infl"),
+            ("Adam", dict(translation="亚当 (人名)", bnc=2439), "person"),
+            ("Aberystwyth", dict(translation="阿伯里斯特威斯", bnc=18000), "proper_uncommon"),
+            ("SPRs", dict(translation="abbr. 特别人员", bnc=5000), "mixed_not_allowlisted"),
+            ("AMERICAS", dict(translation="n. 美洲", bnc=18000), "upper_long"),
+            ("B", dict(translation="n. 字母 B", frq=100), "single_letter"),
+            ("make sth up", dict(translation="phr. 编造", tag="toefl"), "placeholder"),
+            ("c/o", dict(translation="abbr. 转交", tag="ielts"), "invalid_shape"),
+            ("ii", dict(translation="n. 二", frq=50), "noise"),
+            ("aah", dict(translation="abbr. 惊讶声", frq=100), "abbrev_not_common"),
+            ("n't", dict(translation="abbr. not", tag="toefl"), "fragment"),
+            ("hello world foo bar baz", dict(translation="phr. 长句", tag="toefl"), "invalid_shape"),
+        ]
+        for word, kw, reason in rejected:
+            with self.subTest(reject=word):
+                d = decide(word, **kw)
+                self.assertFalse(d.keep, d)
+                self.assertEqual(d.reason, reason)
+        # 规则本身保留该词组；它是否进最终词库取决于 ECDICT 是否有词频/考纲等信号
+        self.assertTrue(decide("take off", translation="phr. 起飞").keep)
+
+        self.assertEqual(imp.resolve_level(0, 0, "toefl"), ("C1", "tag", 0))
+        self.assertEqual(imp.resolve_level(0, 0, ""), ("C2", "default", 0))
+        self.assertEqual(imp.resolve_level(2446, 0, "zk"), ("A2", "cap", 2446))
+        self.assertEqual(imp.resolve_level(0, 0, "gk"), ("B1", "tag", 0))
+        self.assertEqual(imp.resolve_level(0, 5000, "gk"), ("B1", "bnc", 5000))
+        self.assertEqual([imp.level_by_rank(r) for r in (800, 801, 2301, 20001)], ["A1", "A2", "B1", "C2"])
+        query = imp.build_candidate_query()
+        self.assertIn("collins >= 1", query)
+        self.assertIn("oxford = 1", query)
+
+    def test_import_plan_levels_filtering_and_quota_priority(self) -> None:
+        imp = _load_import_dict()
+        rows = [
+            self._import_row("according to", "adv. 根据", tag="toefl", phonetic="əˈkɔːdɪŋ tuː", pos="prep"),
+            self._import_row("hello", "int. 你好", tag="zk gk", collins=5, oxford=1, bnc=100, frq=100),
+            self._import_row("apple", "n. 苹果", tag="zk", collins=3, oxford=1, bnc=2446, frq=2446),
+            self._import_row("Adam", "亚当 (人名)", bnc=2439),
+            self._import_row("well-known", "adj. 著名的", tag="cet4", collins=3, oxford=1),
+            self._import_row("NASA", "abbr. 美国国家航空航天局", collins=2, bnc=13017),
+        ]
+        plan = imp.build_plan(rows)
+        st = plan.stats
+        self.assertEqual(st["candidates"], 6)
+        self.assertEqual(st["kept_before_dedupe"], 5)
+        self.assertEqual(st["kept_total"], 5)
+        self.assertEqual(st["rejected_by_reason"], {"person": 1})
+        by_word = {r[0]: r for r in plan.records}
+        self.assertEqual(set(by_word), {"according to", "hello", "apple", "well-known", "NASA"})
+        self.assertEqual(by_word["according to"][4:6], ("C1", "tag"))
+        self.assertEqual(by_word["hello"][4:6], ("A1", "freq"))
+        self.assertEqual(by_word["apple"][4:6], ("A2", "cap"))
+        self.assertEqual(by_word["well-known"][4:6], ("B2", "tag"))
+        self.assertEqual(by_word["NASA"][4:6], ("C1", "bnc"))
+        self.assertEqual(len(plan.records[0]), 9)
+
+        # 配额紧张时：补充词条（词组/连字符等）优先，普通 C2 词从尾部截掉
+        old_limit = imp.MAX_TOTAL
+        imp.MAX_TOTAL = 3
+        try:
+            priority_rows = [
+                self._import_row("alpha"), self._import_row("beta"), self._import_row("gamma"),
+                self._import_row("according to", "adv. 根据"),
+            ]
+            small = imp.build_plan(priority_rows)
+        finally:
+            imp.MAX_TOTAL = old_limit
+        names = [r[0] for r in small.records]
+        self.assertEqual(len(names), 3)
+        self.assertIn("according to", names)
+        self.assertEqual(small.stats["truncated_by_category"], {"word": 1})
+        self.assertEqual(small.stats["level_counts"]["C2"], 3)
+
+    # ------------------------------------------------------------------ 词书种子增量补缺迁移（内存 SQLite）
+    def test_seed_collect_picks_filters_and_deduplicates(self) -> None:
+        seed = _load_seed_wordbooks()
+        rows = [
+            {"word": "Abandon", "phonetic": "ə'bændən", "pos": "v:80/n:20", "translation": "v. 放弃\n[法] 遗弃",
+             "tag": "cet4 ky", "collins": 3, "oxford": 1, "bnc": 2446, "frq": 1495},
+            {"word": "abandon", "phonetic": "x", "pos": "v:100", "translation": "v. 放弃",
+             "tag": "cet4", "collins": 3, "oxford": 1, "bnc": 2446, "frq": 1495},
+            {"word": "A", "phonetic": "", "pos": "", "translation": "art. 一",
+             "tag": "cet4", "collins": 5, "oxford": 1, "bnc": 6, "frq": 5},
+            {"word": "ice cream", "phonetic": "", "pos": "n:100", "translation": "n. 冰淇淋",
+             "tag": "cet4", "collins": 2, "oxford": 1, "bnc": 5000, "frq": 0},
+            {"word": "CD", "phonetic": "ˌsiː ˈdiː", "pos": "n:100", "translation": "abbr. 光盘",
+             "tag": "zk", "collins": 1, "oxford": 0, "bnc": 3000, "frq": 0},
+            {"word": "naïve", "phonetic": "", "pos": "", "translation": "adj. 天真的",
+             "tag": "gre", "collins": 0, "oxford": 0, "bnc": 0, "frq": 0},
+        ]
+        picks = seed.collect_picks(rows)
+        self.assertEqual(set(picks), {bid for bid, *_ in seed.BOOKS})
+        self.assertEqual([it["word"] for it in picks["cet4"]], ["abandon", "ice cream"])
+        self.assertEqual([it["word"] for it in picks["kaoyan"]], ["abandon"])
+        self.assertEqual([it["word"] for it in picks["zhongkao"]], ["cd"])
+        self.assertEqual(picks["gre"], [])
+        # 词组按考试并入各书；旧的独立「常用词组」补充书不再由考纲种子创建。
+        self.assertNotIn(seed.PHRASE_BOOK_ID, picks)
+        phrase = picks["cet4"][1]
+        self.assertEqual(phrase["pos"], "phrase")
+        self.assertEqual(phrase["translation"], "n. 冰淇淋")
+        first = picks["cet4"][0]
+        self.assertEqual(first["phonetic"], "/ə'bændən/")
+        self.assertEqual(first["pos"], "verb")
+        self.assertEqual(first["translation"], "v. 放弃\n[法] 遗弃")
+        self.assertEqual((first["collins"], first["oxford"], first["bnc"], first["frq"]), (3, 1, 2446, 1495))
+
+    def test_seed_phrasebook_uses_dictionary_rows_and_skips_duplicates(self) -> None:
+        seed = _load_seed_wordbooks()
+        core = seed.load_core_phrases()
+        self.assertGreaterEqual(len(core), 600)
+        self.assertEqual(len(core), len({p.casefold() for p in core}))
+        for required in ("give up", "take off", "in front of", "make up", "on time", "look after"):
+            self.assertIn(required, core)
+        plan_records = [
+            ("look after", None, None, "目送, 照顾, 关心", "C2", "default", None, None, None),
+            ("according to", None, None, "根据, 按照", "C2", "default", 5, None, None),
+        ]
+        # 模拟词典行：look after 与 plan 重复，give up 只由核心选目补入；
+        # "a level" 单词少于两个，不能误收进词组书。
+        core_rows = [
+            {"word": "look after", "phonetic": None, "translation": "另一条重复释义", "collins": None, "oxford": 1, "bnc": None, "frq": None},
+            {"word": "give up", "phonetic": None, "translation": "放弃, 停止, 献出", "collins": None, "oxford": None, "bnc": None, "frq": None},
+        ]
+        items = seed.build_phrase_items(plan_records, core_rows)
+        self.assertEqual([it["word"] for it in items], ["look after", "according to", "give up"])
+        for it in items:
+            self.assertEqual(it["pos"], "phrase")
+            self.assertTrue(it["translation"])
+        self.assertEqual(items[0]["translation"], "目送, 照顾, 关心")  # plan 优先，不重复
+        self.assertEqual(items[1]["collins"], 5)
+        self.assertEqual(items[2]["translation"], "放弃, 停止, 献出")  # 释义来自词典行
+        self.assertEqual(items[2]["level_source"], "phrasebook")
+
+    def test_seed_sync_books_is_incremental_and_preserves_existing_data(self) -> None:
+        seed = _load_seed_wordbooks()
+        con = sqlite3.connect(":memory:")
+        con.row_factory = sqlite3.Row
+        con.executescript(
+            """
+            CREATE TABLE words (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, word TEXT UNIQUE NOT NULL, phonetic TEXT, pos TEXT,
+                translation TEXT, level TEXT, level_source TEXT, status TEXT NOT NULL DEFAULT 'new',
+                source TEXT NOT NULL DEFAULT 'ecdict', collins INTEGER, bnc INTEGER, frq INTEGER
+            );
+            CREATE TABLE wordbooks (
+                id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT, description TEXT,
+                length INTEGER NOT NULL DEFAULT 0, language TEXT NOT NULL DEFAULT 'en',
+                translate_language TEXT NOT NULL DEFAULT 'zh', sort INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE wordbook_entries (
+                book_id TEXT NOT NULL REFERENCES wordbooks(id) ON DELETE CASCADE,
+                word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+                seq INTEGER NOT NULL, PRIMARY KEY (book_id, word_id)
+            );
+            CREATE UNIQUE INDEX idx_wordbook_entries_book_seq ON wordbook_entries(book_id, seq);
+            CREATE TABLE word_extras (
+                word_id INTEGER PRIMARY KEY REFERENCES words(id) ON DELETE CASCADE,
+                phonetic_uk TEXT, phonetic_us TEXT, audio_uk TEXT, audio_us TEXT,
+                means_json TEXT, sentences_json TEXT, phrases_json TEXT, synos_json TEXT
+            );
+            CREATE TABLE word_state (user_id TEXT, book_id TEXT, word_id INTEGER, learned INTEGER);
+            """
+        )
+        con.executemany(
+            """INSERT INTO words(id, word, phonetic, pos, translation, level, level_source,
+                                  status, source, collins, bnc, frq) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+            [
+                (1, "abandon", "/əˈbændən/", "verb", "v. 放弃\nn. 放纵", "B2", "seed", "learning", "user", 3, 2446, 1495),
+                (2, "apple", "/ˈæpl/", "noun", "n. 苹果", "A2", "seed", "new", "ecdict", 3, 2446, 2446),
+                (5, "CD", "/ˌsiː ˈdiː/", "noun", "n. 光盘", "A2", "seed", "new", "ecdict", 1, 3000, 0),
+                (99, "usercustom", "", "noun", "n. 用户自定义词", "C1", "seed", "new", "ecdict", None, None, None),
+            ],
+        )
+        con.execute(
+            "INSERT INTO wordbooks(id, name, category, description, length, sort) "
+            "VALUES('cet4','我的四级','自定义','我改过的描述',1,9)"
+        )
+        con.execute(
+            "INSERT INTO wordbooks(id, name, category, description, length, sort) "
+            "VALUES('pep7','旧版词书','旧','已下线但保留',1,77)"
+        )
+        con.executemany(
+            "INSERT INTO wordbook_entries(book_id, word_id, seq) VALUES(?,?,?)",
+            [("cet4", 1, 5), ("cet4", 99, 7), ("pep7", 1, 1)],
+        )
+        con.execute(
+            'INSERT INTO word_extras(word_id, phonetic_uk, means_json, sentences_json, phrases_json, synos_json) '
+            'VALUES(1, \'/old/\', \'["旧释义"]\', \'["rich sentence"]\', \'["rich phrase"]\', \'["rich syn"]\')'
+        )
+        con.executemany(
+            "INSERT INTO word_state(user_id, book_id, word_id, learned) VALUES(?,?,?,?)",
+            [("u1", "cet4", 1, 1), ("u1", "pep7", 1, 1)],
+        )
+
+        def item(word: str, **kw) -> dict:
+            base = {"word": word, "phonetic": "/test/", "pos": "noun", "translation": "n. 测试",
+                    "collins": 2, "oxford": 1, "bnc": 3000, "frq": 2500}
+            base.update(kw)
+            return base
+
+        picks: dict[str, list[dict]] = {bid: [] for bid, *_ in seed.BOOKS}
+        picks["cet4"] = [
+            item("abandon", translation="v. 放弃", collins=3),
+            item("apple", phonetic="/ˈæpl/", translation="n. 苹果"),
+            item("warrant", translation="n. 令状\nv. 保证", collins=3, oxford=1),
+            item("cd", translation="abbr. 光盘"),
+        ]
+        picks["kaoyan"] = [item("warrant", translation="n. 令状\nv. 保证", collins=3, oxford=1)]
+
+        existing = {r["word"].casefold(): r["id"] for r in con.execute("SELECT id, word FROM words")}
+        stats = seed.sync_books(con, picks, existing, out=None)
+        con.commit()
+        self.assertEqual(stats["new_books"], 7)          # cet4 已存在；其余 7 本考纲书新增
+        self.assertEqual(stats["new_words"], 1)          # 仅 warrant 是新词
+        self.assertEqual(stats["new_entries"], 4)        # cet4 +3；kaoyan +1
+        self.assertEqual(stats["kept_entries"], 1)       # cet4 已有 abandon 映射保留
+        self.assertEqual(stats["books"]["cet4"], {"total": 5, "added": 3, "kept": 1})
+        self.assertGreaterEqual(stats["new_extras"], 1)
+
+        warrant_id = con.execute("SELECT id FROM words WHERE word='warrant'").fetchone()[0]
+        rows = dict(con.execute("SELECT word_id, seq FROM wordbook_entries WHERE book_id='cet4'").fetchall())
+        # 已有映射 seq 不变（1→5、99→7）；新映射追加在当前最大 seq（7）之后
+        self.assertEqual(rows, {1: 5, 99: 7, 2: 8, warrant_id: 9, 5: 10})
+        self.assertEqual(dict(con.execute("SELECT word_id, seq FROM wordbook_entries WHERE book_id='pep7'").fetchall()), {1: 1})
+        self.assertEqual(
+            tuple(con.execute("SELECT name, category, description, length, sort FROM wordbooks WHERE id='cet4'").fetchone()),
+            ("我的四级", "自定义", "我改过的描述", 5, 9),
+        )
+        self.assertEqual(
+            tuple(con.execute("SELECT name, length FROM wordbooks WHERE id='pep7'").fetchone()),
+            ("旧版词书", 1),
+        )
+        self.assertEqual(
+            tuple(con.execute("SELECT name, length FROM wordbooks WHERE id='cet6'").fetchone()),
+            ("CET-6", 0),
+        )
+        # 已有单词行不被改动；小写 "cd" 复用已有的 "CD" 词行，不新建重复大小写词
+        self.assertEqual(
+            tuple(con.execute(
+                "SELECT word, phonetic, pos, translation, level, level_source, status, source, collins FROM words WHERE id=1"
+            ).fetchone()),
+            ("abandon", "/əˈbændən/", "verb", "v. 放弃\nn. 放纵", "B2", "seed", "learning", "user", 3),
+        )
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM words WHERE word='cd'").fetchone()[0], 0)
+        self.assertEqual(dict(con.execute("SELECT word, id FROM words").fetchall())["CD"], 5)
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM words").fetchone()[0], 5)
+        # 扩展：已有行不覆盖；缺失行补入（warrant 自动带上 CURATED 例句）
+        old_extra = con.execute("SELECT phonetic_uk, means_json, sentences_json FROM word_extras WHERE word_id=1").fetchone()
+        self.assertEqual(tuple(old_extra), ("/old/", '["旧释义"]', '["rich sentence"]'))
+        extra = con.execute("SELECT means_json, sentences_json FROM word_extras WHERE word_id=?", (warrant_id,)).fetchone()
+        self.assertIn("There is no warrant", extra["sentences_json"])
+        self.assertTrue(extra["means_json"])
+        # 用户进度表（学习状态）完全不受影响
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM word_state").fetchone()[0], 2)
+        self.assertEqual(
+            tuple(con.execute("SELECT user_id, book_id, word_id, learned FROM word_state WHERE book_id='pep7'").fetchone()),
+            ("u1", "pep7", 1, 1),
+        )
+        # 再次同步：幂等，不新增、不重排
+        before_entries = con.execute("SELECT COUNT(*) FROM wordbook_entries").fetchone()[0]
+        existing = {r["word"].casefold(): r["id"] for r in con.execute("SELECT id, word FROM words")}
+        again = seed.sync_books(con, picks, existing, out=None)
+        con.commit()
+        self.assertEqual(
+            (again["new_books"], again["new_words"], again["new_entries"], again["new_extras"]),
+            (0, 0, 0, 0),
+        )
+        self.assertEqual(again["kept_entries"], 5)
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM wordbook_entries").fetchone()[0], before_entries)
+        self.assertEqual(dict(con.execute("SELECT word_id, seq FROM wordbook_entries WHERE book_id='cet4'").fetchall()), rows)
+        con.close()
 
 
 if __name__ == "__main__":

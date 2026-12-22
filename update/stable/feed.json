@@ -1,19 +1,19 @@
 {
   "schema": 1,
   "channel": "stable",
-  "latest": "1.0.3",
-  "published_at": "2026-12-21T00:50:00+08:00",
-  "release_notes": "DeepSpace v1.0.3 更新检测热修复（Windows x64）\n\n本次针对 v1.0.2 的在线更新检测做网络兼容修复，并保留今日两项修复：\n• 更新检测：官方默认源改为 GitHub Contents API，避免部分网络加载 GitHub raw 很慢或被重置导致 5 秒超时。\n• 自动回退：GitHub API 超时、连接失败、HTTP 错误或清单异常时，自动按顺序尝试 jsDelivr、Fastly CDN 镜像读取同一公开清单，并在界面提示本次已通过备用镜像读取。\n• 自定义 DEEPSPACE_UPDATE_FEED_URL 只使用所配置的单源，不会回退到官方镜像；清空变量仍可关闭在线检测。\n\n保留的今日两项修复：\n• 单词拼写练习：多输字符不再留下隐藏残留，退格可回到已填槽，取消对中文输入法的强制拦截。\n• 朗读稳定性：修复自动朗读时的错误词串音，并保留全局语速、扬声器/耳机分设备音量与调节提示音。\n\n更新检测只读取公开清单并比较版本，不会自动下载、执行或安装文件。",
-  "release_url": "https://github.com/htyldnr/deepspace/releases/tag/v1.0.3",
+  "latest": "1.0.5",
+  "published_at": "2026-12-22T18:10:00+08:00",
+  "release_notes": "DeepSpace v1.0.5 稳定版现已发布。\n\n本次更新围绕更自然的阅读、更完整的词汇学习闭环展开，让理解、练习与复习更加连贯。\n\n• AI 阅读 · 多语种原位点词\n英语、德语、西班牙语、法语、日语与韩语阅读现已支持在原文中直接查看读音、释义、词形变化、例句与相关表达；暂未收录的内容会明确提示，不生成猜测性释义。\n\n• 词组学习 · 全链路贯通\n六语种词书纳入常用词组，支持检索与点读；英文词组补充释义、例句、近义表达与语境高亮。词组可与单词一同进入复习与拼写练习，拼写时直接连续输入字母即可，无需手动键入空格。\n\n• 已学词管理 · 更清晰的学习视图\n已学词按大组、小组分层展示，与总词表结构一致；支持实时搜索，并按时间、类型、错题等条件筛选，让复习范围一目了然。\n\n• 体验与稳定性\n优化点词浮层滚动、词条等级标识、词形来源展示与音频播放细节，统一多语种界面入口的版本加载。\n\nDeepSpace 坚持本地优先：学习记录保存在本机，更新检测仅比较版本信息，不上传学习数据，也不会自动下载或安装程序。请手动下载安装包并核对 SHA-256。",
+  "release_url": "https://github.com/htyldnr/deepspace/releases/tag/v1.0.5",
   "required": false,
   "assets": [
     {
       "platform": "windows-x64",
       "kind": "installer",
-      "name": "DeepSpace-Setup-1.0.3.exe",
-      "url": "https://github.com/htyldnr/deepspace/releases/download/v1.0.3/DeepSpace-Setup-1.0.3.exe",
-      "sha256": "9877da8543e8b32288ca03a9a119003d6a75cf1275b1ffade9643ca7b808791c",
-      "size": 2029635298
+      "name": "DeepSpace-Setup-1.0.5.exe",
+      "url": "https://github.com/htyldnr/deepspace/releases/download/v1.0.5/DeepSpace-Setup-1.0.5.exe",
+      "sha256": "81d85244d8b248d7b0da30606d5ab34c5958cc9b06f68a8680263136a0876142",
+      "size": 2029644744
     }
   ]
 }

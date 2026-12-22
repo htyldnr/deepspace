@@ -1,6 +1,15 @@
 # DeepSpace · 深空
 
-多语种学习平台（桌面端）：英语单词 / 语法 / 音标 / AI 英语对话与阅读，以及日语、韩语、法语、德语、西班牙语学习中心。
+**面向多语种学习者的本地优先智能学习空间** · Windows x64
+
+DeepSpace 将词汇、语法、阅读、听说训练与 AI 辅助整合为连贯的学习路径，覆盖英语、日语、韩语、法语、德语与西班牙语。从语境中理解一个词，在阅读中积累表达，再通过复习与输出巩固所学，让每一次学习都有迹可循。
+
+## 产品理念
+
+- **语境驱动**：词语、例句、阅读与真实表达相互关联，让语言学习不止于孤立记忆。
+- **因语制宜**：尊重不同语言的书写系统、语音规律与表达习惯，为每种语言提供适配的学习体验。
+- **本地优先**：学习记录与个人内容保存在本机，支持完整迁移与备份，不以云端账户作为使用前提。
+- **智能辅助**：将 AI 融入阅读解析、情景对话与口语复盘，辅助理解与练习，同时明确标注能力边界。
 
 ## 反馈与联系
 
@@ -18,7 +27,7 @@
 ## 功能概览
 
 - **首次引导**：第一次打开根据系统语言推荐界面语言，选择学习语种、学习目标、当前水平；之后可在左下角「全局设置」里随时修改。
-- **多语种学习中心**：每个语种都是独立页面与独立版式（`/lang/en.html`、`ja.html`、`ko.html`、`fr.html`、`de.html`、`es.html`），按语种切换色调、字体与文化纹样（樱花和纸、丹青太极、鸢尾铁塔、包豪斯、Talavera 等）；内容包含字母/假名/谚文、发音规则、核心词汇、场景短句、小自测、语法要点、学习方法与文化小贴士。`/hub.html` 按当前学习语种自动跳转到对应页面。
+- **多语种学习空间**：为英语、日语、韩语、法语、德语与西班牙语分别构建适配的学习界面与内容体系，涵盖文字与发音入门、核心词汇、场景表达、语法要点及学习方法。各语种既保持统一的学习流程，也保留符合自身语言特点的交互方式。
 - **英语模块**：
   - 单词（`/word-module.html`）：词卡学习、复习、自由练习、词形变化、点词查词、近义词/短语/例句。
   - 语法与音标（`/grammar-module.html`）：分阶段语法讲解与练习、48 个英式音标及真人/合成音频。
@@ -95,13 +104,14 @@ powershell -ExecutionPolicy Bypass -File scripts\publish_public.ps1
 
 - “全局设置 → 检测更新”只读取公开仓库随正式版本发布的静态清单 `update/stable/feed.json`，不会上传学习数据，也不会自动下载或安装程序。
 - 正常通过 `main.py` / `desktop.py` 启动时，未设置环境变量会自动通过 GitHub Contents API 直接读取 `main` 分支的 `update/stable/feed.json`（`Accept: application/vnd.github.raw+json`）；主源不可达时依次回退到 `raw.githubusercontent.com`、`cdn.jsdelivr.net`、`fastly.jsdelivr.net` 上的同一公开清单，并在结果中提示使用了备用源。可用 `DEEPSPACE_UPDATE_FEED_URL` 覆盖为自己的 HTTPS 源（覆盖后不会回退到官方镜像），显式设为空值可关闭在线检测。
-- 当前公开测试版为 **v1.0.3**：Windows x64 安装包已发布到 [GitHub Release](https://github.com/htyldnr/deepspace/releases/tag/v1.0.3)，并登记在公开清单 `assets` 中（含真实文件名、字节数、SHA-256 与下载地址）。安装包较大，请走 Release 页面下载，不要从源码快照或 Git 历史中获取。
+- 当前正式版为 **v1.0.5**（Windows x64）：安装包与校验信息见 [GitHub Releases](https://github.com/htyldnr/deepspace/releases/tag/v1.0.5)。安装包较大，请走 Release 页面下载，不要从源码快照或 Git 历史中获取。
 - 更新检测只负责提示版本和展示发布说明/安装包信息，**不会自动下载、执行或安装**。请先核对下载文件的 SHA-256，按应用内提示备份并验证学习数据，再手动运行安装包。清单格式、签名边界和发布步骤见 `docs/更新发布与备份格式规范.md` 与 `docs/GitHub发布流程.md`。
 
 ## 许可与素材
 
 - 本仓库当前未附带 `LICENSE` 文件：源码公开可见，但不代表已授予复制、修改或再分发许可；如需开源复用，请由发布方选定许可证后补充。
+- 英语词书中的补充词组：随包种子 `scripts/phrase_seed/en.json` 共 4260 条，其中 4230 条选目改编自 [2ndLA/english-phrases](https://github.com/2ndLA/english-phrases)（CC BY-SA 4.0）并只取本地 ECDICT 精确匹配的中文释义、音标，另有 30 条 DeepSpace 原创日常整句。上游署名、许可全文、固定版本及改动说明见 `scripts/phrases/2ndLA/`；对外再分发衍生词组数据时须遵守 CC BY-SA 4.0 的署名与相同方式共享要求。维护与覆盖范围见 `docs/词组覆盖与维护.md`。
+- 部分词组的英文释义、英文例句与近义词来自 [Free Dictionary API](https://api.dictionaryapi.dev/) 所取用的 [English Wiktionary](https://en.wiktionary.org/) 内容，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 使用并保存在 `scripts/phrase_details/en.json`；改动仅为摘取并结构化定义、例句与近义词。原例句没有可靠中文翻译时留空并标注为英文释义，不冒充中译；对外再分发这部分内容须保留署名并遵守相同方式共享要求。不是所有词组都有上游拓展条目，没有的词组仍可点读、学习与复习。
 - 音标音频来源与授权见 `web/audio/ipa/CREDITS.md`。
 - 离线语音：Supertonic 3 模型权重为 CreativeML Open RAIL-M（许可文本见 `resources/tts/model/LICENSE`），sherpa-onnx 运行时为 Apache-2.0（许可随 `resources/tts/vendor/sherpa_onnx-2.0.4.dist-info/licenses/LICENSE`）。
 - 发音听辨参考：`resources/pronunciation/licenses/` 保留了日语 TylorShine/wavlm-base-plus-hiragana-ctc（CC-BY-SA-3.0）、韩语 Kkonjeong/wav2vec2-base-korean 模型卡（标注 Apache-2.0）、英/法/德/西共享的 `facebook/wav2vec2-lv-60-espeak-cv-ft` 模型卡（标注 Apache-2.0）、phonemizer-fork（GPL-3.0）、pyopenjtalk-plus（MIT）与 onnxruntime 的许可文本。对外再分发前仍须由发布方复核各模型权重及 GPL 组件随包分发的义务。本项目“听辨参考分”只是模型输出匹配度，不宣称考试级或临床级准确性。
-- 程序 logo 由用户提供的百合花图案反转为本地白色版本生成（`assets/`、`web/assets/`）。

@@ -38,7 +38,30 @@ sys.path.insert(0, str(ROOT))
 
 import db  # noqa: E402
 
-SEED_DIR = Path(__file__).resolve().parent / "grammar_seed"
+
+def _seed_dir() -> Path:
+    """Locate grammar seed JSON in both source checkouts and frozen bundles.
+
+    PyInstaller puts data files under ``sys._MEIPASS``; the source layout keeps
+    them next to this module. Checking the packaged resource directory first
+    prevents a frozen build from silently reporting ``seed_dir_missing`` while
+    development runs keep passing against the source tree.
+    """
+    candidates = []
+    try:
+        from app.core.config import RESOURCE_DIR
+
+        candidates.append(RESOURCE_DIR / "scripts" / "grammar_seed")
+    except Exception:
+        pass
+    candidates.append(Path(__file__).resolve().parent / "grammar_seed")
+    for candidate in candidates:
+        if candidate.is_dir():
+            return candidate
+    return candidates[-1]
+
+
+SEED_DIR = _seed_dir()
 
 
 def _load_files(seed_dir: Path) -> list[dict]:

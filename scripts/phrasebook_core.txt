@@ -1,0 +1,42 @@
+# 常用词组补充选目：只负责挑选学习价值高的搭配，拼写、音标、词性、释义一律从本地 ECDICT 读取。
+# 每行可用 | 分隔多个词组；留空或 # 开头不参与。只允许 ASCII 英语词组，避免任何人工编写释义。
+give up|give in|give away|give out|give back|give off|give thanks|give birth to
+take off|take on|take up|take out|take over|take after|take in|take away|take back|take down|take part in|take care of|take place|take advantage of|take action|take a break|take a walk|take a shower|take a photo|take notes|take care|take turns|take a seat|take a rest|take a picture|take exercise|take it easy|take away from|take charge of
+look after|look for|look at|look up|look down|look out|look over|look through|look into|look forward to|look like|look up to|look down on|look out for|look back
+get up|get on|get off|get in|get out|get along|get along with|get together|get ready|get back|get over|get through|get used to|get rid of|get in touch|get married|get on with|get down|get into
+put on|put off|put up|put down|put away|put out|put up with|put forward|put into practice|put to use|put aside
+come on|come in|come out|come from|come true|come back|come up|come up with|come across|come along|come over|come down|come to
+go on|go out|go back|go over|go through|go up|go down|go away|go by|go for|go shopping|go swimming|go to bed|go home|go to school|go for a walk|go abroad|go ahead|go wrong
+turn on|turn off|turn up|turn down|turn out|turn into|turn over|turn to|turn around|turn left|turn right
+make up|make up for|make friends|make friends with|make a decision|make a difference|make sure|make use of|make progress|make sense|make fun of|make room for|make a living|make an effort|make a mistake|make a phone call|make a choice|make a promise|make a plan|make the bed|make out|make for
+keep on|keep up|keep up with|keep off|keep out|keep in touch|keep calm|keep healthy|keep away from|keep in mind
+set up|set off|set out|set aside|set down|set an example|set fire to|set free
+run out|run out of|run away|run into|run after|run over|run across
+break down|break up|break out|break in|break into|break off|break through
+bring up|bring about|bring back|bring in|bring out|bring down|bring along|bring forward
+call on|call off|call back|call up|call in|call at|call for|call out
+carry on|carry out|carry away|carry off
+check in|check out|clean up|clear up
+cut down|cut off|cut up|cut in|cut out
+depend on|deal with|do well|do one's best|do some shopping|do homework|do housework|do sports|do a good job|do harm to|do with
+fall asleep|fall behind|fall in love|fall off|fall down|fall into|fall over|fall in love with
+find out|figure out|fill in|fill out|fill with
+hand in|hand out|hand over|hand down|hand in hand
+hang up|hang on|hang out|hang about
+hear from|hear of|hear about|help oneself to|help out|help with
+hold on|hold up|hold back|hold on to|hold out|hold together
+join in|join up|join together
+laugh at|lead to|learn from|learn by heart|leave behind|leave out|leave for|leave alone|leave a message
+listen to|live on|long for|major in|move on|move away|move to|move up
+open up|operate on|pass by|pass on|pass away|pass through|pass out
+pay attention to|pay for|pay off|pay back|pay a visit|pay a visit to
+pick up|pick out|pick off|point out|point to|point at|prefer to|prepare for|prevent from|protect from|provide with|provide for
+rely on|remind of|remind about|result in|result from|ring up|ring back|ring off
+save up|save one's life|send for|send out|send up|send off|set about|show up|show off|show around|show interest in
+shut up|shut down|slow down|smile at|speak up|speak out|speak to|speak highly of|spend on|stand for|stand up|stand by|stand out|stay up|stay away from|stay at home|stick to|stick out|succeed in|suffer from|supply with|support for
+talk about|talk to|talk with|think about|think of|think over|think twice|think highly of|throw away|throw up|throw off|try on|try out|try one's best|try again|wait for|wait in line|wake up|warm up|watch out|watch out for|watch over|wear out|work out|work hard|work on|work as|worry about|write down|write to|write back|write about|wrestle with|wait on|wait up|warn against|wish for|wonder at|wonder about
+in front of|in the end|at last|at first|at least|at once|at present|at all|at home|at school|at work|at night|at noon|at the moment|at the same time|at times|at the age of|at breakfast|at lunch|at dinner|at weekends|at the weekend|at the beginning of|at the foot of|at the top of|at the bottom of|at the back of|at the front of|at a speed of|at the speed of
+on time|on foot|on sale|on show|on duty|on the other hand|on the way|on vacation|on business|on purpose|on earth|on behalf of|on board|on average|on display|on holiday|on leave|on the left|on the right|on the phone|on the radio|on TV|on the internet|on the top of|on the wall|on the tree|on strike|on the spot|on the whole
+in time|in fact|in short|in a word|in general|in public|in private|in advance|in common|in danger|in need|in order|in order to|in order that|in other words|in place of|in search of|in front|in the middle of|in the future|in the past|in the morning|in the afternoon|in the evening|in a hurry|in surprise|in trouble|in style|in total|in return|in silence|in person|in detail|in peace|in practice|in preparation for|in the tree|in the wall|in the east|in the west|in the north|in the south|in the open air|in the daytime|in the beginning|in the least|in the meantime|in the way|in one's way|in this way|in that way|in a way|in some ways|in no time|in place|in case|in case of|in charge of|in charge|in control of|in control|in favor of|in favour of|in honor of|in honour of|in memory of|in need of|in praise of|in spite of|in terms of|in the name of|in the form of|in the eyes of|in the face of|in touch with|in accordance with|in addition|in addition to|in response to|in reply to|in contrast to|in comparison with|in relation to|in regard to|in respect of
+of course|of all|because of|instead of|thanks to|according to|as a result|as a result of|as well|as well as|as usual|as soon as|as long as|as far as|as if|as though|as for|as to|as a whole|apart from|away from|out of|up to|next to|close to|far from|due to|owing to|except for|along with|together with|rather than|other than|more than|less than|behind the scenes
+a lot of|lots of|a lot|a little|a few|a bit|a bit of|a couple of|a number of|a great deal of|plenty of|a kind of|a piece of|a pair of|a set of|all kinds of|all over|all right|all the time|all the way|all year round|each other|one another|right away|right now|so far|sooner or later|no longer|no more than|as soon as possible|once upon a time|after all|above all|first of all|in a sense|on top of|out of date|up to date|day and night|here and there|now and then|once again|once in a while|the other day|by the way|by accident|by mistake|by hand|by bus|by train|by plane|by air|by sea|by the end of|for example|for instance|for a while|for the first time|for sale|for free|for good|for the sake of|with the help of|with pleasure|without doubt|day by day|step by step|one by one|little by little|side by side|face to face|year after year|again and again|time and again|all day long|all night long|the day after tomorrow|the day before yesterday|the next day|last night|this morning|this afternoon|this evening|tomorrow morning|next week|next month|next year|last week|last month|last year|these days|in those days|at that time|from now on|from then on|from time to time|from morning to night|from beginning to end|shoulder to shoulder|heart and soul|safe and sound|more or less|once and for all|now that|even though|even if|so that|enough to

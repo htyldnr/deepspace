@@ -61,7 +61,7 @@
   root.setAttribute('data-theme', 'light');
   root.setAttribute('data-theme-pack', m.pack);
   document.title = '深空 DeepSpace · ' + m.title + ' / ' + moduleLabel;
-  ['/static/ds-shared.css?v=20261220-r26'].concat(m.css.map(function (p) { return '/static/framework/' + p; }), ['/static/framework/theme/color-harmony.css?v=20261219-r60']).forEach(function (href) {
+  ['/static/ds-shared.css?v=20261220-r26'].concat(m.css.map(function (p) { return '/static/framework/' + p + '?v=20261221-r77'; }), ['/static/framework/theme/color-harmony.css?v=20261219-r60']).forEach(function (href) {
     var l = document.createElement('link');
     l.rel = 'stylesheet';
     l.href = href;
@@ -192,7 +192,7 @@
   function addScript(path, ok) {
     var s = document.createElement('script');
     var url = path.indexOf('/') === 0 ? path : '/static/framework/' + path;
-    s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=20261220-r63';
+  s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221-r77';
     s.onload = function () { ok(); };
     s.onerror = function () { fail('脚本加载失败：' + path); };
     document.body.appendChild(s);
@@ -248,7 +248,7 @@
   loadList.forEach(function (path) {
     var s = document.createElement('script');
     var url = path.indexOf('/') === 0 ? path : '/static/framework/' + path;
-    s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=20261219-r27';
+    s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=20261221-r77';
     s.async = false;
     s.onload = function () { if (--left === 0) bootStart(); };
     s.onerror = function () { fail('脚本加载失败：' + path); };

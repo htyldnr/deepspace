@@ -701,6 +701,7 @@ async function speak(text, lang) {
 
 let phonAudio = null;
 let phonBtn = null;
+let phoneticAutoKey = null;
 function phonFallback(slug) {
   try {
     if (detail && detail.topic && detail.topic.slug === slug) {
@@ -712,9 +713,10 @@ function phonFallback(slug) {
   } catch (e) { /* ignore */ }
   toast('音标音频暂时无法播放，请试试点下方例词的喇叭');
 }
-function playPhoneme(slug, btn) {
+function playPhoneme(slug, btn, opts) {
   slug = String(slug || '').trim();
   if (!slug) return;
+  const isAuto = !!(opts && opts.auto);
   if (phonAudio) { try { phonAudio.pause(); } catch (e) { /* ignore */ } phonAudio = null; }
   if (phonBtn) phonBtn.classList.remove('is-playing');
   phonBtn = btn || null;
@@ -730,15 +732,18 @@ function playPhoneme(slug, btn) {
   phonAudio = audio;
   let failed = false;
   const clear = () => { if (phonBtn === btn && btn) btn.classList.remove('is-playing'); };
-  const fail = () => {
-    if (failed) return;
+  const fail = (err) => {
+    if (failed || phonAudio !== audio) return;
     failed = true;
     clear();
+    // 自动朗读发生在页面渲染之后，不属于用户的播放手势；浏览器拦截自动播放时
+    // 静默保留手动「听发音」入口，不弹失败提示，也不误触发例句朗读。
+    if (isAuto && err && err.name === 'NotAllowedError') return;
     phonFallback(slug);
   };
-  audio.addEventListener('ended', clear);
-  audio.addEventListener('pause', clear);
-  audio.addEventListener('error', fail);
+  audio.addEventListener('ended', () => { if (phonAudio === audio) clear(); });
+  audio.addEventListener('pause', () => { if (phonAudio === audio) clear(); });
+  audio.addEventListener('error', () => fail());
   const p = audio.play();
   if (p && p.catch) p.catch(fail);
 }
@@ -1815,7 +1820,16 @@ function onInput(e) {
   if (t && t.id === 'dirSearch') {
     S.dirSearch = t.value || '';
     const dl = $('#dirList');
-    if (dl) dl.innerHTML = renderDirList();
+    if (dl) {
+      dl.innerHTML = renderDirList();
+      dl.scrollTop = 0;
+      // 目录重绘后从本次筛选结果顶部开始；记住新筛选键，避免下次整页重绘时把 0 写到旧键。
+      if (renderedScrollIds) {
+        const ids = scrollIdentities();
+        renderedScrollIds.dir = ids.dir;
+        scrollMemo.dir[ids.dir] = 0;
+      }
+    }
     return;
   }
   if (t && t.classList && t.classList.contains('fillinput')) {
@@ -1952,11 +1966,59 @@ function bindEvents() {
     await navTo(bookInfo ? 'book' : 'shelf');
   });
 }
+/* ---------- 重绘保位 ----------
+   语法/音标页的目录、讲解正文、练习正文、结果卡各自是独立滚动容器；
+   局部重绘时按“页面 / 目录 / 知识点 / 当前题 / 结果”身份保存并恢复位置。
+   新知识点、下一题、新一轮结果没有旧位置，自然从顶部开始。 */
+var scrollMemo = { page: {}, dir: {}, lesson: {}, prac: {}, summary: {} };
+var renderedScrollIds = null;
+function scrollIdentities() {
+  var book = S.bookId || '', view = S.view || '';
+  var topicId = detail && detail.topic ? (detail.topic.id || '') : '';
+  var kind = bookInfo && bookInfo.kind ? bookInfo.kind : 'grammar';
+  var sess = session ? (session.session_id || '') : '';
+  var qid = session && session.question ? String(session.question.exercise_id != null ? session.question.exercise_id : session.question.type || '') : '';
+  var dir = (view === 'book' || view === 'practice') ? book + '|' + (S.dirSearch || '') : '';
+  var lesson = (view === 'book' && detail && detail.topic) ? book + '|' + kind + '|' + topicId : '';
+  var prac = (view === 'practice' && session && session.question && !summary) ? book + '|' + sess + '|' + qid : '';
+  var sum = (view === 'practice' && summary) ? book + '|' + sess + '|summary' : '';
+  var page = view + '|' + book;
+  if (view === 'book') page += '|' + kind + '|' + topicId;
+  else if (view === 'practice') page += '|' + (summary ? sess + '|summary' : sess + '|' + qid);
+  return { page: page, dir: dir, lesson: lesson, prac: prac, summary: sum };
+}
+function captureRenderedScroll() {
+  var ids = renderedScrollIds; if (!ids) return;
+  var save = (mapName, id, el) => { if (id && el) scrollMemo[mapName][id] = el.scrollTop; };
+  save('page', ids.page, $('#content'));
+  save('dir', ids.dir, $('#dirList'));
+  save('lesson', ids.lesson, $('.lesson__body'));
+  save('prac', ids.prac, $('.prac__body'));
+  save('summary', ids.summary, $('.summarycard'));
+}
+function restoreRenderedScroll(ids) {
+  var put = (mapName, id, el) => { if (el && id) el.scrollTop = Math.max(0, Number(scrollMemo[mapName][id]) || 0); };
+  put('page', ids.page, $('#content'));
+  put('dir', ids.dir, $('#dirList'));
+  put('lesson', ids.lesson, $('.lesson__body'));
+  put('prac', ids.prac, $('.prac__body'));
+  put('summary', ids.summary, $('.summarycard'));
+}
+function syncAutoPhonetic() {
+  var t = detail && detail.topic;
+  if (S.view !== 'book' || !bookInfo || bookInfo.kind !== 'phonetic' || !t || !t.slug) { phoneticAutoKey = null; return; }
+  var key = (S.bookId || '') + '|' + (t.id || '') + '|' + t.slug;
+  if (key === phoneticAutoKey) return;
+  phoneticAutoKey = key;
+  // 进入音标条目即自动示范一次；同一知识点因标记学会等重绘不重复读。
+  playPhoneme(t.slug, $('.phonhero__play'), { auto: true });
+}
 function render() {
+  captureRenderedScroll();
   renderChrome();
   const c = $('#content');
   if (!c) return;
-  if (courseBlocked) { c.innerHTML = viewCourseUnavailable(); renderModal(); return; }
+  if (courseBlocked) { renderedScrollIds = null; c.innerHTML = viewCourseUnavailable(); renderModal(); syncAutoPhonetic(); return; }
   if (S.view === 'shelf') c.innerHTML = viewShelf();
   else if (S.view === 'book') c.innerHTML = viewBook();
   else if (S.view === 'today') c.innerHTML = viewToday();
@@ -1966,7 +2028,11 @@ function render() {
   else if (S.view === 'practice') c.innerHTML = viewPractice();
   else c.innerHTML = viewBook();
   if (S.view !== 'shelf' && bookInfo && bookInfo.kind !== 'phonetic') c.innerHTML = grammarScopeNotice() + c.innerHTML;
+  var ids = scrollIdentities();
+  restoreRenderedScroll(ids);
+  renderedScrollIds = ids;
   renderModal();
+  syncAutoPhonetic();
   // 填空题自动聚焦（只在当前题未作答时）
   if (S.view === 'practice' && session && session.question && !lastResult && session.question.type === 'fill') {
     requestAnimationFrame(() => { const el = $('#fillInput'); if (el) el.focus(); });

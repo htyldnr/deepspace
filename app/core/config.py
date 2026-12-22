@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = "DeepSpace"
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.5"
 
 # 官方公开仓库里的稳定版更新清单。应用入口在用户未显式设置
 # DEEPSPACE_UPDATE_FEED_URL 时注入它；显式设为空字符串可关闭在线检测，

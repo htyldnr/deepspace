@@ -206,8 +206,34 @@
     // Case-insensitive comparison; accents (á é í ó ú ü) and ñ stay significant.
     return s.toLowerCase();
   }
-  function matches(input, target) { return normalize(input) === normalize(target); }
-  function charEquals(a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); }
+  // Shared comparison rules for Spanish answers (also documented in runtime.js
+  // and tests/test_word_judge_rules.js):
+  //   * case is ignored (SÍ = sí), including for charEquals (the old charEquals
+  //     was case-sensitive and disagreed with matches);
+  //   * accents, ü and ñ are significant and never stripped (sí ≠ si, año ≠ ano);
+  //   * typographic apostrophes / common hyphens are unified with ' and -;
+  //   * whitespace runs collapse to one ASCII space and are trimmed; internal
+  //     space stays significant (buenos días needs its space).
+  //   * optional spellings (e.g. sólo/solo) can be supplied as accepted variants.
+  var APOSTROPHES_RE = /[\u2018\u2019\u02BC\u2032]/g;
+  var HYPHENS_RE = /[\u2010\u2011\u2012\u2013\u2014\u2212]/g;
+  function canonTypography(s) {
+    return s.replace(APOSTROPHES_RE, "'").replace(HYPHENS_RE, '-');
+  }
+  function foldAnswer(input) {
+    var s = String(input == null ? '' : input).normalize('NFC');
+    return canonTypography(s).toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function matches(input, target) {
+    var x = foldAnswer(input), y = foldAnswer(target);
+    return x !== '' && x === y;
+  }
+  function singleUnit(a) {
+    var s = String(a == null ? '' : a);
+    if (/^\s+$/.test(s)) return ' ';
+    return canonTypography(s.normalize('NFC')).toLowerCase();
+  }
+  function charEquals(a, b) { return singleUnit(a) === singleUnit(b); }
 
   /* ---------------- Tokens (highlight headword occurrences, Spanish letters) ---------------- */
   var SP_LETTER = /[a-záéíóúüñ]/i;
@@ -367,6 +393,30 @@
     });
     var byText = {};
     allWords.forEach(function (w) { byText[w.w] = w; });
+    /* 课程短语也是可学习的词条，归入每一本词书的总词表；不改动原词条顺序。
+       原「短语 / 短句」页继续读取 content.phrases，不受这里影响。 */
+    var phraseItems = [];
+    var phraseKeys = {};
+    allWords.forEach(function (w) { phraseKeys[String(w.w).trim().toLowerCase()] = true; });
+    (Array.isArray(data.phrases) ? data.phrases : []).forEach(function (x, i) {
+      var text = String(x && x.text || '').trim();
+      var zh = String(x && x.zh || '').trim();
+      var key = text.toLowerCase();
+      if (!text || !zh || phraseKeys[key]) return;
+      phraseKeys[key] = true;
+      var means = [['短语', zh]];
+      if (x.tip) means.push(['用法提示', String(x.tip)]);
+      phraseItems[i] = {
+        w: text, uk: pronounce(text), us: '', m: zh, pos: 'phrase', lv: x.level || '入门',
+        extra: {
+          ex: [], ph: [], syn: [], forms: null, pitch: [], means: means,
+          kana: '', posDetail: [], exampleEn: x.en || '', formsKind: 'other', formsNote: '该词性无活用',
+          formsProvenance: '', pitchSource: '', synSource: '', phKind: '',
+          provenance: '来源：DeepSpace 西班牙语课程短语。'
+        }
+      };
+    });
+    var allPhraseIndices = Object.keys(phraseItems).map(Number);
     var shortNames = { 'es-starter': '西语 A1', 'es-foundation': '西语 A2', 'es-practical': '西语 B1', 'es-advanced': '西语高频词汇（一）', 'es-master': '西语高频词汇（二）', 'es-all': '西语 A1–B1' };
     (data.books || []).forEach(function (b) {
       var picked = [];
@@ -374,6 +424,14 @@
       if (ids === 'all') groups.forEach(function (g) { picked = picked.concat(g.words || []); });
       else if (Array.isArray(ids)) ids.forEach(function (i) { if (groups[i]) picked = picked.concat(groups[i].words || []); });
       words[b.id] = picked.map(function (x) { return byText[x.text]; }).filter(Boolean);
+      var phraseFilter = b.filters && b.filters.phrases;
+      var phrasePicks = Array.isArray(phraseFilter) && phraseFilter.length ? phraseFilter : allPhraseIndices;
+      var usedPhrases = {};
+      phrasePicks.forEach(function (i) {
+        if (usedPhrases[i] || !phraseItems[i]) return;
+        usedPhrases[i] = true;
+        words[b.id].push(phraseItems[i]);
+      });
       var isExtension = b.kind === 'extension' || b.id === 'es-all';
       books.push({
         id: b.id, name: b.title, shortName: shortNames[b.id] || b.title,
@@ -460,13 +518,13 @@
 
     var POS_LABELS = {
       noun: '名词', verb: '动词', adj: '形容词', adv: '副词', pron: '代词/限定词', num: '数词',
-      interj: '感叹词', conj: '连词', prep: '介词', art: '冠词', phrase: '短语/表达', other: '其他'
+      interj: '感叹词', conj: '连词', prep: '介词', art: '冠词', phrase: '短语/表达', abbr: '缩写', other: '其他'
     };
     var POS_COLORS = {};
     Object.keys(POS_LABELS).forEach(function (k) {
       POS_COLORS[k] = k === 'noun' ? 'var(--pos-noun)' : k === 'verb' ? 'var(--pos-verb)' : k === 'adj' ? 'var(--pos-adj)' : 'var(--brand)';
     });
-    var ORDER = ['noun', 'verb', 'adj', 'adv', 'pron', 'num', 'interj', 'conj', 'prep', 'art', 'phrase', 'other'];
+    var ORDER = ['noun', 'verb', 'adj', 'adv', 'pron', 'num', 'interj', 'conj', 'prep', 'art', 'phrase', 'abbr', 'other'];
 
     return {
       language: 'es', displayName: 'Español', nativeName: 'Español', direction: 'ltr',
@@ -556,12 +614,23 @@
       },
       tokens: {
         variants: function (headword) { return new Set(headword ? [String(headword).toLowerCase()] : []); },
+        phraseKey: function (text) {
+          return (foldAnswer(text).match(/[a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc\u00f1]+/g) || []).join(' ');
+        },
+        phraseForms: function (headword, extraForms) {
+          var out = new Set(), self = this;
+          [headword].concat(Array.isArray(extraForms) ? extraForms : []).forEach(function (value) {
+            var key = self.phraseKey(value);
+            if (key && key.indexOf(' ') > 0) out.add(key);
+          });
+          return Array.from(out);
+        },
         tokenize: tokenize,
         cleanLookupWord: cleanLookupWord
       },
       input: {
         nativeTextInput: true, overlay: true, acceptsComposition: true,
-        normalize: normalize, matches: matches, charEquals: charEquals, analyze: null
+        normalize: normalize, fold: foldAnswer, matches: matches, charEquals: charEquals, analyze: null
       },
       speech: { defaultTag: 'es-ES', sentenceTag: 'es-ES', voiceHint: 'es' },
       activity: { language: 'es', label: '西班牙语' },

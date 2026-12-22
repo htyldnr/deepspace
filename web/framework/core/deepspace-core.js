@@ -95,6 +95,7 @@
       display: 'all', sort: 'level', groupSize: 20, bigGroups: 10, layout: 'single',
       phonetic: 'both', spellPhon: true, packAnim: true, sideCollapsed: false,
       search: '', listTab: 0, freeGroups: [0], freeMode: 'spell', popOpen: false,
+      poolSearch: '', poolSort: 'book', poolTime: 'all', poolType: 'all', poolWrong: 'all', poolTab: 0,
       theme: 'light', audioOutput: ''
     };
   }

@@ -330,9 +330,33 @@
       '<p style="margin:6px 0 0">' + esc((b.notice || '') + (b.notice ? ' ' : '') + '共 ' + b.topics.length + ' 条语法，已按知识点去重；已收录并纳入：' + (b.includedBooks || []).map(function (x) { return x.name + '（' + x.level + ' · ' + x.count + ' 条）'; }).join('、') + '。' + boundary) + '</p>' +
       '</section>';
   }
+  /* 重绘保位：非英语语法页的整页正文重绘时，目录列表 .gtopics__list、
+     侧栏目录 .gside__topics 与 #content 都按当前身份保存滚动位置。
+     同一知识点/同一题揭晓反馈保留位置；换知识点、下一题、换书从顶部开始。 */
+  var scrollMemo = { page: {}, topics: {}, side: {} };
+  var renderedScrollIds = null;
+  function scrollIdentities() {
+    var b = curBook(), book = b ? b.id : '', view = S.view || '', sess = S.session;
+    var page = view + '|' + book;
+    if (view === 'book') page += '|' + (S.topicId || '');
+    else if (view === 'practice') page += '|' + (sess ? (sess.kind || '') + '|' + sess.index : 'summary');
+    return { page: page, topics: 'book|' + book, side: 'side|' + book };
+  }
+  function captureRenderedScroll() {
+    var ids = renderedScrollIds; if (!ids) return;
+    if (ids.page) scrollMemo.page[ids.page] = $s('#content').scrollTop;
+    var top = $s('.gtopics__list'); if (ids.topics && top) scrollMemo.topics[ids.topics] = top.scrollTop;
+    var side = $s('.gside__topics'); if (ids.side && side) scrollMemo.side[ids.side] = side.scrollTop;
+  }
+  function restoreRenderedScroll(ids) {
+    $s('#content').scrollTop = Math.max(0, Number(scrollMemo.page[ids.page]) || 0);
+    var top = $s('.gtopics__list'); if (top) top.scrollTop = Math.max(0, Number(scrollMemo.topics[ids.topics]) || 0);
+    var side = $s('.gside__topics'); if (side) side.scrollTop = Math.max(0, Number(scrollMemo.side[ids.side]) || 0);
+  }
   function render() {
     var blocked = missingCourse();
-    if (blocked) { renderUnavailable(blocked); return; }
+    captureRenderedScroll();
+    if (blocked) { renderedScrollIds = null; renderUnavailable(blocked); return; }
     var b = curBook(), view = S.view, h = '';
     if (view === 'practice') h = renderPractice();
     else if (view === 'shelf') h = renderShelf();
@@ -346,6 +370,9 @@
     shell.$$('#sideNav .gmore__btn').forEach(function (el) { el.classList.toggle('is-on', view === 'shelf'); });
     if (shell.EXPERIENCE.theme) shell.EXPERIENCE.hydrateIcons($s('#side') || document);
     if (root.innerWidth <= 860) shell.setSide(true);
+    var ids = scrollIdentities();
+    restoreRenderedScroll(ids);
+    renderedScrollIds = ids;
   }
   function navTo(view) {
     guard(function () {

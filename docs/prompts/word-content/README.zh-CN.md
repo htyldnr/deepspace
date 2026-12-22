@@ -24,7 +24,8 @@
 | 字段 | 类型/长度 | 必填 | 规则 |
 | --- | --- | --- | --- |
 | `lang` | 字符串 | 是 | 仅 `en/ja/ko/fr/de/es` 小写代码，必须与文件实际语种和目标词书一致 |
-| `word` | 字符串，≤80 | 是 | 目标语词头；不能有首尾空白、换行、制表符；同语种规范化后必须唯一 |
+| `word` | 字符串，≤80 | 是 | 目标语词头（单词、词组、常见缩写或专名，见 §2.2）；不能有首尾空白、换行、制表符；同语种规范化后必须唯一 |
+| `accepted_variants` | 字符串数组，1–8 项 | 否 | 可省略；词条的等价写法（如 `colour` 对应 `color`），每项 ≤80 字符，须符合该语种词头字形；不能与词头相同或彼此重复；匹配例句/短语/近义词时视同词头出现 |
 | `pos` | 字符串，≤20 | 是 | 主词性代码，仅用各语种允许的代码（见各语种提示语） |
 | `level` | 字符串，≤20 | 是 | 仅用各语种级别值（见第 3 节） |
 | `book_id` | 字符串，≤40 | 是 | 目标词书 ID，小写字母开头，仅小写字母/数字/连字符；必须是项目已有或负责人分配的 ID |
@@ -32,18 +33,19 @@
 | `translation` | 字符串，≤240 | 是 | 简明中文核心释义，必须有汉字；不是目标语释义 |
 | `means` | 数组，1–6 项 | 是 | 每项是 `[词性中文标签, 中文释义]` 两元素数组；首项标签必须与 `pos` 一致；中文释义 ≤200 字符，同词条内不得重复（忽略标点/大小写） |
 | `examples` | 数组，1–2 项 | 是 | 每项是 `[目标语例句, 中文译文]`；各自 ≤300 字符；目标语须使用词头，译句须为自然中文；同词条内例句不得重复 |
-| `phrases` | 数组，1–6 项 | 是 | 每项是 `[目标语短语/搭配, 中文释义]`；各自 ≤160 字符；短语必须包含词头（按规则允许的屈折），不得只重复词头；不得重复 |
+| `phrases` | 数组，1–6 项 | 是 | 每项是 `[目标语短语/搭配, 中文释义]`；各自 ≤160 字符；短语必须包含词头（或其 `accepted_variants`，按规则允许的屈折），不得只重复词头；不得重复 |
 | `synonyms` | 数组，0–6 项 | 是 | 无近义词必须写 `[]`。每项是 `[词性中文标签, 中文辨析, "近义词1 / 近义词2"]` 三元素数组；辨析 ≤120 字符且为中文；第三项 ≤160 字符，用半角 ` / ` 分隔 1–6 个目标语近义词（建议 2–4 个）；不能含空项、不能是词头自身、同一词条内每个近义词只能出现一次、整组不能重复 |
 | 读音字段 | 字符串，≤120 | 按语种 | 仅见第 3 节；不可写空串，不需要的可选字段应省略而不是写 null/空串 |
 
-任何未列出的字段（例如 `phonetic`、`antonyms`、`audio`、`note`、`id`、`unit`、`word_id`、拼错的 `synonym`）都会被当作未知字段拒绝。**当前 schema 不支持反义词字段**；近义词放在 `synonyms`，不要自创 `antonyms` 键，也不要把反义词塞进近义词串。
+除各语种读音字段和可选 `accepted_variants` 外，任何未列出的字段（例如 `phonetic`、`antonyms`、`audio`、`note`、`id`、`unit`、`word_id`、拼错的 `synonym`）都会被当作未知字段拒绝。**当前 schema 不支持反义词字段**；近义词放在 `synonyms`，不要自创 `antonyms` 键，也不要把反义词塞进近义词串。
 
 ### 2.2 文本规范
 
 - 所有字符串先做 Unicode NFC 规范化，去除首尾空白，不含换行、制表符或不可见控制字符。
+- **词头通用口径**：拉丁字母语种（`en/de/fr/es`）的 `word` 可以是单词、2–4 个词的词组（词间只用一个空格）、词内连字符/撇号复合词、常见带点缩写（如 `a.m.`、`z.B.`）或首字母大写/全大写专名；不允许数字、标点开头、斜杠、括号等符号。`en` 仅允许 ASCII。德语名词按正字法大写、其他词按规范小写，并保留 `ä/ö/ü/ß`；法语/西语保留重音符号；日、韩仍按下表原词形口径。只收词典、教材或可靠语料中真实、常用的词条，不用词组/缩写名义收完整句子或生造搭配。
 - 中文释义、译文、短语释义、近义词辨析必须使用简体中文并含汉字；不能是纯目标语/拼音/符号，不能混入假名、谚文、西里尔字母。中文里只允许 2–6 位全大写拉丁缩写（如 `CBD`、`IELTS`），小写外文词会被拒绝。
 - 目标语例句和短语中不得夹入中文、其他语种文字或拉丁转写（例如日语例句不能出现罗马字，韩语例句不能出现拉丁字母/汉字；拉丁语种不能混入假名、谚文、汉字、西里尔字母）。各语种标点与字符见其提示语。
-- 例句和短语优先使用词头的原形，确保词头逐字出现。匹配允许有限屈折：英语常见 `-s/-es/-ed/-ing` 等；德语词尾变化及部分前缀屈折；法语/西班牙语动词变位和名词复数使用规则前缀/词干；日语只检查词头原文是否为子串；韩语检查原词，或以 `다` 结尾的谓词可用去掉 `다` 的词干匹配。**不符合规则的自然屈折可能被误报，最稳妥的做法是让例句直接包含词典形词头；日语/韩语的活用形若改变词干，请调整例句使其包含词头本身。**
+- 例句和短语优先使用词头的原形或 `accepted_variants` 中的等价写法（如 `colour` 与 `color`），确保词头逐字出现。匹配允许有限屈折：英语常见 `-s/-es/-ed/-ing` 等；德语词尾变化及部分前缀屈折；法语/西班牙语动词变位和名词复数使用规则前缀/词干；日语只检查词头原文是否为子串；韩语检查原词，或以 `다` 结尾的谓词可用去掉 `다` 的词干匹配。**不符合规则的自然屈折可能被误报，最稳妥的做法是让例句直接包含词典形词头或已登记的等价写法；日语/韩语的活用形若改变词干，请调整例句使其包含词头本身。**
 - 例句必须是真实、完整、自然、符合语法的句子，突出词头典型用法；两条例句应语境不同，不能只换标点。中文译文准确通顺，不保留外文原句或“机翻：”等字样。
 - 短语不是任意造句：写词典化、高频、可直接记忆的固定搭配或短语，且每条都实际包含词头。仅写词头本身、只加标点、同义反复或重复搭配都会失败。
 
@@ -59,12 +61,12 @@
 
 | 语种 | 读音字段（额外于公共字段） | `pos` 允许代码 | `level` 允许值 | 项目已有/课程目录中的目标词书 ID（最终以负责人分配为准） |
 | --- | --- | --- | --- | --- |
-| `en` 英语 | **必填** `phonetic_uk`, `phonetic_us`：英/美式 IPA，均须 `/.../` 包裹 | `noun, verb, adj, adv, num, art, prep, conj, pron, interj, aux` | `A1, A2, B1, B2, C1, C2` | `primary, cet4, cet6, kaoyan, ielts, toefl, gre, zhongkao, gaokao, nce1, nce2` |
+| `en` 英语 | **必填** `phonetic_uk`, `phonetic_us`：英/美式 IPA，均须 `/.../` 包裹 | `noun, verb, adj, adv, num, art, prep, conj, pron, interj, aux, phrase, abbr` | `A1, A2, B1, B2, C1, C2` | `primary, cet4, cet6, kaoyan, ielts, toefl, gre, zhongkao, gaokao, nce1, nce2` |
 | `ja` 日语 | **必填** `roman`（Hepburn 罗马字，小写 ASCII，可词间单空格）、`kana`（纯假名读音） | `noun, verb, adj, adv, exp, interj, pron, num, conj, aux, particle, prefix, suffix, counter, copula` | `入门, N5, N4, N3, N2, N1` | `ja-starter, ja-foundation, ja-practical, ja-all, ja-n5-core, ja-n4-core, ja-n3-core, ja-n2-core, ja-n1-core` |
 | `ko` 韩语 | **必填** `roman`（韩语罗马字拼写，小写 ASCII）；**可选** `pron`（仅标准发音与拼写不同时填标准发音谚文） | `noun, verb, adj, adv, pron, num, interj, det` | `入门, 初级, 中级, 高级` | `ko-starter, ko-foundation, ko-practical, ko-all`（其他专项书 ID 须项目确认） |
-| `fr` 法语 | **必填** `ipa`：法语 IPA，须 `/.../` 包裹 | `noun, verb, adj, adv, exp, pron, num, conj, prep, interj, intj, det, aux, article, phrase, name, participle` | `入门, 基础, 进阶, 综合` | `fr-starter, fr-foundation, fr-practical, fr-all` |
-| `de` 德语 | **必填** `ipa`：德语 IPA，须 `/.../` 包裹 | `noun, verb, adj, adv, prep, conj, pron, num, part, interj` | `入门, 基础, 进阶` | `de-a1, de-alltag, de-b1, de-g1, de-g2, de-g3, de-g4, de-g5` |
-| `es` 西班牙语 | **必填** `ipa`：西班牙地区标准 IPA，须 `/.../` 包裹 | `noun, verb, adj, adv, pron, num, interj, conj, prep, art, phrase, other` | `入门, 基础, 进阶, 拓展一, 拓展二` | `es-starter, es-foundation, es-practical, es-all`（其他专项书 ID 须项目确认） |
+| `fr` 法语 | **必填** `ipa`：法语 IPA，须 `/.../` 包裹 | `noun, verb, adj, adv, exp, pron, num, conj, prep, interj, intj, det, aux, article, phrase, name, participle, abbr` | `入门, 基础, 进阶, 综合` | `fr-starter, fr-foundation, fr-practical, fr-all` |
+| `de` 德语 | **必填** `ipa`：德语 IPA，须 `/.../` 包裹 | `noun, verb, adj, adv, prep, conj, pron, num, part, interj, phrase, abbr` | `入门, 基础, 进阶` | `de-a1, de-alltag, de-b1, de-g1, de-g2, de-g3, de-g4, de-g5` |
+| `es` 西班牙语 | **必填** `ipa`：西班牙地区标准 IPA，须 `/.../` 包裹 | `noun, verb, adj, adv, pron, num, interj, conj, prep, art, phrase, other, abbr` | `入门, 基础, 进阶, 拓展一, 拓展二` | `es-starter, es-foundation, es-practical, es-all`（其他专项书 ID 须项目确认） |
 
 读音规则要点：
 

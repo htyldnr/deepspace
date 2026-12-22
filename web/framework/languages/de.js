@@ -58,15 +58,78 @@
   var BAR_MOTIF = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h16v2H2zM2 12h10v2H2z" fill="currentColor"/></svg>';
   var TRI_MOTIF = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7 14H3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 
+  /* 每本德语词书共用的常用短语。只展示经项目整理的中文，并核对其短语
+     形式确实出现在 @langle/de 的原短语数据中；不把机器提取的全部搭配
+     直接当成可靠释义。 */
+  var COMMON_PHRASES = [
+    ['Guten Morgen', '早上好'],
+    ['Guten Tag', '你好（白天问候）'],
+    ['Guten Abend', '晚上好'],
+    ['Gute Nacht', '晚安'],
+    ['Wie geht es dir?', '你好吗？（对熟人、朋友）'],
+    ['Wie geht es Ihnen?', '您好吗？（礼貌称呼）'],
+    ['Wie heißen Sie?', '您叫什么名字？'],
+    ['Ich heiße …', '我叫……'],
+    ['Ich habe Hunger.', '我饿了。'],
+    ['Ich liebe dich.', '我爱你。'],
+    ['Ich verstehe nicht.', '我不明白。'],
+    ['Ich habe eine Frage.', '我有一个问题。'],
+    ['Ich spreche kein Deutsch.', '我不会说德语。'],
+    ['Wie spät ist es?', '现在几点了？'],
+    ['Ich habe mich verlaufen.', '我迷路了。'],
+    ['Wie bitte?', '请再说一遍？'],
+    ['Danke schön.', '非常感谢。'],
+    ['Vielen Dank.', '非常感谢。'],
+    ['Vielen lieben Dank.', '非常感谢。'],
+    ['Bitte schön.', '不客气。'],
+    ['Keine Ursache.', '不客气。'],
+    ['Kein Problem.', '没问题。'],
+    ['Es tut mir leid.', '很抱歉。'],
+    ['Gern geschehen.', '不客气，乐意效劳。'],
+    ['Auf Wiedersehen.', '再见。'],
+    ['Guten Appetit!', '祝您胃口好！'],
+    ['Zum Wohl!', '干杯！'],
+    ['Alles klar.', '好的，明白了。'],
+    ['Auf jeden Fall.', '当然；无论如何。'],
+    ['Auf keinen Fall.', '绝不；绝对不行。'],
+    ['Ich möchte …', '我想要……']
+  ];
+
+  function buildPhraseEntries(entries) {
+    var sources = {}, existing = {}, out = {};
+    Object.keys(entries || {}).forEach(function (head) {
+      var e = entries[head] || {};
+      if (e.w) existing[foldAnswer(e.w)] = true;
+      (e.ph || []).forEach(function (pair) {
+        if (pair && pair[0]) sources[foldAnswer(pair[0])] = true;
+      });
+    });
+    COMMON_PHRASES.forEach(function (pair, index) {
+      var text = pair[0], zh = pair[1];
+      var sourceKey = foldAnswer(text.replace(/[.!?…]+$/g, ''));
+      if (!zh || !sources[sourceKey] || existing[foldAnswer(text)]) return;
+      existing[foldAnswer(text)] = true;
+      out['@common-phrase/' + index] = {
+        w: text, ipa: '', pos: 'phrase', lv: '日常短语', m: zh, means: [['短语', zh]],
+        ex: [], ph: [], syn: [], forms: {}, formsKind: 'other', formsNote: '该词性无活用',
+        formsProvenance: '', reviewStatus: 'project-authored',
+        provenance: '来源：DeepSpace 常用短语补充；短语形式与 @langle/de 原短语数据核对，中文为项目整理。'
+      };
+    });
+    return out;
+  }
+
   function compileWords(data) {
     var entries = data.entries || {};
+    var phraseEntries = buildPhraseEntries(entries);
+    var phraseHeads = Object.keys(phraseEntries);
     var words = {};
     var allWords = [];
     var allSet = {};
     (data.books || []).forEach(function (book) {
       var list = [];
-      (book.words || []).forEach(function (head) {
-        var src = entries[head];
+      (book.words || []).concat(phraseHeads).forEach(function (head) {
+        var src = entries[head] || phraseEntries[head];
         if (!src) throw new Error('German content: missing entry ' + head);
         var extra = {
           uk: src.ipa || '',
@@ -97,6 +160,35 @@
     if (!opts || opts.trim !== false) out = out.replace(/^\s+|\s+$/g, '');
     return out;
   }
+  // Shared comparison rules for German answers (also documented in runtime.js
+  // and tests/test_word_judge_rules.js):
+  //   * case is ignored (Haus = haus = HAUS);
+  //   * ä ö ü ß are distinct letters: umlauts are NOT stripped (über ≠ uber) and
+  //     ß is NOT folded to ss (Straße ≠ Strasse), while ẞ folds to ß like any
+  //     uppercase letter (STRAẞE = Straße);
+  //   * typographic apostrophes / common hyphens are unified with ' and -;
+  //   * NBSP becomes a space, whitespace runs collapse to one ASCII space and
+  //     are trimmed. Optional spellings (e.g. Swiss "Strasse") are passed as
+  //     accepted variants rather than hard-coded here.
+  var APOSTROPHES_RE = /[\u2018\u2019\u02BC\u2032]/g;
+  var HYPHENS_RE = /[\u2010\u2011\u2012\u2013\u2014\u2212]/g;
+  function canonTypography(s) {
+    return s.replace(APOSTROPHES_RE, "'").replace(HYPHENS_RE, '-');
+  }
+  function foldAnswer(input) {
+    var s = String(input == null ? '' : input).normalize('NFC').replace(/\u00A0/g, ' ');
+    return canonTypography(s).toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function singleUnit(a) {
+    var s = String(a == null ? '' : a);
+    if (/^\s+$/.test(s)) return ' ';
+    return canonTypography(s.normalize('NFC').replace(/\u00A0/g, ' ')).toLowerCase();
+  }
+  function charEquals(a, b) { return singleUnit(a) === singleUnit(b); }
+  function matches(a, b) {
+    var x = foldAnswer(a), y = foldAnswer(b);
+    return x !== '' && x === y;
+  }
   var WORD_RE = /[A-Za-zÄÖÜäöüßẞ]+(?:[-’'][A-Za-zÄÖÜäöüßẞ]+)*/g;
   var LETTER_RE = /[^A-Za-zÄÖÜäöüßẞ]+/g;
 
@@ -122,7 +214,7 @@
     var books = (data.books || []).map(function (b) {
       var isExtension = b.kind === 'extension';
       return {
-        id: b.id, name: b.name, cat: b.cat || '', desc: b.desc || '', total: (b.words || []).length,
+        id: b.id, name: b.name, cat: b.cat || '', desc: b.desc || '', total: compiled.words[b.id].length,
         kind: isExtension ? 'extension' : 'book',
         kindLabel: b.kindLabel || (isExtension ? '拓展' : '教材'),
         isBook: !isExtension,
@@ -200,15 +292,15 @@
         explicitMissing: false,
         spellingInputAria: '德语拼写输入框，请用真实键盘与系统输入法输入',
         composingHint: '输入法合成中…确认上屏后自动判定，合成期间不会判错',
-        spellInputHint: '请输入德语词条，注意名词首字母大写及 ä ö ü ß；输入法合成期间不判错',
-        spellActionHint: '用真实键盘或系统输入法输入，注意大小写和变音字母；确认上屏后自动判定',
-        spellPrompt: '中 → 德 · 输入德语词条，注意大小写与 ä ö ü ß',
+        spellInputHint: '请输入德语词条，注意 ä ö ü ß 等字母（大小写不区分）；输入法合成期间不判错',
+        spellActionHint: '用真实键盘或系统输入法输入，注意变音字母 ä ö ü ß；确认上屏后自动判定',
+        spellPrompt: '中 → 德 · 输入德语词条，注意 ä ö ü ß（大小写不区分）',
         spellPromptLong: '看中文释义（可听读音），用真实键盘或系统输入法写出德语词条',
         translateBadge: '德 → 中',
         spellBadge: '中 → 德',
         translatePrompt: '德 → 中 · 选中后立即显示对错与答案',
         translateDesc: '看德语词条，从 4 个中文释义里选出正确的一个；选中后立即显示对错与答案。',
-        spellDesc: '看中文释义（可听读音），用真实键盘或系统输入法写出德语词条；合成期间不判错，确认上屏后自动判定，注意名词首字母大写。',
+        spellDesc: '看中文释义（可听读音），用真实键盘或系统输入法写出德语词条；合成期间不判错，确认上屏后自动判定，大小写不区分，变音字母 ä ö ü ß 须准确。',
         translateShort: '德 → 中，4 选 1，选中即显示答案。',
         spellShort: '中 → 德，使用真实键盘或系统输入法输入。',
         spellingTarget: '德语',
@@ -218,8 +310,8 @@
         wordCardPhonTitle: '标准德语 IPA + 点读',
         wordCardPhonNote: '标准德语 IPA · 点读使用浏览器德语语音（de-DE）。',
         phoneticNote: '标准德语 IPA · 开放许可德语词库。',
-        spellWrong: '下划线处有误（注意大小写与 ä ö ü ß），请按 Backspace 修改',
-        wrongHint: '下划线处有误（注意大小写与 ä ö ü ß），请按 Backspace 修改',
+        spellWrong: '下划线处有误（注意 ä ö ü ß，大小写不区分），请按 Backspace 修改',
+        wrongHint: '下划线处有误（注意 ä ö ü ß，大小写不区分），请按 Backspace 修改',
         correct: '拼写正确',
         wrong: '拼写有误',
         source: '内容来源',
@@ -259,14 +351,15 @@
       pos: {
         labels: {
           noun: '名词', verb: '动词', adj: '形容词', adv: '副词',
-          conj: '连词', prep: '介词', pron: '代词', num: '数词', interj: '感叹词', part: '语气词'
+          conj: '连词', prep: '介词', pron: '代词', num: '数词', interj: '感叹词', part: '语气词',
+          phrase: '短语', abbr: '缩写'
         },
         colors: {
           noun: 'var(--pos-noun)', verb: 'var(--pos-verb)', adj: 'var(--pos-adj)',
           adv: 'var(--pos-adv)', conj: 'var(--pos-other)', prep: 'var(--pos-other)',
           pron: 'var(--pos-other)', num: 'var(--pos-other)', interj: 'var(--pos-other)', part: 'var(--pos-other)'
         },
-        order: ['noun', 'verb', 'adj', 'adv', 'prep', 'conj', 'pron', 'num', 'part', 'interj']
+        order: ['noun', 'verb', 'adj', 'adv', 'prep', 'conj', 'pron', 'num', 'part', 'interj', 'phrase', 'abbr']
       },
       levels: { '入门': 1, '基础': 2, '进阶': 3 },
       phonetics: {
@@ -297,6 +390,17 @@
           var s = normalize(headword);
           return new Set(s ? [s] : []);
         },
+        phraseKey: function (text) {
+          return (foldAnswer(text).match(/[a-z\u00e4\u00f6\u00fc\u00df]+(?:-[a-z\u00e4\u00f6\u00fc\u00df]+)*/g) || []).join(' ');
+        },
+        phraseForms: function (headword, extraForms) {
+          var out = new Set(), self = this;
+          [headword].concat(Array.isArray(extraForms) ? extraForms : []).forEach(function (value) {
+            var key = self.phraseKey(value);
+            if (key && key.indexOf(' ') > 0) out.add(key);
+          });
+          return Array.from(out);
+        },
         tokenize: tokenize,
         cleanLookupWord: function (s) { return String(s == null ? '' : s).replace(LETTER_RE, ''); }
       },
@@ -305,13 +409,9 @@
         overlay: true,
         acceptsComposition: true,
         normalize: normalize,
-        matches: function (a, b) {
-          var x = normalize(a), y = normalize(b);
-          return x !== '' && x === y;
-        },
-        charEquals: function (a, b) {
-          return String(a == null ? '' : a) === String(b == null ? '' : b);
-        },
+        fold: foldAnswer,
+        matches: matches,
+        charEquals: charEquals,
         analyze: null
       },
       speech: { defaultTag: 'de-DE', sentenceTag: 'de-DE', voiceHint: 'de-DE' },

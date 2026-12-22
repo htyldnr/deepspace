@@ -508,6 +508,7 @@ done（今日完成；次日 date 不同 → ensureDaily 新建 new）
 - `fetchLookup(word)`：缓存以英文小写为键；本地模式返回本地词条或 null；在线先 `GET /api/word-module/lookup?word=`，失败回本地，再失败 null。缓存缺 book/lang 维度，是阶段 4 要改的。
 - `openWordPop(raw,anchor)`：当前仅清洗 ASCII 字母；显示 loading/定位；token 防止过期响应覆盖新浮层。`wordPopHTML` 展示词、被点变形→原形提示、按偏好英/美音标、最多4释义、词形、最多2例句/3短语/2近义。`placeWordPop` 水平夹在视口10px边距内，优先anchor下方8px，空间不足放上方；窗口 resize/scroll 捕获关闭。无结果给空结构显示暂无释义。
 - `hydrateWordForms`、`wordLookupCache` 均为英语数据假设，新增语种必须替换查词键/分词/缓存。
+- **滚动边界（r69 回归）**：`.wpop` 自身是 `overflow:auto` + `overscroll-behavior:contain`；`window` 的捕获 `scroll` 监听必须先用 `isWordPopScroll(target)` 放行 `#wordPop` 及其内部节点，只有背后页面滚动才调用 `closeWordPop()`。否则滚轮滚浮层正文会派发 scroll 并误关浮层；到顶/底的滚动链穿透背景也会误关。改动见 `tests/test_word_popover_scroll.js` 与 `test_word_popover_highlight.js`。
 
 ### 5.5 今日学习全流程
 

@@ -15,6 +15,12 @@ datas = [
     (str(ROOT / "web"), "web"),
     (str(ROOT / "migrations"), "migrations"),
     (str(ROOT / "seed_data"), "seed_data"),
+    # 语法/音标种子 JSON：main.py 启动时会按指纹把它们同步进用户已有数据库。
+    # 漏掉这一目录时，开发源码运行正常，但打包版 ensure_seed() 找不到目录，
+    # 旧数据库不会补上 A2–C1 语法书，用户选“初中英语”等课程会误报语法未配置。
+    (str(ROOT / "scripts" / "grammar_seed"), "scripts/grammar_seed"),
+    # 英语短语种子：启动时增量并入已有用户的各词书，不能只靠首启 seed_data。
+    (str(ROOT / "scripts" / "phrase_seed"), "scripts/phrase_seed"),
     # 离线快档语音运行时：Supertonic 模型 + 随包 vendored 的 sherpa-onnx
     # 由 app/infra/tts_neural.py 在运行时加入 sys.path，不依赖用户环境 pip 安装。
     (str(ROOT / "resources" / "tts"), "resources/tts"),
@@ -54,6 +60,8 @@ hiddenimports += [
     "uvicorn.protocols.http.auto",
     "uvicorn.protocols.websockets.auto",
     "uvicorn.lifespan.on",
+    "scripts.seed_grammar",
+    "scripts.seed_phrases",
     "webview.platforms.edgechromium",
     "webview.platforms.winforms",
 ]

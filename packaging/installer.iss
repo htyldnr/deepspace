@@ -1,7 +1,7 @@
 ; DeepSpace Windows 安装程序（Inno Setup 6）
 ; 先运行 scripts\build_release.ps1 生成 dist\DeepSpace-portable，再用 ISCC 编译本文件。
 #define MyAppName "DeepSpace"
-#define MyAppVersion "1.0.3"
+#define MyAppVersion "1.0.5"
 #define MyAppPublisher "DeepSpace"
 #define MyAppExeName "DeepSpace.exe"
 

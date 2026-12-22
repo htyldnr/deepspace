@@ -20,6 +20,7 @@ POS_DISPLAY = {
     "noun": "n.", "verb": "v.", "adj": "adj.", "adv": "adv.",
     "num": "num.", "art": "art.", "prep": "prep.", "conj": "conj.",
     "pron": "pron.", "interj": "interj.", "aux": "aux.",
+    "phrase": "phr.", "abbr": "abbr.",
 }
 POS_WORDS = set(POS_DISPLAY)
 # ECDICT pos 字段的代码含义：n 名词 v 动词 a/j 形容词 r 副词 p 代词
@@ -30,6 +31,9 @@ POS_CODES = {
     "t": "art", "d": "art",
 }
 _MEAN_LABEL_RE = re.compile(r"^\s*([A-Za-z]{1,6}\.)\s*(.+)$")
+_ABBR_RE = re.compile(
+    r"^(?:[A-Z]{2,8}|(?:[A-Za-z]\.){2,}[A-Za-z]?\.?|[A-Za-z]{1,6}\.)$"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -45,14 +49,28 @@ def _wrap_phonetic(p) -> str:
     return f"/{text}/"
 
 
-def _dominant_pos(pos_text) -> str:
-    """把 ECDICT 的 `n:4/v:96` 或已是英文键的词性归一成前端用词。"""
+def _pos_label(pos: str) -> str:
+    """词性标签；未知词性不冒充名词，退回中性说明。"""
+    return POS_DISPLAY.get(pos, "释义")
+
+
+def _dominant_pos(pos_text, word="") -> str:
+    """把 ECDICT 的 `n:4/v:96` 或英文键归一成前端用词。
+
+    ECDICT 对词组、缩写、专名和许多屈折形式不标词性（pos 为空）。
+    空词性先按词头形状区分 phrase/abbr，其余保留为空，不再一律回退 noun。
+    """
     text = str(pos_text or "").strip().lower()
     if not text:
-        return "noun"
+        head = str(word or "").strip()
+        if any(ch.isspace() for ch in head):
+            return "phrase"
+        if _ABBR_RE.match(head):
+            return "abbr"
+        return ""
     if text in POS_WORDS:
         return text
-    best, best_weight = "noun", -1.0
+    best, best_weight = "", -1.0
     for part in text.replace(" ", "").split("/"):
         if not part:
             continue
@@ -64,8 +82,9 @@ def _dominant_pos(pos_text) -> str:
         key = POS_CODES.get(code[:1], None) or POS_CODES.get(code, None)
         if key is None:
             code_map = {"aux": "aux", "adj": "adj", "adv": "adv"}
-            key = code_map.get(code, "noun")
-            w = max(w, 0.0)
+            key = code_map.get(code)
+            if key is None:
+                continue
         if w > best_weight:
             best, best_weight = key, w
     return best
@@ -88,7 +107,7 @@ def _clean_means(translation, pos="noun"):
         if m:
             label, body = m.group(1), m.group(2)
         else:
-            label, body = POS_DISPLAY.get(pos, "n."), line
+            label, body = _pos_label(pos), line
         body = body.replace(",", "；").replace("，", "；")
         body = re.sub(r"[；;]\s*", "；", body).strip("；; ")
         if body:
@@ -111,7 +130,7 @@ def _book_words(con, book_id):
         word = r["word"]
         uk = _wrap_phonetic(r["phonetic_uk"] or r["phonetic"])
         us = _wrap_phonetic(r["phonetic_us"] or r["phonetic"])
-        pos = _dominant_pos(r["pos"])
+        pos = _dominant_pos(r["pos"], r["word"])
         means = _json_list(r["means_json"])
         if not means:
             means = _clean_means(r["translation"], pos)
@@ -120,7 +139,7 @@ def _book_words(con, book_id):
             if isinstance(item, (list, tuple)) and len(item) >= 2:
                 norm_means.append([str(item[0]), str(item[1])])
         if not norm_means:
-            norm_means = [[POS_DISPLAY.get(pos, "n."), str(r["translation"] or "")]]
+            norm_means = [[_pos_label(pos), str(r["translation"] or "")]]
         first_mean = norm_means[0][1]
         words.append([word, uk, first_mean, pos, str(r["level"] or "")])
         extras[word] = {
@@ -205,17 +224,17 @@ def get_book_words(con, user_id, book_id) -> dict:
 # ---------------------------------------------------------------------------
 
 def _lookup_token(raw) -> str:
-    text = str(raw or "").strip()
-    cleaned = re.sub(r"^[^A-Za-z]+|[^A-Za-z]+$", "", text)
-    if cleaned:
-        text = cleaned
+    text = re.sub(r"\s+", " ", str(raw or "").replace("’", "'").strip())
+    # 去掉句首/句末标点，但保留 a.m. / etc. 这类缩写末尾的点。
+    text = re.sub(r"^[^A-Za-z]+", "", text)
+    text = re.sub(r"[^A-Za-z.]+$", "", text)
     if not text or len(text) > 64 or not re.search(r"[A-Za-z]", text):
         raise ValueError("invalid word")
     return text
 
 
 def _lookup_candidates(word: str) -> list[str]:
-    base = word.strip().replace("’", "'")
+    base = re.sub(r"\s+", " ", word.replace("’", "'").strip())
     cands: list[str] = []
     for c in lemma_candidates(base):
         if c and c not in cands:
@@ -223,6 +242,11 @@ def _lookup_candidates(word: str) -> list[str]:
     for c in (base, base.lower()):
         if c and c not in cands:
             cands.append(c)
+    if base.endswith("."):
+        bare = base.rstrip(".")
+        for c in (bare, bare.lower()):
+            if c and c not in cands:
+                cands.append(c)
     for c in list(cands):
         if c.lower().endswith("'s") and len(c) > 2:
             bare = c[:-2]
@@ -309,12 +333,12 @@ def _lookup_local_row(con, word: str) -> dict | None:
     row = repository.lookup_word_row(con, word)
     if row is None:
         return None
-    pos = _dominant_pos(row["pos"])
+    pos = _dominant_pos(row["pos"], row["word"])
     means = _json_list(row["means_json"])
     if not means:
         means = _clean_means(row["translation"], pos)
     if not means:
-        means = [[POS_DISPLAY.get(pos, "n."), str(row["translation"] or "")]]
+        means = [[_pos_label(pos), str(row["translation"] or "")]]
     uk = _wrap_phonetic(row["phonetic_uk"] or row["phonetic"])
     us = _wrap_phonetic(row["phonetic_us"] or row["phonetic"])
     return _lookup_payload(
@@ -336,12 +360,12 @@ def _lookup_ecdict_row(ec, word: str) -> dict | None:
         return None
     if row is None:
         return None
-    pos = _dominant_pos(row["pos"])
+    pos = _dominant_pos(row["pos"], row["word"])
     means = _clean_means(row["translation"], pos)
     if not means and row["translation"]:
-        means = [[POS_DISPLAY.get(pos, "n."), str(row["translation"])]]
+        means = [[_pos_label(pos), str(row["translation"])]]
     phonetic = _wrap_phonetic(row["phonetic"])
-    forms = _parse_forms(row["word"], row["exchange"])
+    forms = {} if pos in {"phrase", "abbr"} else _parse_forms(row["word"], row["exchange"])
     return _lookup_payload(row["word"], phonetic, phonetic, pos, "", means, [], [], [], forms)
 
 
@@ -352,7 +376,8 @@ def lookup_word(con, word: str) -> dict:
     for cand in cands:
         hit = _lookup_local_row(con, cand)
         if hit:
-            hit["forms"] = _fetch_ecdict_forms(hit["word"])
+            if hit["pos"] not in {"phrase", "abbr"}:
+                hit["forms"] = _fetch_ecdict_forms(hit["word"])
             return hit
     ec = None
     try:
@@ -653,6 +678,8 @@ def mark_word(con, user_id, book_id, word, learned) -> dict:
         d = _daily_to_dict(drow)
         learned_map = _learned_map(con, user_id, book_id, d["words"])
         d["phase"] = compute_phase(d["words"], d["viewed"], learned_map)
+        # 学会/取消学会会改变复习池；随机复习的旧名单不能继续复用。
+        d["random_words"] = []
         _save_daily(con, user_id, book_id, d)
         phase_out = d["phase"]
     con.commit()
@@ -720,6 +747,13 @@ def apply_answer_effects(con, user_id, book_id, *, kind, mode, word,
         learned = _learned_map(con, user_id, book_id, d["words"])
         d["phase"] = compute_phase(d["words"], d["viewed"], learned)
         _save_daily(con, user_id, book_id, d)
+    elif kind in ("review", "recent", "random"):
+        # 到期时间/错题计数已经变化，下次进入随机复习必须按最新状态重排。
+        drow = repository.get_daily_row(con, user_id, book_id, today)
+        if drow:
+            daily = _daily_to_dict(drow)
+            daily["random_words"] = []
+            _save_daily(con, user_id, book_id, daily)
     return st, d, auto_learned
 
 
@@ -806,9 +840,10 @@ def review_plan(con, user_id, book_id) -> dict:
     s = load_settings(con, user_id, book_id)
     total = clamp(s["review_total"], 5, 100)
 
-    words = [w for w in d["review_words"] if w in pool_words]
-    if not words:
-        words = select_review_words(pool, total, today, yesterday)
+    # 复习池会随今日学习、手动改状态、错题次数和其他端同步实时变化。
+    # 每次都按当前池重新选词；旧缓存仅在结果完全一致时才无需写库。
+    words = select_review_words(pool, total, today, yesterday)
+    if words != d["review_words"]:
         d["review_words"] = words
         _save_daily(con, user_id, book_id, d)
         con.commit()
@@ -876,21 +911,29 @@ def random_plan(con, user_id, book_id, force_shuffle=False) -> dict:
 
     if force_shuffle:
         d["random_words"] = []
-    words = d["random_words"]
-    if not words:
-        if due:
-            words = [r["word"] for r in due[:limit]]
-            mode = "due"
-        else:
+    pool_words = {r["word"] for r in pool}
+    cached = [w for w in d["random_words"] if w in pool_words][:limit]
+    due_words = [r["word"] for r in due]
+    due_set = set(due_words)
+    if due:
+        # 到期模式只复用仍到期的部分，并把新到期的词补进剩余名额。
+        words = [w for w in cached if w in due_set]
+        if len(words) < limit:
+            seen = set(words)
+            words.extend(w for w in due_words if w not in seen and len(words) < limit)
+        mode = "due"
+    else:
+        # 没有到期词才随机抽；抽过的缓存一旦被 mark/作答清空会重新洗牌。
+        words = cached
+        if not words:
             all_words = [r["word"] for r in pool]
             random.shuffle(all_words)
             words = all_words[:limit]
-            mode = "random"
+        mode = "random"
+    if words != d["random_words"]:
         d["random_words"] = words
         _save_daily(con, user_id, book_id, d)
         con.commit()
-    else:
-        mode = "due" if due else "random"
     return {
         "book_id": book_id, "date": today, "words": words, "count": len(words),
         "pool": len(pool), "due_count": due_count, "mode": mode,

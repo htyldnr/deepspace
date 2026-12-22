@@ -75,6 +75,27 @@
     });
     var allFlat = [];
     perGroup.forEach(function (arr) { arr.forEach(function (w) { allFlat.push(w); }); });
+    /* 每一本词书的总词表都包含课程短语；课程原短语数组与分组顺序保持原样。 */
+    var phraseItems = [];
+    var phraseKeys = {};
+    allFlat.forEach(function (w) { phraseKeys[String(w.w).trim().toLowerCase()] = true; });
+    (Array.isArray(data.phrases) ? data.phrases : []).forEach(function (x, i) {
+      var text = String(x && x.text || '').trim();
+      var zh = cleanGloss(String(x && x.zh || '').trim());
+      var key = text.toLowerCase();
+      if (!text || !zh || phraseKeys[key]) return;
+      phraseKeys[key] = true;
+      var means = [['短语', zh]];
+      if (x.tip) means.push(['用法提示', String(x.tip)]);
+      phraseItems[i] = {
+        w: text, uk: '', us: '', m: zh, ipa: '', pos: 'phrase', lv: x.level || '入门', raw: x,
+        extra: {
+          ex: [], ph: [], syn: [], ant: {}, forms: null, formsKind: 'other', formsNote: '该词性无活用',
+          formsProvenance: '', pitch: [], means: means, provenance: '来源：DeepSpace 法语课程短语。'
+        }
+      };
+    });
+    var allPhraseIndices = Object.keys(phraseItems).map(Number);
     var wordsByBook = {};
     function indicesFor(sel) {
       if (sel === 'all' || !Array.isArray(sel)) return groups.map(function (_, i) { return i; });
@@ -96,6 +117,14 @@
       var gs = indicesFor(b.filters && b.filters.vocab_groups);
       var ws = [];
       gs.forEach(function (gi) { perGroup[gi].forEach(function (w) { ws.push(w); }); });
+      var phraseFilter = b.filters && b.filters.phrases;
+      var phrasePicks = Array.isArray(phraseFilter) && phraseFilter.length ? phraseFilter : allPhraseIndices;
+      var usedPhrases = {};
+      phrasePicks.forEach(function (i) {
+        if (usedPhrases[i] || !phraseItems[i]) return;
+        usedPhrases[i] = true;
+        ws.push(phraseItems[i]);
+      });
       wordsByBook[b.id] = ws;
       return {
         id: b.id, name: b.title, title: b.title, cat: b.id === 'fr-all' ? '拓展 · 三册合集' : '法语教材', stage: b.stage, desc: b.desc || '',
@@ -268,40 +297,49 @@
     FR.data = data; FR.groups = groups; FR.books = books; FR.wordsByBook = wordsByBook;
     var defaultBook = (books[0] && books[0].id) || 'fr-starter';
 
-    function nfc(s) { return String(s == null ? '' : s).normalize('NFC').replace(/[\u2018\u2019\u02BC\u2032]/g, "'"); }
+    var APOSTROPHES_RE = /[\u2018\u2019\u02BC\u2032]/g;
+    var HYPHENS_RE = /[\u2010\u2011\u2012\u2013\u2014\u2212]/g;
+    function nfc(s) {
+      return String(s == null ? '' : s).normalize('NFC')
+        .replace(APOSTROPHES_RE, "'").replace(HYPHENS_RE, '-');
+    }
     function normalize(s, opts) {
       var v = nfc(s);
       return (opts && opts.trim === false) ? v : v.trim();
     }
+    // Shared comparison rules for French answers (also documented in runtime.js
+    // and tests/test_word_judge_rules.js):
+    //   * NFC; case is ignored (Élève = élève); accents, ç and œ are significant
+    //     and never stripped (élève ≠ eleve, déjà ≠ deja);
+    //   * curly/straight apostrophes all become ', common hyphens become -;
+    //   * whitespace runs collapse to one ASCII space and are trimmed, so
+    //     internal single spaces stay significant while extra/outer spaces do
+    //     not decide correctness (s’il  vous plaît = s'il vous plaît).
     function fold(s) {
-      return normalize(s).replace(/\s+/g, ' ').toLocaleLowerCase('fr-FR');
+      return nfc(s).replace(/\s+/g, ' ').trim().toLocaleLowerCase('fr-FR');
     }
-    function matches(a, b) { return fold(a) === fold(b); }
+    function matches(a, b) {
+      var x = fold(a), y = fold(b);
+      return x !== '' && x === y;
+    }
     function unitsOf(s) {
       s = String(s == null ? '' : s);
       try { if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter('fr', { granularity: 'grapheme' }).segment(s), function (x) { return x.segment; }); } catch (e) {}
       return Array.from(s);
     }
-    function charEquals(a, b) { return fold(a) === fold(b); }
-    // Accent marks are significant in French spelling. Case, a typographic apostrophe and
-    // surrounding whitespace are the only forgiving differences; precomposed/decomposed
-    // accented letters compare equal after NFC. Composition never enters error state.
-    function analyze(raw, target, options) {
-      options = options || {};
-      var typed = normalize(raw, { trim: false });
-      var goal = normalize(target);
-      var typedUnits = unitsOf(typed);
-      var goalUnits = unitsOf(goal);
-      if (options.composing) {
-        return { units: goalUnits, typedUnits: typedUnits, typed: typed, target: goal, active: true, error: false, complete: false, composing: true, errorIndexes: [], tooLong: false };
-      }
-      var errorIndexes = [];
-      var n = Math.min(typedUnits.length, goalUnits.length);
-      for (var i = 0; i < n; i++) { if (!charEquals(typedUnits[i], goalUnits[i])) errorIndexes.push(i); }
-      var tooLong = typedUnits.length > goalUnits.length;
-      var error = errorIndexes.length > 0 || tooLong;
-      var complete = !error && typedUnits.length === goalUnits.length && matches(typed, goal);
-      return { units: goalUnits, typedUnits: typedUnits, typed: typed, target: goal, error: error, complete: complete, composing: false, errorIndexes: errorIndexes, tooLong: tooLong };
+    function singleUnit(a) {
+      var s = String(a == null ? '' : a);
+      if (/^\s+$/.test(s)) return ' ';
+      return nfc(s).toLocaleLowerCase('fr-FR');
+    }
+    function charEquals(a, b) { return singleUnit(a) === singleUnit(b); }
+    // Accent marks are significant in French spelling; case, typographic
+    // punctuation equivalents, whitespace runs and outer whitespace are not.
+    // Kept for backward compatibility (no current caller): the shared runtime
+    // judge now owns judging, including the optional variants API, so native
+    // analyze and runtime analyze can never disagree.
+    function analyze(raw, target, optionsOrVariants) {
+      return FW.runtime.createInputJudge(adapter).analyze(raw, target, optionsOrVariants);
     }
     function lookupClean(s) {
       var v = nfc(s).trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
@@ -452,9 +490,9 @@
         }
       },
       pos: {
-        labels: { noun: '名词', verb: '动词', adj: '形容词', adv: '副词', exp: '表达', pron: '代词', num: '数词', conj: '连词', prep: '介词', interj: '感叹词', intj: '感叹词', det: '限定词', aux: '助动词', article: '冠词', phrase: '短语', name: '专名', participle: '分词' },
-        colors: { noun: 'var(--pos-noun)', verb: 'var(--pos-verb)', adj: 'var(--pos-adj)', adv: 'var(--brand)', exp: 'var(--brand)', pron: 'var(--brand)', num: 'var(--brand)', conj: 'var(--brand)', prep: 'var(--brand)', interj: 'var(--brand)', intj: 'var(--brand)', det: 'var(--brand)', aux: 'var(--brand)', article: 'var(--brand)', phrase: 'var(--brand)', name: 'var(--brand)', participle: 'var(--brand)' },
-        order: ['noun', 'verb', 'adj', 'adv', 'pron', 'det', 'prep', 'conj', 'num', 'interj', 'intj', 'exp', 'aux', 'article', 'phrase']
+        labels: { noun: '名词', verb: '动词', adj: '形容词', adv: '副词', exp: '表达', pron: '代词', num: '数词', conj: '连词', prep: '介词', interj: '感叹词', intj: '感叹词', det: '限定词', aux: '助动词', article: '冠词', phrase: '短语', abbr: '缩写', name: '专名', participle: '分词' },
+        colors: { noun: 'var(--pos-noun)', verb: 'var(--pos-verb)', adj: 'var(--pos-adj)', adv: 'var(--brand)', exp: 'var(--brand)', pron: 'var(--brand)', num: 'var(--brand)', conj: 'var(--brand)', prep: 'var(--brand)', interj: 'var(--brand)', intj: 'var(--brand)', det: 'var(--brand)', aux: 'var(--brand)', article: 'var(--brand)', phrase: 'var(--brand)', abbr: 'var(--brand)', name: 'var(--brand)', participle: 'var(--brand)' },
+        order: ['noun', 'verb', 'adj', 'adv', 'pron', 'det', 'prep', 'conj', 'num', 'interj', 'intj', 'exp', 'aux', 'article', 'phrase', 'abbr']
       },
       /* 仅项目课程阶段；不再把自造补充分组映射成 CEFR 码。 */
       levels: { '入门': 1, '基础': 2, '进阶': 3, '综合': 4 },
@@ -474,12 +512,23 @@
       },
       tokens: {
         variants: function (headword) { return new Set(headword ? [String(headword)] : []); },
+        phraseKey: function (text) {
+          return (fold(text).match(/[\p{L}\p{M}\p{N}]+/gu) || []).join(' ');
+        },
+        phraseForms: function (headword, extraForms) {
+          var out = new Set(), self = this;
+          [headword].concat(Array.isArray(extraForms) ? extraForms : []).forEach(function (value) {
+            var key = self.phraseKey(value);
+            if (key && key.indexOf(' ') > 0) out.add(key);
+          });
+          return Array.from(out);
+        },
         tokenize: tokenize,
         cleanLookupWord: lookupClean
       },
       input: {
         nativeTextInput: true, overlay: true, acceptsComposition: true,
-        normalize: normalize, matches: matches, charEquals: charEquals, analyze: analyze
+        normalize: normalize, fold: fold, matches: matches, charEquals: charEquals, analyze: analyze
       },
       speech: { defaultTag: 'fr-FR', sentenceTag: 'fr-FR', voiceHint: 'fr' },
       activity: { language: 'fr', label: '法语' },

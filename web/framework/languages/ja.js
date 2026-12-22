@@ -107,7 +107,32 @@
     var s = String(raw == null ? '' : raw).normalize('NFC');
     return (opts && opts.trim === false) ? s : s.trim();
   }
-  function matches(input, target) { return normalize(input) === normalize(target); }
+  // Shared comparison rules for Japanese answers (also documented in runtime.js
+  // and tests/test_word_judge_rules.js):
+  //   * NFC only: no NFKC, no full/half-width folding and no hiragana/katakana
+  //     folding (テスト ≠ ﾃｽﾄ ≠ てすと);
+  //   * case is kept (ABC ≠ abc); punctuation is significant (「はい」 ≠ はい);
+  //   * typographic apostrophes / common hyphens are unified with ' and -;
+  //   * whitespace runs (including the ideographic space U+3000) collapse to
+  //     one ASCII space and are trimmed; internal space stays significant.
+  var APOSTROPHES_RE = /[\u2018\u2019\u02BC\u2032]/g;
+  var HYPHENS_RE = /[\u2010\u2011\u2012\u2013\u2014\u2212]/g;
+  function canonTypography(s) {
+    return s.replace(APOSTROPHES_RE, "'").replace(HYPHENS_RE, '-');
+  }
+  function foldAnswer(input) {
+    return canonTypography(String(input == null ? '' : input).normalize('NFC')).replace(/\s+/g, ' ').trim();
+  }
+  function matches(input, target) {
+    var x = foldAnswer(input), y = foldAnswer(target);
+    return x !== '' && x === y;
+  }
+  function singleUnit(a) {
+    var s = String(a == null ? '' : a);
+    if (/^\s+$/.test(s)) return ' ';
+    return canonTypography(s.normalize('NFC'));
+  }
+  function charEquals(a, b) { return singleUnit(a) === singleUnit(b); }
   function tokenize(text, headword) {
     var src = String(text == null ? '' : text), hw = String(headword || '');
     if (!hw) return [{ text: src, word: false, matched: false }];
@@ -151,15 +176,46 @@
         allWords.push(item); allLevel.push(level);
       });
     });
+    /* 原课程短语进入每本书的总词表；原「短语 / 短句」页仍使用 content.phrases。 */
+    var phraseItems = [];
+    var phraseKeys = {};
+    allWords.forEach(function (w) { phraseKeys[String(w.w).trim().toLowerCase()] = true; });
+    (Array.isArray(data.phrases) ? data.phrases : []).forEach(function (x, i) {
+      var text = String(x && x.text || '').trim();
+      var zh = String(x && x.zh || '').trim();
+      var key = text.toLowerCase();
+      if (!text || !zh || phraseKeys[key]) return;
+      phraseKeys[key] = true;
+      var means = [['短语', zh]];
+      if (x.tip) means.push(['用法提示', String(x.tip)]);
+      phraseItems[i] = {
+        w: text, uk: x.roman || '', us: '', m: zh, pos: 'phrase', lv: '常用短语',
+        extra: {
+          ex: [], ph: [], syn: [], means: means, kana: '', posDetail: [], exampleEn: x.en || '',
+          forms: null, formsKind: 'other', formsProvenance: '', pitch: [], pitchSource: '',
+          synSource: '', phKind: '', formsNote: '该词性无活用', provenance: '来源：DeepSpace 日语课程短语。'
+        }
+      };
+    });
+    var allPhraseIndices = Object.keys(phraseItems).map(Number);
     (data.books || []).forEach(function (b) {
       var picked = [];
       var ids = b.filters && b.filters.vocab_groups;
       if (ids === 'all') groups.forEach(function (g) { picked = picked.concat(g.words || []); });
       else if (Array.isArray(ids)) ids.forEach(function (i) { if (groups[i]) picked = picked.concat(groups[i].words || []); });
+      var phraseFilter = b.filters && b.filters.phrases;
+      var phrasePicks = Array.isArray(phraseFilter) && phraseFilter.length ? phraseFilter : allPhraseIndices;
+      var usedPhrases = {};
+      var phrasePicked = [];
+      phrasePicks.forEach(function (i) {
+        if (usedPhrases[i] || !phraseItems[i]) return;
+        usedPhrases[i] = true;
+        phrasePicked.push(phraseItems[i]);
+      });
       // Book word objects are shared by reference so progress keys stay identical across books.
       var byText = {};
       allWords.forEach(function (w) { byText[w.w] = w; });
-      words[b.id] = picked.map(function (x) { return byText[x.text]; }).filter(Boolean);
+      words[b.id] = picked.map(function (x) { return byText[x.text]; }).filter(Boolean).concat(phrasePicked);
       var shortNames = {
         'ja-starter': '日语入门', 'ja-foundation': '日语基础', 'ja-practical': '日语进阶', 'ja-all': '日语综合',
         'ja-n5-core': 'N5 核心', 'ja-n4-core': 'N4 核心', 'ja-n3-core': 'N3 核心', 'ja-n2-core': 'N2 核心', 'ja-n1-core': 'N1 核心',
@@ -289,13 +345,13 @@
         labels: {
           noun: '名词', verb: '动词', adj: '形容词', adv: '副词', exp: '表达', interj: '感叹词',
           pron: '代词', num: '数词', conj: '接续词', aux: '助动词', particle: '助词', prefix: '前缀',
-          suffix: '后缀', counter: '量词', copula: '判断词'
+          suffix: '后缀', counter: '量词', copula: '判断词', phrase: '短语', abbr: '缩写'
         },
         colors: {
           noun: 'var(--pos-noun)', verb: 'var(--pos-verb)', adj: 'var(--pos-adj)', adv: 'var(--brand)',
           exp: 'var(--brand)', interj: 'var(--brand)', pron: 'var(--brand)', num: 'var(--brand)',
           conj: 'var(--brand)', aux: 'var(--brand)', particle: 'var(--brand)', prefix: 'var(--brand)',
-          suffix: 'var(--brand)', counter: 'var(--brand)', copula: 'var(--brand)'
+          suffix: 'var(--brand)', counter: 'var(--brand)', copula: 'var(--brand)', phrase: 'var(--brand)', abbr: 'var(--brand)'
         },
         order: ['noun', 'verb', 'adj', 'adv', 'exp', 'interj', 'pron', 'num', 'conj', 'aux', 'particle', 'prefix', 'suffix', 'counter', 'copula']
       },
@@ -308,12 +364,22 @@
       forms: { labels: [['masu', 'ます形'], ['te', 'て形'], ['ta', 'た形'], ['nai', 'ない形'], ['ba', 'ば形'], ['potential', '可能形'], ['passive', '受身形'], ['causative', '使役形'], ['volitional', '意向形'], ['imperative', '命令形'], ['prohibitive', '禁止形'], ['adverbial', '连用形'], ['past', '过去形'], ['negative', '否定形'], ['polite', '礼貌形']], generated: function () { return []; } },
       tokens: {
         variants: function (headword) { return new Set(headword ? [String(headword)] : []); },
+        phraseKey: function (text) {
+          return (String(text == null ? '' : text).normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu) || []).join(' ').toLowerCase();
+        },
+        phraseForms: function (headword, extraForms) {
+          var out = new Set(), self = this;
+          [headword].concat(Array.isArray(extraForms) ? extraForms : []).forEach(function (value) {
+            var key = self.phraseKey(value);
+            if (key && key.indexOf(' ') > 0) out.add(key);
+          });
+          return Array.from(out);
+        },
         tokenize: tokenize, cleanLookupWord: function (s) { return String(s || '').trim(); }
       },
       input: {
         nativeTextInput: true, overlay: true, acceptsComposition: true,
-        normalize: normalize, matches: matches,
-        charEquals: function (a, b) { return String(a == null ? '' : a) === String(b == null ? '' : b); },
+        normalize: normalize, fold: foldAnswer, matches: matches, charEquals: charEquals,
         analyze: null
       },
       speech: { defaultTag: 'ja-JP', sentenceTag: 'ja-JP', voiceHint: 'ja' },

@@ -30,6 +30,52 @@
     return Array.from(s);
   }
 
+  // ---------------------------------------------------------------------------
+  // Shared input-judging contract (every language goes through this judge)
+  // ---------------------------------------------------------------------------
+  // The language adapter owns its comparison rules through `adapter.input`:
+  //   normalize(value, opts)  display normalisation (NFC, typographic
+  //                           apostrophes, NBSP handling, case policy); trims
+  //                           unless opts.trim === false.
+  //   fold(value)             comparison form: adapter normalisation (without
+  //                           trimming), language case folding, whitespace runs
+  //                           collapsed to one ASCII space, trimmed.
+  //   charEquals(a, b)        one-grapheme version of `fold` (whitespace -> ' ').
+  //   matches(a, b)           true iff fold(a) is non-empty and equals fold(b).
+  // The judge composes those primitives so partial marking, completion and
+  // matches() can never disagree:
+  //   * Only equivalent typographic punctuation is unified (curly/straight
+  //     apostrophes, common hyphens). Punctuation, hyphens and apostrophes are
+  //     never stripped. No language strips accents, folds ß to ss, or applies
+  //     NFKC / kana folding (ja / ko stay strict about kana, width and case).
+  //   * displayForm(value) = adapter display normalisation, then each
+  //     whitespace run collapsed to one ASCII space, then trim. It keeps the
+  //     user's letters (and case where the adapter's normalize keeps case).
+  //     `typed` is this form, so units(analysis.typed) === typedUnits.
+  //   * Outer whitespace and whitespace runs are never errors; internal single
+  //     spaces stay significant (multi-word answers need them).
+  //   * While composing: text is not trimmed/folded, nothing is wrong, never
+  //     complete.
+  //
+  // analyze(raw, target[, optionsOrVariants])
+  //   options: { composing?: boolean, variants?: string[] }
+  //   A third argument that is an array is shorthand for { variants }.
+  //   `variants` are accepted alternative answers (e.g. ['color'] for
+  //   'colour'); each is judged by exactly the same rule as the target; empty
+  //   entries and duplicates are ignored. Completion requires the whole input
+  //   to equal the target or one variant after fold.
+  //   Result: units (candidate display graphemes), typedUnits (normalised user
+  //   graphemes), typed (display form of the input), target (display form of
+  //   the candidate used), error (wrong slot or tooLong), complete,
+  //   errorIndexes (0-based wrong slots, aligned 1:1 with units/typedUnits),
+  //   tooLong (input has more graphemes than the used candidate), composing,
+  //   accepted (original string of the matched target/variant, else null).
+  //   On completion units/typedUnits align, errorIndexes=[], tooLong=false.
+  //   When incomplete, the closest candidate supplies target/units: fewest
+  //   wrong slots, then fewest extra graphemes, then fewest missing graphemes,
+  //   then declaration order. Empty/whitespace-only input never completes and
+  //   always shows the primary target (first candidate), with no errors.
+  // matches(raw, target[, optionsOrVariants]) === analyze(...).complete.
   function createInputJudge(adapter) {
     adapter = adapter || {};
     var input = adapter.input || {};
@@ -40,38 +86,132 @@
           var s = String(v == null ? '' : v).normalize('NFC');
           return (opts && opts.trim === false) ? s : s.trim();
         };
+    // Fallback mirrors the contract for adapters without input.fold.
+    var fold = typeof input.fold === 'function'
+      ? input.fold
+      : function (v) {
+          return String(v == null ? '' : v).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+        };
     var equal = typeof input.charEquals === 'function'
       ? input.charEquals
-      : function (a, b) { return String(a == null ? '' : a).toLowerCase() === String(b == null ? '' : b).toLowerCase(); };
+      : function (a, b) {
+          return String(a == null ? '' : a).normalize('NFC').toLowerCase() === String(b == null ? '' : b).normalize('NFC').toLowerCase();
+        };
     function normalized(raw, opts) { return normalize(raw, opts || {}); }
-    function targetUnits(target) { return units(normalized(target), lang); }
-    function analyze(raw, target, options) {
-      options = options || {};
-      var typed = normalized(raw, { trim: false });
-      var goal = normalized(target);
-      var typedUnits = units(typed, lang);
-      var goalUnits = units(goal, lang);
-      if (options.composing) {
-        // Preedit text is owned by the platform IME. It is never an answer attempt:
-        // no red underlines, no error state, no wrong-word accounting while composing.
-        return { units: goalUnits, typed: typed, active: true, error: false, complete: false, composing: true, errorIndexes: [] };
+    function str(v) { return String(v == null ? '' : v); }
+    function folded(v) { return str(fold(v)); }
+    function displayForm(v) {
+      var s = normalize(v, { trim: true });
+      return str(s).replace(/\s+/g, ' ').trim();
+    }
+    function targetUnits(target) { return units(displayForm(target), lang); }
+    function splitArgs(third) {
+      if (Array.isArray(third)) return { options: {}, variants: third };
+      if (third && typeof third === 'object') {
+        return { options: third, variants: Array.isArray(third.variants) ? third.variants : [] };
       }
+      return { options: {}, variants: [] };
+    }
+    function candidates(target, variants) {
+      var list = [target].concat(variants || []);
+      var out = [], seen = Object.create(null);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] == null) continue;
+        var source = String(list[i]);
+        var f = folded(source);
+        if (f === '' || seen[f]) continue;
+        seen[f] = true;
+        var shown = displayForm(source);
+        out.push({ text: shown, folded: f, units: units(shown, lang), source: source });
+      }
+      return out;
+    }
+    function evaluate(typedUnits, goalUnits) {
       var errorIndexes = [];
       var n = Math.min(typedUnits.length, goalUnits.length);
       for (var i = 0; i < n; i++) {
         if (!equal(typedUnits[i], goalUnits[i])) errorIndexes.push(i);
       }
-      var tooLong = typedUnits.length > goalUnits.length;
-      var error = errorIndexes.length > 0 || tooLong;
-      var complete = !error && typedUnits.length === goalUnits.length && typed === goal;
-      return { units: goalUnits, typedUnits: typedUnits, typed: typed, target: goal, error: error, complete: complete, composing: false, errorIndexes: errorIndexes, tooLong: tooLong };
+      return { errorIndexes: errorIndexes, tooLong: typedUnits.length > goalUnits.length };
+    }
+    function analyze(raw, target, third) {
+      var parsed = splitArgs(third);
+      var options = parsed.options || {};
+      var rawText = str(raw);
+      var list = candidates(target, parsed.variants);
+      if (options.composing) {
+        // Preedit text is owned by the platform IME. It is never an answer attempt:
+        // no red underlines, no error state, no wrong-word accounting while composing.
+        var pre = str(normalize(rawText, { trim: false }));
+        var primary = candidates(target, []);
+        return {
+          units: primary.length ? primary[0].units : [],
+          typedUnits: units(pre, lang), typed: pre,
+          target: primary.length ? primary[0].text : '',
+          active: true, error: false, complete: false, composing: true,
+          errorIndexes: [], tooLong: false, accepted: null
+        };
+      }
+      var typedText = displayForm(rawText);
+      var typedUnits = units(typedText, lang);
+      var typedFold = folded(rawText);
+      for (var i = 0; i < list.length; i++) {
+        if (typedFold !== '' && list[i].folded === typedFold) {
+          return {
+            units: list[i].units, typedUnits: typedUnits, typed: typedText, target: list[i].text,
+            error: false, complete: true, composing: false, errorIndexes: [], tooLong: false, accepted: list[i].source
+          };
+        }
+      }
+      if (!list.length) {
+        var over = typedUnits.length > 0;
+        return {
+          units: [], typedUnits: typedUnits, typed: typedText, target: '',
+          error: over, complete: false, composing: false, errorIndexes: [], tooLong: over, accepted: null
+        };
+      }
+      if (typedUnits.length === 0) {
+        // Nothing typed yet: show the primary target (never a shorter variant).
+        return {
+          units: list[0].units, typedUnits: typedUnits, typed: typedText, target: list[0].text,
+          error: false, complete: false, composing: false, errorIndexes: [], tooLong: false, accepted: null
+        };
+      }
+      var best = null;
+      for (var j = 0; j < list.length; j++) {
+        var ev = evaluate(typedUnits, list[j].units);
+        ev.extra = Math.max(0, typedUnits.length - list[j].units.length);
+        ev.missing = Math.max(0, list[j].units.length - typedUnits.length);
+        if (!best ||
+            ev.errorIndexes.length < best.errorIndexes.length ||
+            (ev.errorIndexes.length === best.errorIndexes.length && ev.extra < best.extra) ||
+            (ev.errorIndexes.length === best.errorIndexes.length && ev.extra === best.extra && ev.missing < best.missing)) {
+          ev.candidate = list[j];
+          best = ev;
+        }
+      }
+      return {
+        units: best.candidate.units, typedUnits: typedUnits, typed: typedText, target: best.candidate.text,
+        error: best.errorIndexes.length > 0 || best.tooLong, complete: false, composing: false,
+        errorIndexes: best.errorIndexes, tooLong: best.tooLong, accepted: null
+      };
+    }
+    function matches(raw, target, third) {
+      var typedFold = folded(raw);
+      if (typedFold === '') return false;
+      var list = candidates(target, splitArgs(third).variants);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].folded === typedFold) return true;
+      }
+      return false;
     }
     return {
       normalize: normalized,
-      units: function (s) { return units(String(s == null ? '' : s), lang); },
+      fold: folded,
+      units: function (s) { return units(str(s), lang); },
       targetUnits: targetUnits,
       equal: equal,
-      matches: typeof input.matches === 'function' ? input.matches : function (a, b) { return normalized(a) === normalized(b); },
+      matches: matches,
       analyze: analyze
     };
   }

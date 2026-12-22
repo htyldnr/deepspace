@@ -4,6 +4,11 @@
 
 只读校验，不连接或写入数据库。字段契约和语种策略见
 docs/prompts/word-content/README.zh-CN.md。仅依赖 Python 标准库。
+
+通用词条扩展（2026-12）：拉丁四语种（en/fr/de/es）词头允许 1-4 个词构成的词组、
+词内连字符/撇号/句点、大写专名与缩写，并可用 pos=phrase/abbr、释义标签 短语/缩写；
+日/韩保持原词形口径。词条可选字段 accepted_variants（1-8 个合法变体拼写，如
+colour→color），仅在例句/短语/近义词匹配与重复判定中作为词头的等价写法参与。
 """
 from __future__ import annotations
 
@@ -22,6 +27,13 @@ LATIN_LANGS = frozenset({"en", "fr", "de", "es"})
 LANG_NAMES = {"en": "英语", "ja": "日语", "ko": "韩语", "fr": "法语", "de": "德语", "es": "西班牙语"}
 
 COMMON_FIELDS = ("lang", "word", "pos", "level", "book_id", "seq", "translation", "means", "examples", "phrases", "synonyms")
+# 可选字段（出现时才校验，不强制存在）：
+#   accepted_variants：词条可接受的等价写法列表（如英式/美式拼写、首字母缩写变体），
+#   元素须符合该语种词头/写法规则、不能重复、也不能与词头相同；参与例句/短语包含判断。
+OPTIONAL_FIELDS = ("accepted_variants",)
+MAX_ACCEPTED_VARIANTS = 8
+# 拉丁语种通用词条最多允许的词数（单词/连字符词算 1 个；2-4 个词可构成词组）
+MAX_HEADWORD_WORDS = 4
 READING_REQUIRED = {
     "en": ("phonetic_uk", "phonetic_us"),
     "ja": ("roman", "kana"),
@@ -41,10 +53,10 @@ READING_DESC = {
 }
 
 POS = {
-    "en": ("noun", "verb", "adj", "adv", "num", "art", "prep", "conj", "pron", "interj", "aux"),
-    "de": ("noun", "verb", "adj", "adv", "prep", "conj", "pron", "num", "part", "interj"),
-    "fr": ("noun", "verb", "adj", "adv", "exp", "pron", "num", "conj", "prep", "interj", "intj", "det", "aux", "article", "phrase", "name", "participle"),
-    "es": ("noun", "verb", "adj", "adv", "pron", "num", "interj", "conj", "prep", "art", "phrase", "other"),
+    "en": ("noun", "verb", "adj", "adv", "num", "art", "prep", "conj", "pron", "interj", "aux", "phrase", "abbr"),
+    "de": ("noun", "verb", "adj", "adv", "prep", "conj", "pron", "num", "part", "interj", "phrase", "abbr"),
+    "fr": ("noun", "verb", "adj", "adv", "exp", "pron", "num", "conj", "prep", "interj", "intj", "det", "aux", "article", "phrase", "name", "participle", "abbr"),
+    "es": ("noun", "verb", "adj", "adv", "pron", "num", "interj", "conj", "prep", "art", "phrase", "other", "abbr"),
     "ja": ("noun", "verb", "adj", "adv", "exp", "interj", "pron", "num", "conj", "aux", "particle", "prefix", "suffix", "counter", "copula"),
     "ko": ("noun", "verb", "adj", "adv", "pron", "num", "interj", "det"),
 }
@@ -66,10 +78,11 @@ _POS_LABELS = {
         "prep": ("介词", "prep.", "prep"), "conj": ("连词", "conj.", "conj"),
         "pron": ("代词", "pron.", "pron"), "interj": ("感叹词", "interj.", "interj"),
         "aux": ("助动词", "aux.", "aux"),
+        "phrase": ("短语", "phr.", "phrase"), "abbr": ("缩写", "abbr.", "abbrev."),
     },
-    "de": {"noun": ("名词",), "verb": ("动词",), "adj": ("形容词",), "adv": ("副词",), "prep": ("介词",), "conj": ("连词",), "pron": ("代词",), "num": ("数词",), "part": ("语气词", "小品词"), "interj": ("感叹词",)},
-    "fr": {"noun": ("名词",), "verb": ("动词",), "adj": ("形容词",), "adv": ("副词",), "exp": ("表达",), "pron": ("代词",), "num": ("数词",), "conj": ("连词",), "prep": ("介词",), "interj": ("感叹词",), "intj": ("感叹词",), "det": ("限定词",), "aux": ("助动词",), "article": ("冠词",), "phrase": ("短语",), "name": ("专名",), "participle": ("分词",)},
-    "es": {"noun": ("名词",), "verb": ("动词",), "adj": ("形容词",), "adv": ("副词",), "pron": ("代词", "代词/限定词", "限定词"), "num": ("数词",), "interj": ("感叹词",), "conj": ("连词",), "prep": ("介词",), "art": ("冠词",), "phrase": ("短语",), "other": ("其他",)},
+    "de": {"noun": ("名词",), "verb": ("动词",), "adj": ("形容词",), "adv": ("副词",), "prep": ("介词",), "conj": ("连词",), "pron": ("代词",), "num": ("数词",), "part": ("语气词", "小品词"), "interj": ("感叹词",), "phrase": ("短语",), "abbr": ("缩写",)},
+    "fr": {"noun": ("名词",), "verb": ("动词",), "adj": ("形容词",), "adv": ("副词",), "exp": ("表达",), "pron": ("代词",), "num": ("数词",), "conj": ("连词",), "prep": ("介词",), "interj": ("感叹词",), "intj": ("感叹词",), "det": ("限定词",), "aux": ("助动词",), "article": ("冠词",), "phrase": ("短语",), "name": ("专名",), "participle": ("分词",), "abbr": ("缩写",)},
+    "es": {"noun": ("名词",), "verb": ("动词",), "adj": ("形容词",), "adv": ("副词",), "pron": ("代词", "代词/限定词", "限定词"), "num": ("数词",), "interj": ("感叹词",), "conj": ("连词",), "prep": ("介词",), "art": ("冠词",), "phrase": ("短语",), "other": ("其他",), "abbr": ("缩写",)},
     "ja": {"noun": ("名词",), "verb": ("动词",), "adj": ("形容词",), "adv": ("副词",), "exp": ("表达",), "interj": ("感叹词",), "pron": ("代词",), "num": ("数词",), "conj": ("接续词",), "aux": ("助动词",), "particle": ("助词",), "prefix": ("前缀",), "suffix": ("后缀",), "counter": ("量词",), "copula": ("判断词",)},
     "ko": {"noun": ("名词",), "verb": ("动词",), "adj": ("形容词",), "adv": ("副词",), "pron": ("代词",), "num": ("数词",), "interj": ("感叹词",), "det": ("冠形词",)},
 }
@@ -195,6 +208,23 @@ JA_WORD_RE = re.compile(r"^[一-龯々〆ヶぁ-んァ-ヶー]+$")
 ROMAN_JA_RE = re.compile(r"^[a-z]+(?: [a-z]+)*$")
 ROMAN_KO_RE = re.compile(r"^[a-z]+(?:[ -][a-z]+)*$")
 
+
+def _latin_token_pattern(lang: str) -> str:
+    letters = re.escape("".join(sorted(LATIN_WORD_CHARS[lang])))
+    plain = f"[{letters}]+(?:['’-][{letters}]+)*"
+    dotted = f"(?:[{letters}]{{1,4}}\\.){{1,4}}"
+    return f"(?:{dotted}|{plain})"
+
+
+# 通用词条词头（拉丁语种）：单词、连字符复合词、词内撇号、带点缩写（a.m. / z.B.）
+# 与 2-4 个词的词组；允许首字母大写/全大写专名与缩写；仍拒绝数字、连续空格、
+# 首尾标点、斜杠/括号等符号、非本语种字符。日/韩仍走各自的 JA_WORD_RE / KO_WORD_RE。
+_LATIN_TOKEN_PATTERNS = {lang: _latin_token_pattern(lang) for lang in LATIN_WORD_CHARS}
+LATIN_HEADWORD_RE = {
+    lang: re.compile("^" + tok + "(?: " + tok + "){0," + str(MAX_HEADWORD_WORDS - 1) + "}$")
+    for lang, tok in _LATIN_TOKEN_PATTERNS.items()
+}
+
 # 常见简体中文专用字形（与日语新字体/旧字体均不同）。用于拦截“中文汉字冒充日语
 # 汉字”的串语种内容；不追求覆盖全部简体字，但下列字在规范日语中不会使用。
 SIMPLIFIED_ONLY_HAN = frozenset(
@@ -213,10 +243,27 @@ def _has_non_japanese_han(text: str) -> str | None:
     return None
 
 
+def latin_headword_error(lang: str, word: str) -> str | None:
+    """拉丁语种通用词条词形（单词/词组/缩写/专名）；英语仅 ASCII。"""
+    if lang not in LATIN_HEADWORD_RE:
+        return None
+    if lang == "en" and any(ord(c) > 127 for c in word):
+        return "英语通用词条只允许 ASCII 英文字母及词内连字符/撇号/缩写句点，不能含重音字母或其他文字"
+    if word.count(" ") >= MAX_HEADWORD_WORDS:
+        return f"词头最多 {MAX_HEADWORD_WORDS} 个词（连字符复合词算 1 个词）；更长的句子请放 phrases"
+    if word != word.strip() or "  " in word:
+        return "词内单词之间只能用单个空格分隔，不能有首尾/连续空格"
+    if not LATIN_HEADWORD_RE[lang].match(word):
+        return (f"词头不符合{LANG_NAMES[lang]}通用词条词形：允许单词、2-{MAX_HEADWORD_WORDS} 个词的词组、词内连字符/撇号、"
+                "带点缩写（如 a.m. / z.B.）与首字母大写/全大写专名缩写；不允许数字、标点开头、斜杠或括号等符号")
+    return None
+
+
 def word_form_error(lang: str, word: str) -> str | None:
-    if lang in LATIN_WORD_RE:
-        if not LATIN_WORD_RE[lang].match(word):
-            return f"词头不符合{ LANG_NAMES[lang] }正字法（只允许该语种字母及词内连字符/撇号，单个词条不加空格）"
+    if lang in LATIN_WORD_CHARS:
+        err = latin_headword_error(lang, word)
+        if err:
+            return err
     elif lang == "ja":
         if not JA_WORD_RE.match(word):
             return "日语词头只允许日语汉字/假名/长音符ー（不加空格；罗马字放 roman，读音假名放 kana）"
@@ -227,6 +274,43 @@ def word_form_error(lang: str, word: str) -> str | None:
         if not KO_WORD_RE.match(word):
             return "韩语词头只允许现代谚文音节及词内单个空格（不加汉字、拉丁字母或标点）"
     return None
+
+
+def variant_form_error(lang: str, item: str) -> str | None:
+    """accepted_variants 单项写法校验：与词头同一套语种词形规则。"""
+    if lang in LATIN_LANGS:
+        return latin_headword_error(lang, item)
+    if lang == "ja":
+        if not JA_WORD_RE.match(item):
+            return "日语变体只允许日语汉字/假名/长音符ー（不加空格；罗马字读音放 roman，假名读音放 kana）"
+        bad_han = _has_non_japanese_han(item)
+        if bad_han:
+            return f"日语变体含简体中文专用字 {bad_han!r}，不是规范日语字形"
+        return None
+    if lang == "ko":
+        if not KO_WORD_RE.match(item):
+            return "韩语变体只允许现代谚文音节及词内单个空格（不加汉字、拉丁字母或标点）"
+        return None
+    return None
+
+
+def _norm_key(lang: str, word: str) -> str:
+    """词头/变体的语种内归一化键：拉丁语种忽略大小写并统一撇号，日/韩用 NFC。"""
+    if lang in LATIN_LANGS:
+        return _case(word).replace("’", "'")
+    return _norm(word)
+
+
+def _headword_present(lang: str, text: str, word: str, variants: list[str]) -> bool:
+    """文本是否包含词头或任一被接受的变体（允许规则屈折）。"""
+    if contains_target(lang, text, word):
+        return True
+    return any(contains_target(lang, text, variant) for variant in variants)
+
+
+def _headword_keys(word: str, variants: list[str]) -> set[str]:
+    """去标点/大小写后的词头与变体键集合，用于判断短语/近义词是否只是重复词头。"""
+    return {_strip_punct(_case(word))} | {_strip_punct(_case(v)) for v in variants}
 
 
 def target_text_error(lang: str, text: str) -> str | None:
@@ -356,7 +440,7 @@ def detect_record(record: dict[str, Any]) -> set[str]:
 # ---------------------------------------------------------------------------
 
 def _latin_tokens(text: str) -> list[str]:
-    return [_case(t) for t in re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", text, flags=re.UNICODE)]
+    return [_case(t).replace("’", "'") for t in re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", text, flags=re.UNICODE)]
 
 
 def _english_forms(w: str) -> set[str]:
@@ -381,9 +465,30 @@ def contains_target(lang: str, text: str, word: str) -> bool:
             return len(stem) >= 2 and stem in text
         return False
     tokens = _latin_tokens(text)
-    target = _case(word)
-    if target in tokens:
+    target = _case(word).replace("’", "'")
+    target_tokens = tuple(_latin_tokens(word))
+    if not target_tokens:
+        return False
+
+    def _appears(seq: tuple[str, ...]) -> bool:
+        n = len(seq)
+        if n == 0 or n > len(tokens):
+            return False
+        return any(tuple(tokens[i:i + n]) == seq for i in range(len(tokens) - n + 1))
+
+    # 1) 单词、词组、连字符复合词、带撇号词：按完整 token 序列连续匹配
+    #    （词组允许中间有屈折变化之外的精确词；词与词之间可隔着标点）。
+    if _appears(target_tokens):
         return True
+    # 2) 带点缩写 a.m. → token 序列 a, m；也允许去点连写形式 am / eg / usa。
+    if "." in word:
+        compact = target.replace(".", "").replace(" ", "")
+        if re.fullmatch(r"[^\W\d_]+(?:['-][^\W\d_]+)*", compact) and compact in tokens:
+            return True
+    # 3) 多词词组/带点缩写只做完整形式匹配，不套用单词语种的屈折/词干规则。
+    if len(target_tokens) != 1 or " " in target or "." in word:
+        return False
+    target = target_tokens[0]
     if lang == "en":
         forms = _english_forms(target)
         return any(t in forms for t in tokens)
@@ -519,7 +624,7 @@ def validate_record(rec: Any, expected_lang: str, add: Callable[[str, str, str, 
         if expected_lang != "all" and lang != expected_lang:
             add("lang", "lang_expected_mismatch", f"声明 lang={lang}，与命令行 --lang {expected_lang} 不一致", f"移除不属于 {expected_lang} 的记录或改用正确文件与 --lang")
 
-    allowed = set(COMMON_FIELDS)
+    allowed = set(COMMON_FIELDS) | set(OPTIONAL_FIELDS)
     required = list(COMMON_FIELDS)
     if lang:
         allowed |= set(READING_REQUIRED[lang]) | set(READING_OPTIONAL.get(lang, ()))
@@ -566,6 +671,38 @@ def validate_record(rec: Any, expected_lang: str, add: Callable[[str, str, str, 
         err = chinese_error(translation)
         if err:
             add("translation", "translation_not_chinese", f"中文核心释义无效：{err}", "写简洁、可直接显示的简体中文释义；不要复制外文原句或机翻说明")
+
+    # accepted_variants：可选的等价写法（如 colour/color、缩写全称）；出现时才校验
+    variants: list[str] = []
+    if lang and "accepted_variants" in rec:
+        raw_variants = rec.get("accepted_variants")
+        if not isinstance(raw_variants, list):
+            add("accepted_variants", "variants_type", "accepted_variants 必须是字符串数组", "省略该字段，或写成 [\"colour\", ...] 形式；空数组请直接省略")
+        elif not 1 <= len(raw_variants) <= MAX_ACCEPTED_VARIANTS:
+            add("accepted_variants", "variants_length", f"accepted_variants 有 {len(raw_variants)} 项，要求 1-{MAX_ACCEPTED_VARIANTS} 项", "省略该字段，或只列 1-8 个确实等价的写法")
+        else:
+            seen_variants: set[str] = set()
+            if word:
+                seen_variants.add(_norm_key(lang, word))
+            for i, item in enumerate(raw_variants):
+                f = f"accepted_variants[{i}]"
+                ok, info = _clean_text(item, 80)
+                if not ok:
+                    add(f, "variant_type", f"变体 {info}", "每个变体填非空、去首尾空白的写法字符串")
+                    continue
+                err = variant_form_error(lang, info)
+                if err:
+                    add(f, "variant_form", f"变体 {info!r} 字形不合规：{err}", f"{LANG_NAMES[lang]}变体须与词头同语种同写法；读音放对应读音字段")
+                    continue
+                key = _norm_key(lang, info)
+                if word and key == _norm_key(lang, word):
+                    add(f, "variant_same_as_word", f"变体 {info!r} 与词头相同", "删除与词头相同的写法；accepted_variants 只列其他可接受写法")
+                    continue
+                if key in seen_variants:
+                    add(f, "duplicate_variant", f"变体 {info!r} 在本词条内重复（大小写不敏感）", "每种等价写法只列一次")
+                    continue
+                seen_variants.add(key)
+                variants.append(info)
 
     # 读音字段
     if lang:
@@ -658,8 +795,8 @@ def validate_record(rec: Any, expected_lang: str, add: Callable[[str, str, str, 
                     err = target_text_error(lang or "", s_clean) if lang else None
                     if err:
                         add(f + "[0]", "example_target_language", f"目标语例句字形不合规：{err}", "只用目标语文字写完整句子，中文译文单独放第二项")
-                    elif word and lang and not contains_target(lang, s_clean, word):
-                        add(f + "[0]", "example_missing_headword", f"例句未包含词头 {word!r}（也未被规则屈折匹配）", f"例句中必须实际使用该词或其自然屈折；优先用与词头相同的形式，短语不可只重复词头")
+                    elif word and lang and not _headword_present(lang, s_clean, word, variants):
+                        add(f + "[0]", "example_missing_headword", f"例句未包含词头 {word!r} 或其可接受变体（也未被规则屈折匹配）", f"例句中必须实际使用该词、其自然屈折或 accepted_variants 中的写法；优先用与词头相同的形式，短语不可只重复词头")
                     if lang in LATIN_LANGS:
                         top, scores = dominant_langs(s_clean)
                         if top and lang not in top and scores.get(lang, 0) + 2 <= max(scores.values()) and max(scores.values()) >= 2:
@@ -700,10 +837,10 @@ def validate_record(rec: Any, expected_lang: str, add: Callable[[str, str, str, 
                     if err:
                         add(f + "[0]", "phrase_target_language", f"目标语短语字形不合规：{err}", "只用目标语文字和标点写搭配，中文释义放第二项")
                     elif word and lang:
-                        if _strip_punct(_case(t_clean)) == _strip_punct(_case(word)):
+                        if _strip_punct(_case(t_clean)) in _headword_keys(word, variants):
                             add(f + "[0]", "phrase_is_headword", "短语项仅重复了词头，没有形成搭配", "写包含该词的自然短语/固定搭配（如 say hello to / 向……问好）")
-                        elif not contains_target(lang, t_clean, word):
-                            add(f + "[0]", "phrase_missing_headword", f"短语未包含词头 {word!r} 或其规则屈折", "每个短语/搭配都应实际包含目标词，便于词卡点查；换自然且包含该词的搭配")
+                        elif not _headword_present(lang, t_clean, word, variants):
+                            add(f + "[0]", "phrase_missing_headword", f"短语未包含词头 {word!r}、其可接受变体或规则屈折", "每个短语/搭配都应实际包含目标词，便于词卡点查；换自然且包含该词的搭配")
                     pkey = _strip_punct(_case(t_clean))
                     if pkey in seen_ph:
                         add(f + "[0]", "duplicate_phrase", f"短语 {t_clean!r} 在本词条内重复", "删除重复搭配")
@@ -766,7 +903,7 @@ def validate_record(rec: Any, expected_lang: str, add: Callable[[str, str, str, 
                     if perr:
                         add(sub, "synonym_target_language", f"近义词 {part!r} 字形不合规：{perr}", "近义词必须是目标语词/表达，不用中文释义、英文源词或其他语种")
                         continue
-                    if word and _case(part) == _case(word):
+                    if word and _case(part) in ({_case(word)} | {_case(v) for v in variants}):
                         add(sub, "synonym_is_headword", f"近义词 {part!r} 与词头相同", "删去词头自身；用真正近义的其他表达")
                     skey = _case(part)
                     if skey in all_syns:
@@ -899,8 +1036,17 @@ def check_cross_records(items: list[tuple[Ref, Any]], issues: list[Issue]) -> No
         if not isinstance(lang, str) or lang not in LANGS:
             continue
         word = rec.get("word")
-        if isinstance(word, str) and word.strip() and not any(c.isspace() and lang not in ("ko",) for c in word.strip()) and word == word.strip():
-            key = (lang, _case(word) if lang in LATIN_LANGS else _norm(word))
+        shareable = False
+        if isinstance(word, str) and word.strip() and word == word.strip():
+            if lang in LATIN_LANGS:
+                # 拉丁语种允许通用词条内的单个空格（词组），其余空白字符仍视为无效词头
+                shareable = not any(c.isspace() and c != " " for c in word)
+            elif lang == "ko":
+                shareable = True
+            else:
+                shareable = not any(c.isspace() for c in word)
+        if shareable:
+            key = (lang, _norm_key(lang, word))
             if key in words_seen:
                 prev = words_seen[key]
                 issues.append(Issue(ref, "word", "duplicate_word", f"词头 {word!r} 与 {prev.locator()} 重复（同语种规范化后必须唯一）", "同一语言每个词头只保留一条词条；不同词书也须合并为一个词条或拆批由项目分配，不要重复交同词。"))

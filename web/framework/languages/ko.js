@@ -120,7 +120,34 @@
     var s = String(raw == null ? '' : raw).normalize('NFC');
     return (opts && opts.trim === false) ? s : s.trim();
   }
-  function matches(input, target) { return normalize(input) === normalize(target); }
+  // Shared comparison rules for Korean answers (also documented in runtime.js
+  // and tests/test_word_judge_rules.js):
+  //   * NFC only: canonical conjoining jamo are recomposed by NFC
+  //     ("한국어".normalize('NFD') = 한국어), but compatibility jamo and
+  //     half-width forms do NOT fold (한 ≠ ㅎㅏㄴ, 한국어 ≠ ﾡ...), and no NFKC;
+  //   * case is kept (ABC ≠ abc); punctuation and spaces are significant
+  //     (감사 합니다 needs its space, 감사합니다 ≠ 감사 합니다);
+  //   * typographic apostrophes / common hyphens are unified with ' and -;
+  //   * whitespace runs (including U+3000) collapse to one ASCII space and are
+  //     trimmed; internal space stays significant.
+  var APOSTROPHES_RE = /[\u2018\u2019\u02BC\u2032]/g;
+  var HYPHENS_RE = /[\u2010\u2011\u2012\u2013\u2014\u2212]/g;
+  function canonTypography(s) {
+    return s.replace(APOSTROPHES_RE, "'").replace(HYPHENS_RE, '-');
+  }
+  function foldAnswer(input) {
+    return canonTypography(String(input == null ? '' : input).normalize('NFC')).replace(/\s+/g, ' ').trim();
+  }
+  function matches(input, target) {
+    var x = foldAnswer(input), y = foldAnswer(target);
+    return x !== '' && x === y;
+  }
+  function singleUnit(a) {
+    var s = String(a == null ? '' : a);
+    if (/^\s+$/.test(s)) return ' ';
+    return canonTypography(s.normalize('NFC'));
+  }
+  function charEquals(a, b) { return singleUnit(a) === singleUnit(b); }
   function tokenize(text, headword) {
     var src = String(text == null ? '' : text), hw = String(headword || '');
     if (!hw) return [{ text: src, word: false, matched: false }];
@@ -178,6 +205,28 @@
         allWords.push(item);
       });
     });
+    /* 原课程短语进入每本书的总词表；原「短语 / 短句」页仍使用 content.phrases。 */
+    var phraseItems = [];
+    var phraseKeys = {};
+    allWords.forEach(function (w) { phraseKeys[String(w.w).trim().toLowerCase()] = true; });
+    (Array.isArray(data.phrases) ? data.phrases : []).forEach(function (x, i) {
+      var text = String(x && x.text || '').trim();
+      var zh = String(x && x.zh || '').trim();
+      var key = text.toLowerCase();
+      if (!text || !zh || phraseKeys[key]) return;
+      phraseKeys[key] = true;
+      var means = [['短语', zh]];
+      if (x.tip) means.push(['用法提示', String(x.tip)]);
+      phraseItems[i] = {
+        w: text, uk: x.roman || '', us: '', m: zh, pos: 'phrase', lv: '常用短语',
+        extra: {
+          ex: [], ph: [], syn: [], means: means, posDetail: [], forms: null, formsKind: 'other',
+          formsNote: '该词性无活用', formsProvenance: '', pitch: [], synSource: '', exampleEn: x.en || '',
+          provenance: '来源：DeepSpace 韩语课程短语。'
+        }
+      };
+    });
+    var allPhraseIndices = Object.keys(phraseItems).map(Number);
     var shortNames = {
       'ko-starter': '韩语 A1–A2', 'ko-foundation': '韩语 A2–B1', 'ko-practical': '韩语 B1–B2', 'ko-all': '韩语 A1–B2',
       'ko-nouns': '名词专项', 'ko-verbs': '动词专项', 'ko-adjectives': '形容词专项', 'ko-adverbs': '副词专项', 'ko-function': '功能词与感叹'
@@ -198,9 +247,18 @@
           return acc.concat((g.words || []).filter(function (x) { return !!allowedPos[x.pos]; }));
         }, []);
       }
+      var phraseFilter = b.filters && b.filters.phrases;
+      var phrasePicks = Array.isArray(phraseFilter) && phraseFilter.length ? phraseFilter : allPhraseIndices;
+      var usedPhrases = {};
+      var phrasePicked = [];
+      phrasePicks.forEach(function (i) {
+        if (usedPhrases[i] || !phraseItems[i]) return;
+        usedPhrases[i] = true;
+        phrasePicked.push(phraseItems[i]);
+      });
       var byText = {};
       allWords.forEach(function (w) { byText[w.w] = w; });
-      words[b.id] = picked.map(function (x) { return byText[x.text]; }).filter(Boolean);
+      words[b.id] = picked.map(function (x) { return byText[x.text]; }).filter(Boolean).concat(phrasePicked);
       var isExtension = !(b.id === 'ko-starter' || b.id === 'ko-foundation' || b.id === 'ko-practical');
       books.push({
         id: b.id, name: b.title, shortName: shortNames[b.id] || b.title, cat: b.stage || '韩语课程', desc: b.desc || b.title, total: words[b.id].length,
@@ -302,11 +360,12 @@
              口语词条没有 Krdict 词性，用空键让列表与详情都显示同一客观说明，
              而不必打开 explicitMissing（那会连带输出例句/短语等可选板块占位）。 */
           '': '词性未收录',
-          noun: '名词', verb: '动词', adj: '形容词', adv: '副词', pron: '代词', num: '数词', interj: '感叹词', det: '冠形词'
+          noun: '名词', verb: '动词', adj: '形容词', adv: '副词', pron: '代词', num: '数词', interj: '感叹词', det: '冠形词',
+          phrase: '短语', abbr: '缩写'
         },
         colors: {
           noun: 'var(--pos-noun)', verb: 'var(--pos-verb)', adj: 'var(--pos-adj)', adv: 'var(--brand)',
-          pron: 'var(--brand)', num: 'var(--brand)', interj: 'var(--brand)', det: 'var(--brand)'
+          pron: 'var(--brand)', num: 'var(--brand)', interj: 'var(--brand)', det: 'var(--brand)', phrase: 'var(--brand)', abbr: 'var(--brand)'
         },
         order: ['noun', 'verb', 'adj', 'adv', 'pron', 'num', 'interj', 'det']
       },
@@ -322,12 +381,22 @@
       },
       tokens: {
         variants: function (headword) { return new Set(headword ? [String(headword)] : []); },
+        phraseKey: function (text) {
+          return (String(text == null ? '' : text).normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu) || []).join(' ').toLowerCase();
+        },
+        phraseForms: function (headword, extraForms) {
+          var out = new Set(), self = this;
+          [headword].concat(Array.isArray(extraForms) ? extraForms : []).forEach(function (value) {
+            var key = self.phraseKey(value);
+            if (key && key.indexOf(' ') > 0) out.add(key);
+          });
+          return Array.from(out);
+        },
         tokenize: tokenize, cleanLookupWord: function (s) { return String(s || '').trim(); }
       },
       input: {
         nativeTextInput: true, overlay: true, acceptsComposition: true,
-        normalize: normalize, matches: matches,
-        charEquals: function (a, b) { return String(a == null ? '' : a).normalize('NFC') === String(b == null ? '' : b).normalize('NFC'); },
+        normalize: normalize, fold: foldAnswer, matches: matches, charEquals: charEquals,
         analyze: null
       },
       speech: { defaultTag: 'ko-KR', sentenceTag: 'ko-KR', voiceHint: 'ko' },

@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/2ndLA/english-phrases",
+  "branch": "main",
+  "tree_sha": "d7490b6a442a468e92534d9615e99596cf0ee536",
+  "retrieved_on": "2026-12-21",
+  "upstream_pushed_at": "2026-12-19T15:44:39Z",
+  "license": "CC-BY-SA-4.0",
+  "included_lists": {
+    "lists/junior.txt": "e1a3749b933bbea02016dde4db2b97b7a2ee890f",
+    "lists/senior.txt": "82ed454fb24b4b839f97205c70ff852ba7728447",
+    "lists/cet4.txt": "9cec33d44331ce98d732290bc1a449760f24cac7",
+    "lists/cet6.txt": "743c576e30ac19b07ccb801bcc5406f83c899335"
+  },
+  "excluded_incomplete_or_unfinished_lists": [
+    "lists/npee.txt",
+    "lists/gre.txt",
+    "lists/ielts.txt",
+    "lists/toefl.txt"
+  ],
+  "modifications": "筛选、去重、按考试分配；中文释义和音标由 ECDICT 精确匹配填入。详见 ATTRIBUTION.md。"
+}

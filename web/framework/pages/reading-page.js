@@ -62,18 +62,177 @@
     FW.runtime.reportActivity({ language: LANG.activity.language, module: 'reading', kind: 'reading', ref: 'reading:' + b.id + ':' + a.id, title: a.title || '', detail: (b.name || b.id || '') + (a.level ? ' · ' + a.level : ''), amount: 1 });
   }
   function fmt(s, map) { return String(s || '').replace(/\{(\w+)\}/g, function (_, k) { return map && map[k] != null ? map[k] : ''; }); }
-  var ui = { pendingPick: null, parseIndex: -1, lookupWord: null, lookupToken: null, activeWord: null };
+  var ui = { pendingPick: null, parseIndex: -1, lookupWord: null, lookupToken: null, activeWord: null, extraRec: null, lookupPending: false, lookupSeq: 0 };
   var audio = { active: false, paused: false, activeIndex: -1, token: 0, indices: [] };
   function reduceMotion() { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   /* ---------- dictionary for click lookup ---------- */
+  var PHRASE_DICT = {};
   var DICT = {};
-  (C.groups || []).forEach(function (g) { (g.words || []).forEach(function (w) { if (w && w.text && !DICT[w.text]) DICT[w.text] = w; }); });
-  var DICT_KEYS = Object.keys(DICT).sort(function (a, b) { return b.length - a.length; });
   var DICT_LOWER = {};
-  Object.keys(DICT).forEach(function (k) { var kk = String(k).normalize('NFC').toLowerCase(); if (!DICT_LOWER[kk]) DICT_LOWER[kk] = DICT[k]; });
+  function registerWord(key, rec) {
+    if (!key || DICT[key]) return;
+    DICT[key] = rec;
+    var lower = String(key).normalize('NFC').toLowerCase();
+    if (!DICT_LOWER[lower]) DICT_LOWER[lower] = rec;
+  }
+  // groups 是阅读页的精简词卡；总词表 C.words 更全，尤其日韩的常用词与活用形。
+  (C.groups || []).forEach(function (g) { (g.words || []).forEach(function (w) { if (w && w.text) registerWord(w.text, w); }); });
+  // 总词表的单词和词组与点读共用同一张详情卡片。
+  function readingPhraseKey(value) {
+    if (typeof LANG.tokens.phraseKey === 'function') return LANG.tokens.phraseKey(value);
+    return (String(value == null ? '' : value).normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu) || []).join(' ').toLowerCase();
+  }
+  Object.keys(C.words || {}).forEach(function (id) {
+    (C.words[id] || []).forEach(function (w) {
+      if (!w || !w.w) return;
+      var key = readingPhraseKey(w.w);
+      if (!key) return;
+      var extra = Object.assign({}, w.extra || {});
+      var first = Array.isArray(extra.ex) && extra.ex.length ? extra.ex[0] : null;
+      var rec = {
+        text: w.w, roman: w.uk || w.us || '', zh: w.m || '', pos: w.pos || '', extra: extra,
+        example: first ? first[0] : (w.example || ''), example_zh: first ? first[1] : (w.example_zh || '')
+      };
+      if (w.pos === 'phrase') {
+        if (!PHRASE_DICT[key]) PHRASE_DICT[key] = Object.assign(rec, { normalizedPhrase: true });
+      } else {
+        registerWord(w.w, rec);
+      }
+    });
+  });
+  var PHRASE_KEYS = Object.keys(PHRASE_DICT).sort(function (a, b) {
+    return b.split(' ').length - a.split(' ').length || b.length - a.length;
+  });
+  var PHRASE_MAX_PARTS = PHRASE_KEYS.length ? PHRASE_KEYS[0].split(' ').length : 0;
+  var DICT_KEYS = Object.keys(DICT).concat(Object.keys(PHRASE_DICT).map(function (k) { return PHRASE_DICT[k].text; }))
+    .filter(function (k, i, arr) { return arr.indexOf(k) === i; })
+    .sort(function (a, b) { return b.length - a.length; });
   function lookupRec(w) {
     if (w == null) return null;
-    return DICT[w] || DICT_LOWER[String(w).normalize('NFC').toLowerCase()] || null;
+    return PHRASE_DICT[readingPhraseKey(w)] || DICT[w] || DICT_LOWER[String(w).normalize('NFC').toLowerCase()] || null;
+  }
+  // 韩语原文是“词干 + 助词/词尾”的连写词块；整块未收录时回退到最长的基础词。
+  function koreanBaseRecord(raw) {
+    var token = String(raw || '').normalize('NFC');
+    function hit(key) { return key && key !== token ? lookupRec(key) : null; }
+    function undoPast(stem) {
+      if (/[었았였]$/.test(stem)) stem = stem.slice(0, -1);
+      var nfd = stem.normalize('NFD');
+      if (nfd.slice(-1) === '\u11BB') stem = nfd.slice(0, -1).normalize('NFC');
+      return stem;
+    }
+    // 先还原常见礼貌体/连接尾，找到完整词干原形；只接受词书里确有依据的结果。
+    var tails = [
+      ['습니다', '다'], ['합니다', '하다'], ['입니다', '이다'], ['으세요', '다'], ['세요', '다'],
+      ['으려고', '다'], ['려고', '다'], ['으러', '다'], ['으러', '다'], ['어요', '다'], ['아요', '다'], ['여요', '다'],
+      ['으시', '다'], ['으니', '다'], ['으려면', '다'], ['어서', '다'], ['아서', '다'], ['해서', '하다'], ['어야', '다'],
+      ['아야', '다'], ['으면', '다'], ['으면서', '다'], ['으려', '다'], ['어', '다'], ['아', '다'], ['여', '다'],
+      ['거나', '다'], ['는데', '다'], ['지만', '다'], ['면서', '다'], ['도록', '다'], ['겠어요', '다'], ['겠다', '다'],
+      ['는', '다'], ['은', '다'], ['을', '다'], ['던', '다'], ['면', '다'], ['고', '다'], ['지', '다'], ['게', '다']
+    ];
+    for (var ti = 0; ti < tails.length; ti++) {
+      var suffix = tails[ti][0];
+      if (token.length <= suffix.length || token.slice(-suffix.length) !== suffix) continue;
+      var stem = token.slice(0, -suffix.length);
+      if (/^[어아여]요$|^[었았였]/.test(suffix)) stem = undoPast(stem);
+      if (stem && (stem.charCodeAt(stem.length - 1) - 0xAC00) % 28 !== 8) {
+        var found = hit(stem + tails[ti][1]);
+        if (found) return found;
+      }
+    }
+    // 名词 + 助词：去掉尾助词后查完整基础名词。
+    var particles = ['에서부터', '으로부터', '에게서', '한테서', '까지', '부터', '에게', '한테', '으로', '에서', '보다', '처럼', '마다', '이나', '라도', '이랑', '와', '과', '을', '를', '은', '는', '이', '가', '에', '의', '도', '만', '로'];
+    for (var pi = 0; pi < particles.length; pi++) {
+      var p = particles[pi];
+      if (token.length > p.length && token.slice(-p.length) === p) {
+        var recPart = hit(token.slice(0, -p.length));
+        if (recPart) return recPart;
+      }
+    }
+    for (var n = token.length; n >= 2; n--) {
+      var rec = hit(token.slice(0, n));
+      if (rec) return rec;
+    }
+    return null;
+  }
+  function cardRecordFor(raw) {
+    var hit = lookupRec(raw);
+    if (!hit && ui.extraRec && ui.extraRec.text === raw) hit = ui.extraRec;
+    if (!hit && LANG.code === 'ko') hit = koreanBaseRecord(raw);
+    return hit;
+  }
+  // 日语复用产品已有 JMdict + 去活用规则；仅在词书未收录且用户点词时懒加载。
+  var jaFallbackData = null, jaFallbackLoading = null;
+  function loadReadingScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = root.document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('lookup resource unavailable')); };
+      root.document.head.appendChild(s);
+    });
+  }
+  function ensureJapaneseFallback() {
+    if (jaFallbackData) return Promise.resolve(jaFallbackData);
+    if (jaFallbackLoading) return jaFallbackLoading;
+    jaFallbackLoading = (async function () {
+      if (!root.DSJaLookupEngine) await loadReadingScript('/static/framework/languages/ja-lookup-engine.js?v=20261219-r1');
+      if (!root.DSJaLookupEngine) throw new Error('Japanese lookup engine unavailable');
+      if (!root.__DS_JA_LOOKUP_B64__) await loadReadingScript('/static/framework/languages/ja-lookup.js');
+      var b64 = String(root.__DS_JA_LOOKUP_B64__ || '');
+      if (!b64 || typeof root.atob !== 'function' || typeof root.DecompressionStream !== 'function') throw new Error('Japanese lookup data unavailable');
+      var bin = root.atob(b64), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var text = await new Response(new Blob([bytes]).stream().pipeThrough(new root.DecompressionStream('gzip'))).text();
+      var parsed = JSON.parse(text);
+      if (!parsed || !Array.isArray(parsed.entries) || !parsed.map) throw new Error('Invalid Japanese lookup data');
+      jaFallbackData = parsed;
+      return parsed;
+    })().catch(function (err) { jaFallbackLoading = null; throw err; });
+    return jaFallbackLoading;
+  }
+  function jaCardRecord(raw, found) {
+    if (!found) return null;
+    if (found.source === 'grammar') {
+      var g = found.grammar || {};
+      return { text: raw, roman: '', zh: String(g.text || ''), pos: '', extra: { posDetail: [String(g.kind || '用法提示')] }, normalizedFallback: true, lookupNote: '语法用法提示：按词形规则生成，并非词典释义。' };
+    }
+    var zh = String(found.zh || ''), en = String(found.en || '');
+    if (!zh && !en) return null;
+    var means = [];
+    if (zh) means.push([String(found.pos || '释义'), zh]);
+    if (en) means.push([zh ? '英（JMdict）' : String(found.pos || '释义'), en]);
+    return {
+      text: raw, roman: String(found.reading || found.key || ''), zh: zh || en, pos: '', extra: { means: means, posDetail: found.pos ? [String(found.pos)] : [] },
+      normalizedFallback: true, lookupOriginal: String(found.word || found.key || raw), lookupNote: '释义来自离线词典自动查询，未逐条人工核验。'
+    };
+  }
+  function lookupJapaneseLater(raw, tokenEl) {
+    var seq = ++ui.lookupSeq;
+    // 原句的相邻词块可补全被误切开的复合词（如「電」+「車」→「電車」）。
+    var candidates = [raw], joined = raw, sib = tokenEl && tokenEl.nextElementSibling;
+    while (sib && sib.classList && sib.classList.contains('rword') && joined.length < 12) {
+      var part = sib.getAttribute('data-word') || sib.textContent || '';
+      if (!part) break;
+      joined += part; candidates.push(joined); sib = sib.nextElementSibling;
+    }
+    ui.extraRec = null; ui.lookupPending = true; render();
+    ensureJapaneseFallback().then(function (data) {
+      if (seq !== ui.lookupSeq || ui.lookupWord !== raw || !root.DSJaLookupEngine) return;
+      var found = null, matched = raw;
+      for (var i = candidates.length - 1; i >= 0; i--) {
+        found = root.DSJaLookupEngine.lookup(data, candidates[i]);
+        if (found) { matched = candidates[i]; break; }
+      }
+      ui.extraRec = jaCardRecord(raw, found);
+      if (ui.extraRec && matched !== raw) ui.extraRec.lookupCompound = String(found.word || found.key || matched);
+      ui.lookupPending = false;
+      render();
+    }).catch(function () {
+      if (seq !== ui.lookupSeq) return;
+      ui.lookupPending = false;
+      render();
+    });
   }
   function isPlain(ch) { return /[\s。、，．！？!?「」『』（）()…—\-：:；;・]/.test(ch); }
   function tokenizeCJK(text) {
@@ -93,16 +252,30 @@
   var WORD_FALLBACK_RE = /[A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿĀ-žЀ-ӿ]+)*/g;
   var CJK_RE = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/;
   function tokenizeWords(text) {
-    var src = String(text || ''), out = [], last = 0, m;
+    var src = String(text || ''), basic = [], out = [], last = 0, m;
     var re = WORD_RE || WORD_FALLBACK_RE;
     re.lastIndex = 0;
     while ((m = re.exec(src))) {
-      if (m.index > last) out.push({ text: src.slice(last, m.index), word: false });
+      if (m.index > last) basic.push({ text: src.slice(last, m.index), word: false });
       var tok = m[0], rec = lookupRec(tok);
-      out.push({ text: tok, word: true, found: !!rec });
+      basic.push({ text: tok, word: true, found: !!rec });
       last = re.lastIndex;
     }
-    if (last < src.length) out.push({ text: src.slice(last), word: false });
+    if (last < src.length) basic.push({ text: src.slice(last), word: false });
+    for (var i = 0; i < basic.length;) {
+      if (!basic[i].word || !PHRASE_MAX_PARTS) { out.push(basic[i]); i += 1; continue; }
+      var parts = [], end = i, hit = null;
+      for (var j = i; j < basic.length && parts.length < PHRASE_MAX_PARTS; j++) {
+        if (!basic[j].word) continue;
+        parts = parts.concat(readingPhraseKey(basic[j].text).split(' ').filter(Boolean));
+        end = j;
+        if (PHRASE_DICT[parts.join(' ')]) { hit = parts.join(' '); break; }
+      }
+      if (hit) {
+        out.push({ text: basic.slice(i, end + 1).map(function (t) { return t.text; }).join(''), word: true, found: true, phrase: hit });
+        i = end + 1;
+      } else { out.push(basic[i]); i += 1; }
+    }
     return out;
   }
   function tokenize(text) {
@@ -249,8 +422,9 @@
   }
   function renderWordCard() {
     if (!ui.lookupWord) return '';
-    var w = ui.lookupWord, rec = lookupRec(w), saved = S.savedWords.indexOf(w) !== -1;
+    var w = ui.lookupWord, rec = cardRecordFor(w), saved = S.savedWords.indexOf(w) !== -1;
     var h = '<div class="rwordcard" role="region" aria-label="' + esc(T.lookupTitle) + '"><div class="rparse__head"><h3>' + esc(T.lookupTitle) + '</h3><button type="button" class="iconbtn" data-act="closeWord" aria-label="' + esc(T.close) + '">✕</button></div>';
+    if (!rec && ui.lookupPending) return h + '<p class="rlookup-missing" lang="' + esc(LANG.language) + '">' + esc(w) + '<br>' + (LANG.code === 'ja' ? '查询中…' : esc(T.lookupNoWord)) + '</p></div>';
     if (!rec) return h + '<p class="rlookup-missing"><b lang="' + esc(LANG.language) + '">' + esc(w) + '</b><br>' + esc(T.lookupNoWord) + '</p></div>';
     h += '<div class="rwordcard__head"><strong lang="' + esc(LANG.language) + '">' + esc(rec.text) + '</strong><span class="rwordcard__badge"><button type="button" class="btn rsave' + (saved ? ' is-saved' : '') + '" data-act="saveWord" data-word="' + esc(w) + '"' + (saved ? ' disabled' : '') + '>' + esc(saved ? T.vocabSavedDone : T.vocabSaved) + '</button></span></div>';
     var extra = rec.extra || rec;
@@ -281,6 +455,11 @@
     if (rec.example) h += '<div class="rparse__block"><h4>' + esc(T.examples) + '</h4><p lang="' + esc(LANG.language) + '">' + esc(rec.example) + '</p><p class="gnote">' + esc(rec.example_zh || LANG.labels.translationMissing || T.lookupMissing) + '</p></div>';
     if (Array.isArray(extra.ph) && extra.ph.length) h += '<div class="rparse__block"><h4>' + esc(LANG.labels.phrasesTitle || '短语') + '</h4>' + extra.ph.slice(0, 2).map(function (x) { return '<p lang="' + esc(LANG.language) + '">' + esc(x[0]) + '</p><p class="gnote">' + esc(x[1] || '') + '</p>'; }).join('') + '</div>';
     if (Array.isArray(extra.syn) && extra.syn.length) h += '<div class="rparse__block"><h4>' + esc((LANG.labels.synonyms || '近义词')) + '</h4>' + extra.syn.map(function (x) { return '<p>' + esc(x[1] || '') + '</p><p class="gnote">' + esc(x[2] || '') + '</p>'; }).join('') + '</div>';
+    if (rec.normalizedFallback) {
+      var note = rec.lookupCompound ? '词条：' + rec.lookupCompound + '。' : '';
+      if (rec.lookupOriginal && rec.lookupOriginal !== rec.text && rec.lookupOriginal !== rec.lookupCompound) note += '原形：' + rec.lookupOriginal + '。';
+      h += '<p class="gnote rlookup-note">' + esc(note + (rec.lookupNote || '')) + '</p>';
+    }
     h += '</div>';
     return h;
   }
@@ -330,9 +509,18 @@
     var blocked = missingCourse();
     if (blocked) { renderUnavailable(blocked); return; }
     if (S.view === 'reader' && !currentArticle()) S.view = 'shelf';
+    // 阅读页的正文列与右侧词卡/句析栏各有独立滚动位置。选句、切显示模式、
+    // 查词/收词、提交理解题都会局部重绘，不能把正在阅读的位置重置为顶部。
+    var keepTop = contentRoot.scrollTop;
+    var oldSideList = $s('.rside__list');
+    var keepSide = oldSideList ? oldSideList.scrollTop : 0;
     var h = S.view === 'reader' ? renderReader() : renderShelf();
     contentRoot.innerHTML = '<div class="rpage" data-view="' + esc(S.view) + '">' + h + '</div>';
-    renderSide(); syncAudioUI();
+    renderSide();
+    var newSideList = $s('.rside__list');
+    if (newSideList) newSideList.scrollTop = keepSide;
+    contentRoot.scrollTop = keepTop;
+    syncAudioUI();
     if (shell.EXPERIENCE.theme) shell.EXPERIENCE.hydrateIcons($s('#side') || document);
     if (root.innerWidth <= 860) shell.setSide(true);
   }
@@ -343,6 +531,7 @@
     ui.parseIndex = -1; ui.pendingPick = null; ui.lookupWord = null; ui.activeWord = null;
     render();
     contentRoot.scrollTop = 0;
+    var sl = $s('.rside__list'); if (sl) sl.scrollTop = 0;
   }
   // A book rail is a view of the unified course, never an independent
   // "reading only" choice. Clicking another shelf delegates to the same
@@ -415,8 +604,14 @@
       var comp = $s('#rComp'); if (comp && comp.scrollIntoView) { try { comp.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
       return;
     }
-    if (act === 'word') { var rawWord = t.getAttribute('data-word') || '', hitRec = lookupRec(rawWord); ui.lookupWord = hitRec && hitRec.text ? hitRec.text : rawWord; ui.activeWord = ui.lookupWord; render(); var card = $s('.rwordcard'); if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'nearest' }); } catch (e) {} } return; }
-    if (act === 'closeWord') { ui.lookupWord = null; ui.activeWord = null; render(); return; }
+    if (act === 'word') {
+      var rawWord = t.getAttribute('data-word') || '', hitRec = lookupRec(rawWord);
+      ui.extraRec = null; ui.lookupWord = hitRec && hitRec.text ? hitRec.text : rawWord; ui.activeWord = ui.lookupWord;
+      if (!hitRec && LANG.code === 'ja') { lookupJapaneseLater(rawWord, t); }
+      else { ui.lookupPending = false; ui.lookupSeq += 1; render(); }
+      var card = $s('.rwordcard'); if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'nearest' }); } catch (e) {} } return;
+    }
+    if (act === 'closeWord') { ui.lookupWord = null; ui.activeWord = null; ui.lookupPending = false; ui.lookupSeq += 1; render(); return; }
     if (act === 'saveWord') { var saved = engine.addWord(t.getAttribute('data-word')); if (saved) shell.toast(fmt(T.vocabBack, { n: S.savedWords.length })); render(); return; }
   }
   function onClick(e) {

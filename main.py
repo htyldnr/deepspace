@@ -67,8 +67,28 @@ try:
             f"{_seed_info.get('books')} books",
             flush=True,
         )
+    elif _seed_info.get("reason"):
+        print(f"[seed] WARNING: grammar seed not applied: {_seed_info.get('reason')}", flush=True)
 except Exception as _seed_exc:  # 种子异常不应阻断应用启动；页面会如实提示资源缺失
     print(f"[seed] WARNING: grammar seed sync skipped: {_seed_exc}", flush=True)
+
+# 英语短语与日常整句增量并入各词书；指纹未变化时不会重复写库。
+# 旧版独立「常用词组」书在此停用，但不会清空 words / word_extras / word_state。
+try:
+    from scripts import seed_phrases as _phrase_seed
+
+    _phrase_info = _phrase_seed.ensure_seed()
+    if _phrase_info.get("seeded"):
+        print(
+            "[seed] phrases merged into wordbooks: "
+            f"+{_phrase_info.get('new_entries', 0)} entries, "
+            f"legacy phrase book retired={_phrase_info.get('legacy_phrase_book_retired')}",
+            flush=True,
+        )
+    elif _phrase_info.get("reason"):
+        print(f"[seed] WARNING: phrase seed not applied: {_phrase_info.get('reason')}", flush=True)
+except Exception as _phrase_exc:
+    print(f"[seed] WARNING: phrase seed sync skipped: {_phrase_exc}", flush=True)
 
 
 @asynccontextmanager

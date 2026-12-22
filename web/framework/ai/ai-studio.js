@@ -56,7 +56,7 @@
     saveReaderPos();
   }
   function resetExplain() { D.explainSeq++; D.explain = null; D.explainFor = -1; D.explainBusy = false; D.explainErr = ''; D.activeExp = -1; }
-  function closeExplain() { resetExplain(); D.selectedSent = -1; }
+  function closeExplain() { resetExplain(); D.selectedSent = -1; closeWordPop(); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
@@ -277,6 +277,8 @@
   /* ---------- render content ---------- */
   function renderContent() {
     var c = $('#content'); if (!c) return;
+    if (D.view === 'reader' && code !== 'en' && !lexIndex) ensureReadingLexicon();
+    if (D.view !== 'reader' && wordPopOpen) closeWordPop();
     if (D.view === 'reader' && D.artifact && Date.now() > (D.readerIgnoreScrollUntil || 0)) {
       var oldReader = $('.st-reader-scroll'); if (oldReader) { D.readerScroll = oldReader.scrollTop; saveReaderPos(); }
     }
@@ -302,6 +304,19 @@
         window.requestAnimationFrame(function () { if (D.view === 'reader' && r.isConnected) { D.readerIgnoreScrollUntil = Date.now() + 120; r.scrollTop = D.readerScroll || 0; } });
       }
       setActiveExp(D.activeExp);
+      if (wordPopOpen) {
+        markWordSelection();
+        var popEl = $('#stWordPop'), selEl = findWordSelectionEl();
+        if (popEl && selEl && wordPopSel && wordPopSel.scope !== 'pop') {
+          wordPopScrollGuardUntil = Date.now() + 140;
+          placeWordPop(popEl, selEl);
+        }
+      }
+      if (pendingWordPop) {
+        var pw = pendingWordPop; pendingWordPop = null;
+        var ptok = document.querySelector('.st-wtok[data-scope="' + pw.scope + '"][data-sent="' + pw.sent + '"][data-s="' + pw.s + '"][data-e="' + pw.e + '"]');
+        if (ptok) openWordPop(pw.raw, ptok);
+      }
     }
   }
   function readyBlock() {
@@ -436,6 +451,325 @@
     });
     return html;
   }
+  /* ---------- 本句精讲 / 正文随文查词 ----------
+   * The clicked word keeps one persistent selection until it is clicked again,
+   * the popover is closed, or an outside area is clicked.  A request token
+   * makes sure async lookups only ever apply to the latest click and cannot
+   * reopen a closed popover.  The popover lives outside #content so explain
+   * panel re-renders do not destroy it. */
+  var WFORM_LABELS = { past: '过去式', pastParticiple: '过去分词', presentParticiple: '现在分词', thirdPerson: '第三人称单数', plural: '复数', comparative: '比较级', superlative: '最高级', genitive: '第二格', dative: '第三格', accusative: '第四格' };
+  var wordLookupCache = {};
+  var wordPopOpen = false;
+  var wordPopSeq = 0;
+  var wordPopSel = null;
+  var wordPopPopKey = '';
+  var wordPopScrollGuardUntil = 0;
+  var pendingWordPop = null;
+  var lexIndex = null, lexLoading = null, lexError = '';
+  var LEX_SPECS = {
+    de: { scripts: ['core/deepspace-core.js', 'core/learning-engines.js', 'runtime.js', 'languages/de-content.js', 'languages/de.js'], ready: '' },
+    es: { scripts: ['core/deepspace-core.js', 'core/learning-engines.js', 'runtime.js', 'languages/es-content.js', 'languages/es.js'], ready: 'DSEsReady' },
+    fr: { scripts: ['core/deepspace-core.js', 'core/learning-engines.js', 'runtime.js', 'languages/fr-content.js', 'languages/fr-r4-content.js', 'languages/fr.js'], ready: 'DSFrReady' },
+    ja: { scripts: ['core/deepspace-core.js', 'core/learning-engines.js', 'runtime.js', 'languages/ja-content.js', 'languages/ja.js'], ready: 'DSJaReady' },
+    ko: { scripts: ['core/deepspace-core.js', 'core/learning-engines.js', 'runtime.js', 'languages/ko-content.js', 'languages/ko.js'], ready: 'DSKoReady' }
+  };
+  function loadLexScript(path) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = /^https?:/.test(path) || path.charAt(0) === '/' ? path : '/static/framework/' + path + (path.indexOf('?') >= 0 ? '' : '?v=20261222-r79');
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('无法加载点词资源')); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureReadingLexicon() {
+    if (code === 'en' || !lexIndexSpec()) return Promise.resolve(null);
+    if (lexIndex) return Promise.resolve(lexIndex);
+    if (lexLoading) return lexLoading;
+    lexLoading = (async function () {
+      var spec = LEX_SPECS[code];
+      for (var i = 0; i < spec.scripts.length; i++) await loadLexScript(spec.scripts[i]);
+      if (spec.ready && window[spec.ready]) await window[spec.ready];
+      if (code === 'de' && !window.DSDeAdapter) throw new Error('德语词库尚未就绪');
+      var adapter = window.DSFramework && window.DSFramework.languages && window.DSFramework.languages.get(code);
+      if (!adapter || !adapter.content) throw new Error('当前语种词库尚未就绪');
+      var extras = { code: code };
+      if (code === 'ja') {
+        await loadLexScript('/static/framework/languages/ja-lookup-engine.js?v=20261219-r1');
+        await loadLexScript('/static/framework/languages/ja-lookup.js');
+        var b64 = String(window.__DS_JA_LOOKUP_B64__ || '');
+        if (!window.DSJaLookupEngine || !b64) throw new Error('日语离线词典尚未就绪');
+        extras.ja = { engine: window.DSJaLookupEngine, data: await window.DSFramework.runtime.decodeGzipJson(b64) };
+      }
+      lexIndex = window.DSAIReadingLexicon.buildIndex(adapter, extras);
+      if (D.view === 'reader') renderContent();
+      return lexIndex;
+    })().catch(function (err) {
+      lexError = String(err && err.message || err || '');
+      lexLoading = null;
+      return null;
+    });
+    return lexLoading;
+  }
+  function lexIndexSpec() { return !!(LEX_SPECS[code] && window.DSAIReadingLexicon); }
+  function normWordValue(s) {
+    return String(s == null ? '' : s).normalize('NFC')
+      .replace(/[\u2018\u2019\u02bc\uff07`\u00b4]/g, "'")
+      .trim().toLowerCase();
+  }
+  function tokenizeSentenceText(text, sentIdx, scope, baseOffset) {
+    var s = String(text || ''), out = '', last = 0, m;
+    if (code !== 'en') {
+      if (!lexIndex) return esc(s);
+      var lexTokens = window.DSAIReadingLexicon.tokenize(lexIndex, s);
+      lexTokens.forEach(function (tok) {
+        if (tok.plain) { out += esc(tok.text); return; }
+        var st = baseOffset + tok.start, en = baseOffset + tok.end;
+        out += '<span class="st-wtok" data-st="st-lookup" data-w="' + esc(tok.raw) + '" data-sent="' + sentIdx + '" data-s="' + st + '" data-e="' + en + '" data-scope="' + scope + '">' + esc(tok.text) + '</span>';
+      });
+      return out;
+    }
+    var re = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]+(?:['’\-][A-Za-z\u00C0-\u024F\u1E00-\u1EFF]+)*/g;
+    while ((m = re.exec(s))) {
+      if (m.index > last) out += esc(s.slice(last, m.index));
+      var st = baseOffset + m.index, en = st + m[0].length;
+      out += '<span class="st-wtok" data-st="st-lookup" data-w="' + esc(m[0]) + '" data-sent="' + sentIdx + '" data-s="' + st + '" data-e="' + en + '" data-scope="' + scope + '">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) out += esc(s.slice(last));
+    return out;
+  }
+  function sentenceTokenHtml(text, points, field, sentIdx, scope) {
+    if (!points || !points.length) return tokenizeSentenceText(text, sentIdx, scope, 0);
+    var marks = [], bounds = { 0: 1 };
+    bounds[text.length] = 1;
+    points.forEach(function (p, pi) {
+      var list = Array.isArray(p && p[field]) ? p[field] : [];
+      var kind = explainKind(p && p.kind);
+      list.forEach(function (sp) {
+        var st = Math.max(0, Number(sp && sp.start)), en = Math.min(text.length, Number(sp && sp.end));
+        if (!(en > st)) return;
+        marks.push({ st: st, en: en, pi: pi, len: en - st, kind: kind });
+        bounds[st] = 1; bounds[en] = 1;
+      });
+    });
+    if (!marks.length) return tokenizeSentenceText(text, sentIdx, scope, 0);
+    var cuts = Object.keys(bounds).map(Number).filter(function (n) { return n >= 0 && n <= text.length; }).sort(function (a, b) { return a - b; });
+    var segs = [];
+    for (var k = 0; k < cuts.length - 1; k++) {
+      var a = cuts[k], b = cuts[k + 1]; if (b <= a) continue;
+      var covers = {}, list = [];
+      marks.forEach(function (m) { if (m.st <= a && m.en >= b) { var old = covers[m.pi]; if (!old || m.len > old.len) covers[m.pi] = m; } });
+      for (var key in covers) if (Object.prototype.hasOwnProperty.call(covers, key)) list.push(covers[key]);
+      list.sort(function (x, y) { return (y.len - x.len) || (x.pi - y.pi); });
+      var sig = list.map(function (m) { return m.pi; }).join(',');
+      if (segs.length && segs[segs.length - 1].sig === sig) segs[segs.length - 1].text += text.slice(a, b);
+      else segs.push({ sig: sig, text: text.slice(a, b), covers: list, start: a });
+    }
+    var html = '';
+    segs.forEach(function (seg) {
+      var inner = tokenizeSentenceText(seg.text, sentIdx, scope, seg.start);
+      for (var n = seg.covers.length - 1; n >= 0; n--) {
+        var m = seg.covers[n];
+        inner = '<mark class="st-hm k-' + m.kind + '" data-exp="' + m.pi + '">' + inner + '</mark>';
+      }
+      html += inner;
+    });
+    return html;
+  }
+  function wfEntries(forms) {
+    if (!forms || typeof forms !== 'object') return [];
+    var out = [], seen = {};
+    var order = ['past', 'pastParticiple', 'presentParticiple', 'thirdPerson', 'plural', 'comparative', 'superlative', 'genitive', 'dative', 'accusative'];
+    order.forEach(function (k) { if (forms[k]) { out.push([WFORM_LABELS[k] || k, String(forms[k])]); seen[k] = 1; } });
+    Object.keys(forms).forEach(function (k) {
+      if (k === 'base' || seen[k] || !forms[k]) return;
+      out.push([WFORM_LABELS[k] || k, String(forms[k])]);
+    });
+    return out;
+  }
+  function wfHits(forms, clicked) {
+    var key = normWordValue(clicked);
+    if (!key || !forms || typeof forms !== 'object') return [];
+    if (forms.base && normWordValue(forms.base) === key) return [];
+    return wfEntries(forms).filter(function (x) { return normWordValue(x[1]) === key; }).map(function (x) { return x[0]; });
+  }
+  function wordPopHTML(d, clicked) {
+    var w = d.word || clicked || '';
+    var clickedKey = normWordValue(clicked || d.clicked || ''), baseKey = normWordValue(w);
+    var sameAsBase = !clickedKey || clickedKey === baseKey;
+    var h = '<button type="button" class="st-wpop__x" data-st="wordpop-close" aria-label="关闭单词释义">✕</button>' +
+      '<div class="st-wpop__w">' + esc(w) + '</div>' +
+      (!sameAsBase ? '<div class="st-wpop__from">' + esc(clicked) + ' → 原形 ' + esc(w) + '</div>' : '');
+    var phones = '';
+    if (d.reading) phones += '<span><b>读音</b>' + esc(d.reading) + '</span>';
+    else {
+      if (d.uk) phones += '<span><b>英</b>' + esc(d.uk) + '</span>';
+      if (d.us && d.us !== d.uk) phones += '<span><b>美</b>' + esc(d.us) + '</span>';
+    }
+    if (phones) h += '<div class="st-wpop__phon">' + phones + '</div>';
+    var means = Array.isArray(d.means) ? d.means : [];
+    h += '<div class="st-wsec"><div class="st-wsec__t">释义</div>';
+    if (means.length) means.slice(0, 6).forEach(function (m) {
+      h += '<div class="st-wpop__mean"><span class="st-wpop__pos">' + esc(m && m[0] || '') + '</span><span>' + esc(m && m[1] || '') + '</span></div>';
+    });
+    else h += '<div class="st-wpop__empty">' + (code === 'en' ? '未找到该词的词库释义；可尝试点击原形。' : '词库暂未收录这个词，可以结合上下文阅读。') + '</div>';
+    h += '</div>';
+    var entries = wfEntries(d.forms);
+    if (entries.length) {
+      var hits = wfHits(d.forms, sameAsBase ? '' : clicked);
+      var src = d.formsSource || 'ECDICT exchange';
+      h += '<div class="st-wsec" data-forms-block><div class="st-wsec__t">词形变化</div><div class="st-wforms__list">';
+      entries.forEach(function (x) {
+        var hit = hits.indexOf(x[0]) >= 0;
+        h += '<span class="st-wf' + (hit ? ' is-hit' : '') + '"' + (hit ? ' data-form-hit="1"' : '') + '><i>' + esc(x[0]) + '</i><b>' + esc(x[1]) + '</b></span>';
+      });
+      h += '</div><div class="st-wforms__src" data-forms-source="' + esc(src) + '">来源：' + esc(src) + ' 自动抽取，未逐条人工核验</div></div>';
+    }
+    var ex = Array.isArray(d.ex) ? d.ex : [];
+    if (ex.length) {
+      h += '<div class="st-wsec"><div class="st-wsec__t">例句</div>';
+      ex.slice(0, 3).forEach(function (e) {
+        var en = Array.isArray(e) ? e[0] : e, zh = Array.isArray(e) ? (e[1] || '') : '';
+        h += '<div class="st-wpop__ex"><div class="st-wpop__en">' + esc(en || '') + '</div>' + (zh ? '<div class="st-wpop__zh">' + esc(zh) + '</div>' : '') + '</div>';
+      });
+      h += '</div>';
+    }
+    var ph = Array.isArray(d.ph) ? d.ph : [];
+    if (ph.length) {
+      h += '<div class="st-wsec"><div class="st-wsec__t">短语</div>';
+      ph.slice(0, 3).forEach(function (x) {
+        var en = Array.isArray(x) ? x[0] : x, zh = Array.isArray(x) ? (x[1] || '') : '';
+        h += '<div class="st-wpop__ex"><div class="st-wpop__en">' + esc(en || '') + '</div>' + (zh ? '<div class="st-wpop__zh">' + esc(zh) + '</div>' : '') + '</div>';
+      });
+      h += '</div>';
+    }
+    var syn = Array.isArray(d.syn) ? d.syn : [];
+    if (syn.length) {
+      h += '<div class="st-wsec"><div class="st-wsec__t">近义词</div>';
+      syn.slice(0, 2).forEach(function (x) {
+        if (Array.isArray(x)) h += '<div class="st-wpop__syn"><b>' + esc(x[0] || '') + '</b> ' + esc(x[1] || '') + (x[2] ? '<br><span>' + esc(x[2]) + '</span>' : '') + '</div>';
+        else h += '<div class="st-wpop__syn">' + esc(String(x || '')) + '</div>';
+      });
+      h += '</div>';
+    }
+    if (d.note) h += '<div class="st-wpop__note">' + esc(d.note) + '</div>';
+    return h;
+  }
+  function isInWordPop(target) { return !!(target && target.closest && target.closest('#stWordPop')); }
+  function clearWordSelection() {
+    var els = document.querySelectorAll('.st-wtok--sel');
+    for (var i = 0; i < els.length; i++) { els[i].classList.remove('st-wtok--sel'); els[i].removeAttribute('aria-current'); }
+  }
+  function findWordSelectionEl() {
+    if (!wordPopSel) return null;
+    if (wordPopSel.scope === 'pop') {
+      var pop = $('#stWordPop'); if (!pop) return null;
+      var toks = pop.querySelectorAll('.st-wtok[data-w]');
+      for (var i = 0; i < toks.length; i++) if (normWordValue(toks[i].getAttribute('data-w')) === wordPopSel.key) return toks[i];
+      return null;
+    }
+    return document.querySelector('.st-wtok[data-scope="' + wordPopSel.scope + '"][data-sent="' + wordPopSel.sent + '"][data-s="' + wordPopSel.s + '"][data-e="' + wordPopSel.e + '"]');
+  }
+  function markWordSelection() {
+    clearWordSelection();
+    if (!wordPopSel) return;
+    var el = findWordSelectionEl();
+    if (el) { el.classList.add('st-wtok--sel'); el.setAttribute('aria-current', 'true'); }
+  }
+  function ensureWordPop() {
+    var el = $('#stWordPop');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'stWordPop'; el.className = 'st-wpop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '单词释义');
+      el.hidden = true;
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function closeWordPop() {
+    wordPopSeq++;
+    wordPopOpen = false; wordPopSel = null; wordPopPopKey = '';
+    clearWordSelection();
+    var el = $('#stWordPop');
+    if (el) { el.hidden = true; el.innerHTML = ''; el.style.left = ''; el.style.top = ''; }
+  }
+  function placeWordPop(el, anchor) {
+    if (!el || !anchor || !anchor.getBoundingClientRect) return;
+    var r = anchor.getBoundingClientRect();
+    var vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+    var vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+    el.style.visibility = 'hidden';
+    el.style.left = '0px'; el.style.top = '0px';
+    var pw = el.offsetWidth, ph = el.offsetHeight;
+    var left = Math.max(10, Math.min(vw - pw - 10, r.left + r.width / 2 - pw / 2));
+    var top = r.bottom + 8;
+    if (top + ph > vh - 10) top = Math.max(10, r.top - ph - 8);
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+    el.style.visibility = '';
+  }
+  function fetchWordLookup(raw) {
+    var key = normWordValue(raw);
+    if (!key) return Promise.resolve(null);
+    if (wordLookupCache[key]) return Promise.resolve(wordLookupCache[key]);
+    return fetch('/api/word-module/lookup?word=' + encodeURIComponent(raw), { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      if (!r.ok) return null; return r.json();
+    }).then(function (d) {
+      if (d && typeof d === 'object') { wordLookupCache[key] = d; return d; }
+      return null;
+    }).catch(function () { return null; });
+  }
+  function openWordPop(raw, anchor) {
+    var word = code === 'en' ? String(raw || '').replace(/^[^A-Za-z\u00C0-\u024F\u1E00-\u1EFF]+|[^A-Za-z\u00C0-\u024F\u1E00-\u1EFF]+$/g, '') : String(raw || '').trim();
+    if (!word || !anchor) return;
+    var el = ensureWordPop(); if (!el) return;
+    var fromPop = isInWordPop(anchor);
+    if (wordPopOpen && !fromPop && wordPopSel && wordPopSel.scope !== 'pop') {
+      var ancScope = anchor.getAttribute('data-scope') || 'main';
+      if (wordPopSel.scope === ancScope && String(wordPopSel.sent) === String(anchor.getAttribute('data-sent')) && String(wordPopSel.s) === String(anchor.getAttribute('data-s')) && String(wordPopSel.e) === String(anchor.getAttribute('data-e'))) {
+        closeWordPop(); return;
+      }
+    }
+    var posAnchor = anchor;
+    if (fromPop) {
+      var r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+      if (r) posAnchor = { getBoundingClientRect: function () { return r; } };
+      wordPopPopKey = normWordValue(word);
+      wordPopSel = { scope: 'pop', key: wordPopPopKey };
+    } else {
+      wordPopPopKey = '';
+      wordPopSel = { scope: anchor.getAttribute('data-scope') || 'main', sent: anchor.getAttribute('data-sent') || '', s: anchor.getAttribute('data-s') || '', e: anchor.getAttribute('data-e') || '' };
+    }
+    var seq = ++wordPopSeq;
+    markWordSelection();
+    wordPopOpen = true;
+    wordPopScrollGuardUntil = Date.now() + 140;
+    el.innerHTML = '<div class="st-wpop__loading"><span class="spinner"></span>查询中…</div>';
+    el.hidden = false;
+    placeWordPop(el, posAnchor);
+    var key = normWordValue(word);
+    var show = function (data) {
+      if (seq !== wordPopSeq || !wordPopOpen) return;
+      var d = data || { word: word, means: [], ex: [], ph: [], syn: [], forms: {} };
+      el.innerHTML = wordPopHTML(d, word);
+      el.hidden = false;
+      if (wordPopSel && wordPopSel.scope === 'pop') markWordSelection();
+      var curSel = (!fromPop && wordPopSel && wordPopSel.scope !== 'pop') ? findWordSelectionEl() : null;
+      placeWordPop(el, curSel || posAnchor);
+      wordPopScrollGuardUntil = Date.now() + 140;
+    };
+    if (code !== 'en') {
+      if (!lexIndex) { show(null); return; }
+      var local = window.DSAIReadingLexicon.card(lexIndex, word);
+      wordLookupCache[key] = local;
+      show(local);
+      return;
+    }
+    if (wordLookupCache[key]) { show(wordLookupCache[key]); return; }
+    fetchWordLookup(word).then(show);
+  }
   function readerHtml() {
     var a = D.artifact;
     if (D.artifactLoading || !a) return '<div class="st-reader-loading"><div class="st-reader-topbar"><button type="button" class="st-toplink" data-st="nav" data-view="shelf">' + icon('back') + '返回书架</button></div><div class="st-reader-loadingbox">' + (D.artifactError ? '<b>文章打不开</b><p>' + esc(D.artifactError) + '</p><button type="button" class="btn" data-st="open-reader" data-id="' + esc(D.artifactId) + '">重试</button>' : '<span class="spinner"></span><p>正在打开文章…</p>') + '</div></div>';
@@ -451,7 +785,7 @@
         var i = idx++;
         var cls = 'rsent' + (D.selectedSent === i ? ' is-selected' : '') + (D.speech === 'playing' && D.speakingIndex === i ? ' is-speaking' : '');
         var pts = i === D.selectedSent ? exPts : null;
-        var lText = pts ? markedSentence(s.text, pts, 'spans') : esc(s.text);
+        var lText = sentenceTokenHtml(s.text, pts, 'spans', i, 'main');
         var rText = pts && s.zh ? markedSentence(s.zh, pts, 'zh_spans') : esc(s.zh || '（本句暂无译文）');
         l += '<span class="' + cls + '" data-rsent="' + i + '" tabindex="0">' + lText + '</span> ';
         r += '<span class="' + cls + ' rsent-zh" data-rsent="' + i + '" tabindex="0">' + rText + '</span> ';
@@ -502,7 +836,7 @@
       '<button type="button" class="st-ex-close" data-st="clear-sent" aria-label="收起解析" title="收起解析">×</button></div></div>' +
       '<div class="st-ex-tools"><button type="button" class="st-ex-play' + (isSentenceOn && D.speech === 'playing' ? ' is-on' : '') + (isSentenceOn && D.speech === 'paused' ? ' is-paused' : '') + '" data-st="reader-speak-sentence" aria-pressed="' + isSentenceOn + '">' + icon('speaker') + '<span>阅读此句</span></button>' +
       '<button type="button" class="st-ex-play st-ex-play-from' + (isFromOn && D.speech === 'playing' ? ' is-on' : '') + (isFromOn && D.speech === 'paused' ? ' is-paused' : '') + '" data-st="reader-speak-from" aria-pressed="' + isFromOn + '">' + icon('speaker') + '<span>从这句开始向下阅读</span></button></div>' +
-      '<div class="st-ex-selected">' + markedSentence(s.text, pts, 'spans') + '</div>' +
+      '<div class="st-ex-selected">' + sentenceTokenHtml(s.text, pts, 'spans', idx, 'panel') + '</div>' +
       '<div class="st-ex-body">';
     if (D.explainBusy && D.explainFor === idx) {
       h += '<div class="st-ex-loading"><span class="spinner"></span><div><b>正在拆解这句话</b><small>找出语法变形、词形变化与固定搭配…</small></div></div>';
@@ -919,6 +1253,20 @@
     if (act === 'reader-pause') { try { if (D.speech === 'paused') { DSVoice.resume(); D.speech = 'playing'; } else if (D.speech === 'playing') { DSVoice.pause(); D.speech = 'paused'; } } catch (_) { D.speech = 'paused'; } syncReaderVoiceUi(); return; }
     if (act === 'reader-stop') { stopReading(); renderContent(); return; }
     if (act === 'clear-sent') { closeExplain(); renderContent(); return; }
+    if (act === 'lookup-word' || act === 'st-lookup') {
+      e.preventDefault(); e.stopPropagation();
+      var rs = t.closest && t.closest('.rsent[data-rsent]');
+      if (rs && t.getAttribute('data-scope') !== 'pop') {
+        var si = Number(rs.getAttribute('data-rsent'));
+        if (isFinite(si) && D.selectedSent !== si) {
+          pendingWordPop = { raw: t.getAttribute('data-w') || t.textContent || '', scope: t.getAttribute('data-scope') || 'main', sent: t.getAttribute('data-sent') || '', s: t.getAttribute('data-s') || '', e: t.getAttribute('data-e') || '' };
+          selectReaderSentence(si);
+          return;
+        }
+      }
+      openWordPop(t.getAttribute('data-w') || t.textContent || '', t); return;
+    }
+    if (act === 'wordpop-close') { e.preventDefault(); closeWordPop(); return; }
     if (act === 'explain-retry') { if (D.selectedSent >= 0) loadExplain(D.selectedSent, true); return; }
     if (act === 'ask-modify') { askModify(); return; }
     if (act === 'delete-artifact') { D.confirmId = t.getAttribute('data-id'); D.modal = 'confirm-delete'; renderModal(); return; }
@@ -944,17 +1292,20 @@
     var t = e.target;
     if (t && t.id === 'stInput' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); return; }
     if (t && t.id === 'stPInput' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendPractice(); return; }
-    if (e.key === 'Escape') { if (D.modal) { closeModal(); return; } if (D.selectedSent >= 0) { closeExplain(); renderContent(); } return; }
+    if (e.key === 'Escape') { if (D.modal) { closeModal(); return; } if (wordPopOpen) { closeWordPop(); return; } if (D.selectedSent >= 0) { closeExplain(); renderContent(); } return; }
     if ((e.key === 'Enter' || e.key === ' ') && t && t.classList && t.classList.contains('rsent')) { e.preventDefault(); selectReaderSentence(Number(t.getAttribute('data-rsent'))); }
   });
   function selectReaderSentence(i) {
     if (!isFinite(i)) return;
+    if (wordPopOpen) closeWordPop();
     if (D.selectedSent === i) { closeExplain(); renderContent(); return; }
     D.selectedSent = i; loadExplain(i, false);
   }
   var readerSaveTimer = 0;
   document.addEventListener('scroll', function (e) {
     var t = e.target;
+    if (isInWordPop(t)) return;
+    if (wordPopOpen && Date.now() >= (wordPopScrollGuardUntil || 0)) closeWordPop();
     if (!t || !t.classList || !t.classList.contains('st-reader-scroll') || D.view !== 'reader') return;
     if (Date.now() < (D.readerIgnoreScrollUntil || 0)) return;
     D.readerScroll = t.scrollTop;
@@ -977,9 +1328,16 @@
   document.addEventListener('focusout', function (e) { var pi = expFromEvent(e); if (pi >= 0) window.setTimeout(function () { var a = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-exp]'); if (!a) setActiveExp(-1); }, 0); });
   document.addEventListener('click', function (e) {
     if (D.view !== 'reader') return;
+    if (e.target && e.target.closest && e.target.closest('.st-wtok')) return;
     var pi = expFromEvent(e);
     if (pi >= 0) { e.preventDefault(); setActiveExp(D.activeExp === pi && window.innerWidth <= 1180 ? -1 : pi); return; }
     var t = e.target && e.target.closest && e.target.closest('.rsent'); if (t) selectReaderSentence(Number(t.getAttribute('data-rsent')));
+  });
+  document.addEventListener('click', function (e) {
+    if (!wordPopOpen) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest('#stWordPop') || t.closest('.st-wtok'))) return;
+    closeWordPop();
   });
   window.addEventListener('ds-voice-state', function (ev) {
     var d = ev && ev.detail || {}; if (D.view !== 'reader' && D.view !== 'practice') return;
@@ -1004,6 +1362,7 @@
   });
   var compactView = window.innerWidth <= 720;
   window.addEventListener('resize', function () {
+    if (wordPopOpen) closeWordPop();
     var nowCompact = window.innerWidth <= 720;
     if (nowCompact === compactView) return;
     compactView = nowCompact;
@@ -1027,6 +1386,6 @@
     renderChrome(); renderSide(); renderTop(); renderContent();
     setTimeout(notifyParentReady, 0);
   }
-  window.DSAIStudio = { active: true, version: '20261219-r60', state: D, openConfig: openConfig, go: goView, refresh: refreshMeta };
+  window.DSAIStudio = { active: true, version: '20261222-r79', state: D, openConfig: openConfig, go: goView, refresh: refreshMeta };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
