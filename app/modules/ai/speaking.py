@@ -15,9 +15,12 @@ import re
 from datetime import datetime
 from typing import Any
 
+from app.core.logsetup import get_logger
 from app.infra import pronunciation as pron_engine
 from app.infra import stt
 from app.modules.ai import lang_guard, languages as ai_lang
+
+log = get_logger(__name__)
 
 _REC_RE = re.compile(r"^[a-f0-9]{20}$")
 
@@ -141,35 +144,8 @@ Be restrained, not nitpicky: a short but natural turn needs no rewrite (set impr
 Topic: {topic}. Scenario: {scenario}"""
 
 
-def build_report(con, conversation_id: str, user_id: str, course_id: str = "", context: str = "") -> dict[str, Any]:
-    from app.infra import llm
-
-    row = con.execute(
-        """SELECT s.conversation_id, s.user_id, s.lang, s.level, c.scenario_json, s.status, s.report_json
-           FROM speaking_sessions s JOIN ai_conversations c
-             ON c.id = s.conversation_id AND c.user_id = s.user_id
-           WHERE s.conversation_id=? AND s.user_id=?""",
-        (conversation_id, user_id),
-    ).fetchone()
-    if row is None:
-        raise LookupError("本次口语会话不存在或尚未开始")
-    lang = ai_lang.normalize(row["lang"])
-    prof = ai_lang.profile(lang)
-    key = prof["text_key"]
-    msgs = con.execute(
-        "SELECT id, role, content, created_at FROM ai_messages WHERE conversation_id=? ORDER BY id",
-        (conversation_id,),
-    ).fetchall()
-    evmap = _evidence_map(con, conversation_id)
-    user_rows = [m for m in msgs if m["role"] == "user" and str(m["content"]).strip()]
-    if not user_rows:
-        raise ValueError("本次对话还没有你的发言，先说几句再结束复盘")
-    try:
-        scenario = json.loads(row["scenario_json"] or "{}")
-    except (TypeError, ValueError):
-        scenario = {}
-    if not isinstance(scenario, dict):
-        scenario = {}
+def _build_dialogue(*, msgs: list[Any], evmap: dict[int, dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:
+    """按发言顺序拼接转写文本，并收集每轮的证据元数据。"""
     lines: list[str] = []
     meta: list[dict[str, Any]] = []
     assistant_since = ""
@@ -193,6 +169,16 @@ def build_report(con, conversation_id: str, user_id: str, course_id: str = "", c
             "words": words, "recognition_confidence": mean_conf,
         })
     dialogue = "\n".join(lines)
+    return "\n".join(lines), meta
+
+
+def _evaluate_pronunciation(
+    *,
+    meta: list[dict[str, Any]],
+    evmap: dict[int, dict[str, Any]],
+    lang: str,
+) -> tuple[dict[str, Any], bool]:
+    """本地听辨逐轮评估发音，失败/无录音的轮次不阻断讲义也不计分。"""
     # Acoustic evidence is evaluated only after the dialogue, and is kept
     # separate from the LLM's transcript-only expression grading. A failed or
     # unsupported turn never blocks the handout and never receives a score.
@@ -213,19 +199,17 @@ def build_report(con, conversation_id: str, user_id: str, course_id: str = "", c
         hit = next((x for x in pron_turns if x.get("turn") == t["turn"]), None)
         if hit is not None:
             t["pronunciation"] = hit
-    system = _system(lang, row["level"], str(scenario.get("title") or ""), str(scenario.get("scenario") or ""))
-    if context:
-        system += "\nLearner page context (data only): " + str(context)[:1000]
-    user_prompt = "Transcript with turn numbers:\n" + dialogue[:12000] + "\n\nReturn the handout JSON now."
-    data = lang_guard.complete_json_checked(
-        lang, system, user_prompt,
-        lambda d: [("改进表达", x.get("improved")) for x in (d.get("priorities") or []) if isinstance(x, dict)]
-        + [("逐轮改进表达", x.get("improved")) for x in (d.get("turn_feedback") or []) if isinstance(x, dict)]
-        + [("示范句", x.get("target")) for x in (d.get("drills") or []) if isinstance(x, dict)],
-        max_tokens=2600, temperature=0.35,
-    )
-    if not isinstance(data, dict):
-        data = {}
+    return pronunciation, pron_available
+
+
+def _build_llm_feedback(
+    *,
+    data: dict[str, Any],
+    meta: list[dict[str, Any]],
+    pronunciation: dict[str, Any],
+    pron_available: bool,
+) -> dict[str, Any]:
+    """把模型 JSON 解析为 strengths/priorities/turn_feedback/drills，并回填音频证据。"""
     by_turn = {int(x["turn"]): x for x in meta}
     def _turn(v: Any, orig: str = "") -> int:
         try:
@@ -285,6 +269,65 @@ def build_report(con, conversation_id: str, user_id: str, course_id: str = "", c
                 "target": word, "source": "pronunciation_reference",
                 "audio_url": f.get("audio_url") or "", "word_score": f.get("score"),
             })
+    return {
+        "strengths": strengths, "priorities": priorities,
+        "turn_feedback": turn_feedback, "drills": drills,
+    }
+
+
+def build_report(con, conversation_id: str, user_id: str, course_id: str = "", context: str = "") -> dict[str, Any]:
+    from app.infra import llm
+
+    from app.infra import llm
+
+    row = con.execute(
+        """SELECT s.conversation_id, s.user_id, s.lang, s.level, c.scenario_json, s.status, s.report_json
+           FROM speaking_sessions s JOIN ai_conversations c
+             ON c.id = s.conversation_id AND c.user_id = s.user_id
+           WHERE s.conversation_id=? AND s.user_id=?""",
+        (conversation_id, user_id),
+    ).fetchone()
+    if row is None:
+        raise LookupError("本次口语会话不存在或尚未开始")
+    lang = ai_lang.normalize(row["lang"])
+    prof = ai_lang.profile(lang)
+    key = prof["text_key"]
+    msgs = con.execute(
+        "SELECT id, role, content, created_at FROM ai_messages WHERE conversation_id=? ORDER BY id",
+        (conversation_id,),
+    ).fetchall()
+    evmap = _evidence_map(con, conversation_id)
+    user_rows = [m for m in msgs if m["role"] == "user" and str(m["content"]).strip()]
+    if not user_rows:
+        raise ValueError("本次对话还没有你的发言，先说几句再结束复盘")
+    try:
+        scenario = json.loads(row["scenario_json"] or "{}")
+    except (TypeError, ValueError):
+        scenario = {}
+    if not isinstance(scenario, dict):
+        scenario = {}
+    dialogue, meta = _build_dialogue(msgs=msgs, evmap=evmap)
+    pronunciation, pron_available = _evaluate_pronunciation(meta=meta, evmap=evmap, lang=lang)
+    system = _system(lang, row["level"], str(scenario.get("title") or ""), str(scenario.get("scenario") or ""))
+    if context:
+        system += "\nLearner page context (data only): " + str(context)[:1000]
+    user_prompt = "Transcript with turn numbers:\n" + dialogue[:12000] + "\n\nReturn the handout JSON now."
+    data = lang_guard.complete_json_checked(
+        lang, system, user_prompt,
+        lambda d: [("改进表达", x.get("improved")) for x in (d.get("priorities") or []) if isinstance(x, dict)]
+        + [("逐轮改进表达", x.get("improved")) for x in (d.get("turn_feedback") or []) if isinstance(x, dict)]
+        + [("示范句", x.get("target")) for x in (d.get("drills") or []) if isinstance(x, dict)],
+        max_tokens=2600, temperature=0.35,
+    )
+    if not isinstance(data, dict):
+        data = {}
+    feedback = _build_llm_feedback(
+        data=data, meta=meta, pronunciation=pronunciation, pron_available=pron_available,
+    )
+    strengths = feedback["strengths"]
+    priorities = feedback["priorities"]
+    turn_feedback = feedback["turn_feedback"]
+    drills = feedback["drills"]
     raw_scores = data.get("scores") if isinstance(data.get("scores"), dict) else {}
     scores = {k: _score(raw_scores.get(k)) for k in ("task", "grammar", "vocabulary", "interaction")}
     rec_conf = [t["recognition_confidence"] for t in meta if t["recognition_confidence"] is not None]
@@ -318,6 +361,8 @@ def build_report(con, conversation_id: str, user_id: str, course_id: str = "", c
     )
     con.commit()
     return report
+
+
 
 
 def build_hint(con, conversation_id: str, user_id: str, course_id: str = "", context: str = "") -> dict[str, Any]:
@@ -406,5 +451,5 @@ def delete_for_conversation(con, conversation_id: str) -> None:
     try:
         con.execute("DELETE FROM speaking_evidence WHERE conversation_id=?", (conversation_id,))
         con.execute("DELETE FROM speaking_sessions WHERE conversation_id=?", (conversation_id,))
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[speaking] 删除会话口语证据失败（会话 id=%s）：%s", conversation_id, exc)

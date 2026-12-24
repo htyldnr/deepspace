@@ -278,7 +278,14 @@ async function waitFor(check, label, timeout = 1200) {
   assert.equal(h7.shared.outputInfo().mode, 'speaker');
   assert.equal(h7.ctxs.length, 1);
   const ctx7 = h7.ctxs[0];
-  const gain7 = ctx7.gains[0].gain;
+  // v5（修蓝牙耳机断联又重连）：朗读期间会额外创建一个 0.00002 的 20Hz 保活振荡器及其 GainNode，
+  // 播放增益要排除这个保活节点（它的值是固定的 0.00002，与任何音量档位都不同）。
+  const playbackGains7 = ctx7.gains.filter(g => Math.abs(g.gain.value - 0.00002) > 1e-9);
+  assert.equal(playbackGains7.length, 1, 'one playback GainNode for the active audio (keep-alive gain excluded)');
+  const gain7 = playbackGains7[0].gain;
+  const keepAlive7 = ctx7.oscs.filter(o => Math.abs(o.frequency.value - 20) < 1e-9);
+  assert.equal(keepAlive7.length, 1, 'one 20Hz keep-alive oscillator while speaking');
+  assert.ok(keepAlive7[0].startedAt !== null && keepAlive7[0].stoppedAt === null, 'keep-alive runs while playing');
   assert.ok(Math.abs(ctx7.limiter.threshold.value - (-1.5)) < 1e-12, 'limiter threshold configured');
   assert.ok(Math.abs(ctx7.limiter.ratio.value - 20) < 1e-12, 'limiter ratio configured');
   assert.equal(h7.audios[0].volume, 1, 'media element stays at unity; GainNode controls loudness');
@@ -309,6 +316,7 @@ async function waitFor(check, label, timeout = 1200) {
   await waitFor(() => Math.abs(gain7.value - 1) < 0.002, 'speaker→headphone restores separate headphone gain');
   h7.voice.stop();
   await pending7;
+  assert.equal(typeof keepAlive7[0].stoppedAt, 'number', 'keep-alive oscillator stops once playback returns to idle');
   h7.hold(false);
 
   // 8. 调后提示音：按当前模式增益发声；静音时真的 0；无需外部音频文件。
@@ -316,15 +324,19 @@ async function waitFor(check, label, timeout = 1200) {
   h8.shared.save({ volumeSpeaker: 200, volumeHeadphone: 0 }, { noUI: true });
   assert.equal(await h8.shared.previewVolumeCue(), true);
   assert.equal(h8.ctxs.length, 1);
-  assert.equal(h8.ctxs[0].oscs.length, 1, 'cue oscillator should be created');
-  assert.ok(h8.ctxs[0].oscs[0].startedAt !== null && h8.ctxs[0].oscs[0].stoppedAt > h8.ctxs[0].oscs[0].startedAt, 'cue should play two short notes');
-  const cueLevel = h8.ctxs[0].gains[h8.ctxs[0].gains.length - 1];
+  // v5：提示音期间另有 20Hz 的蓝牙保活振荡器，提示音本身是 587/784Hz 短音。
+  const noteOscs = () => h8.ctxs[0].oscs.filter(o => Math.abs(o.frequency.value - 20) > 1e-9);
+  assert.equal(noteOscs().length, 1, 'cue oscillator should be created');
+  assert.ok(noteOscs()[0].startedAt !== null && noteOscs()[0].stoppedAt > noteOscs()[0].startedAt, 'cue should play two short notes');
+  // v5：提示音期间还会创建 0.00002 的保活 GainNode，取提示音自己的电平增益时要排除它。
+  const cueGains = () => h8.ctxs[0].gains.filter(g => Math.abs(g.gain.value - 0.00002) > 1e-9);
+  const cueLevel = cueGains()[cueGains().length - 1];
   assert.ok(Math.abs(cueLevel.gain.value - 2) < 1e-9, 'speaker cue uses speaker gain 2.0');
   await tick(30);
   h8.setOutputMode('headphone');
   await h8.shared.previewVolumeCue();
-  assert.equal(h8.ctxs[0].oscs.length, 2);
-  const silentLevel = h8.ctxs[0].gains[h8.ctxs[0].gains.length - 1];
+  assert.equal(noteOscs().length, 2);
+  const silentLevel = cueGains()[cueGains().length - 1];
   assert.equal(silentLevel.gain.value, 0, 'headphone 0% cue must be silent even if speaker volume is high');
 
   // 9. 后端状态拿不到时保守按耳机默认，不把外放 150% 直接用于未知输出。

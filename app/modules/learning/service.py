@@ -38,6 +38,7 @@ from app.core.config import (
     MIGRATIONS_DIR,
     PROFILE_PATH,
 )
+from app.core.logsetup import get_logger
 from app.modules.learning.catalog import (
     DEFAULT_LEARNING_BY_UI,
     GOALS,
@@ -47,6 +48,8 @@ from app.modules.learning.catalog import (
     get_catalog,
 )
 from app.modules.learning import course_catalog
+
+log = get_logger(__name__)
 
 _UI_CODES = {item["code"] for item in UI_LANGUAGES}
 _LEARNING_CODES = {item["code"] for item in LANGUAGES}
@@ -135,15 +138,43 @@ def _normalize(profile: dict[str, Any]) -> dict[str, Any]:
     return base
 
 
+def _quarantine_corrupt_profile(exc: BaseException) -> None:
+    """配置不可解析时先把原文件改名留存，避免随后的保存用默认值覆盖它。
+
+    以前这里静默退回默认值，下一次任何设置变更都会把坏文件（连同里面尚可
+    抢救的部分）整体覆盖，用户的所有学习配置凭空消失且无任何痕迹。
+    """
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    kept = PROFILE_PATH.with_name(f"{PROFILE_PATH.name}.corrupt-{stamp}")
+    try:
+        PROFILE_PATH.replace(kept)
+    except OSError as move_exc:
+        log.error(
+            "学习档案不可解析（%s），且未能留存现场（%s）：下次保存将覆盖它",
+            exc,
+            move_exc,
+        )
+        return
+    log.error("学习档案不可解析，已留存为 %s，本次改用默认配置。原因：%s", kept.name, exc)
+
+
 def _load_raw() -> dict[str, Any]:
-    if PROFILE_PATH.is_file():
-        try:
-            data = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                return _normalize(data)
-        except Exception:
-            pass
-    return default_profile()
+    if not PROFILE_PATH.is_file():
+        return default_profile()
+    try:
+        text = PROFILE_PATH.read_text(encoding="utf-8")
+    except OSError as exc:
+        # 读不出来（被占用/权限）时不动原文件：改名只会让情况更糟。
+        log.warning("学习档案读取失败，本次改用默认配置（原文件未改动）：%s", exc)
+        return default_profile()
+    try:
+        data = json.loads(text)
+        if not isinstance(data, dict):
+            raise ValueError(f"顶层不是 JSON 对象（实际为 {type(data).__name__}）")
+        return _normalize(data)
+    except Exception as exc:
+        _quarantine_corrupt_profile(exc)
+        return default_profile()
 
 
 def _save_raw(profile: dict[str, Any]) -> None:
@@ -171,6 +202,35 @@ def _validate_directory(raw: str) -> str:
     if not path.is_dir():
         raise ValueError("备份目录不可用")
     return str(path.resolve())
+
+
+def course_binding(lang: str, course_id: Any = "") -> tuple[dict[str, Any], str, str]:
+    """解析一次 AI 请求的权威课程绑定（课程域业务，供 ai / aichat 共用）。
+
+    客户端只提交 course_id；CEFR 目标级别与教学约束一律以服务端课程目录为准，
+    请求体里自报的 ``level`` 永不采信。未提交 course_id 时回退到已保存的统一画像
+    （仅当画像语种匹配），否则用该语种的默认课程。
+    """
+    raw = str(course_id or "").strip()
+    course: dict[str, Any] | None = None
+    if raw:
+        course = course_catalog.find_course(lang, raw)
+        if not course:
+            raise ValueError("所选课程不存在或不属于当前学习语种")
+    else:
+        try:
+            prof = get_profile()
+            if str(prof.get("learning_language") or "") == lang:
+                course = course_catalog.find_course(lang, str(prof.get("course_id") or ""))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("[learning] 读取统一画像失败，回退语言默认课程：%s", exc)
+            course = None
+        if course is None:
+            course = course_catalog.default_course(lang)
+    if not course:
+        raise ValueError("当前语种没有可用的统一课程")
+    level = course_catalog.normalize_level(course.get("level"))
+    return course, level, course_catalog.context_for(course)
 
 
 def get_profile() -> dict[str, Any]:
@@ -664,112 +724,133 @@ def _valid_progress_snapshot(raw: bytes) -> bool:
     return True
 
 
-def _inspect_backup(path: Path) -> dict[str, Any]:
-    """完整校验备份：压缩包 CRC、清单、大小/SHA-256、JSON 结构、数据库完整性与版本。"""
+def _validate_zip_entries(zf: zipfile.ZipFile) -> set[str]:
+    """校验备份压缩包条目：重复、白名单、核心文件、体积上限与 CRC。"""
+    infos = zf.infolist()
+    names = [info.filename for info in infos]
+    if len(names) != len(set(names)):
+        raise ValueError("备份压缩包包含重复条目，已拒绝")
+    name_set = set(names)
+    extra = name_set - _BACKUP_ALLOWED_FILES
+    if extra:
+        raise ValueError("备份包含未预期的文件条目，已拒绝：" + "、".join(sorted(extra)[:5]))
+    if "manifest.json" not in name_set:
+        raise ValueError("备份缺少 manifest.json，无法确认完整性与来源")
+    if not set(_BACKUP_CORE_FILES).issubset(name_set):
+        missing = [n for n in _BACKUP_CORE_FILES if n not in name_set]
+        raise ValueError("备份缺少核心数据文件：" + "、".join(missing))
+    limits = {"manifest.json": _BACKUP_MAX_MANIFEST_BYTES, "data/deepspace.db": _BACKUP_MAX_DB_BYTES}
+    for info in infos:
+        if info.file_size > limits.get(info.filename, _BACKUP_MAX_JSON_BYTES):
+            raise ValueError(f"备份条目体积超出安全上限：{info.filename}")
     try:
-        zf_ctx = zipfile.ZipFile(path, "r")
-    except (zipfile.BadZipFile, OSError) as exc:
-        raise ValueError("不是有效的 zip 备份文件（无法打开）") from exc
-    with zf_ctx as zf:
-        infos = zf.infolist()
-        names = [info.filename for info in infos]
-        if len(names) != len(set(names)):
-            raise ValueError("备份压缩包包含重复条目，已拒绝")
-        name_set = set(names)
-        extra = name_set - _BACKUP_ALLOWED_FILES
-        if extra:
-            raise ValueError("备份包含未预期的文件条目，已拒绝：" + "、".join(sorted(extra)[:5]))
-        if "manifest.json" not in name_set:
-            raise ValueError("备份缺少 manifest.json，无法确认完整性与来源")
-        if not set(_BACKUP_CORE_FILES).issubset(name_set):
-            missing = [n for n in _BACKUP_CORE_FILES if n not in name_set]
-            raise ValueError("备份缺少核心数据文件：" + "、".join(missing))
-        limits = {"manifest.json": _BACKUP_MAX_MANIFEST_BYTES, "data/deepspace.db": _BACKUP_MAX_DB_BYTES}
-        for info in infos:
-            if info.file_size > limits.get(info.filename, _BACKUP_MAX_JSON_BYTES):
-                raise ValueError(f"备份条目体积超出安全上限：{info.filename}")
-        try:
-            bad_crc = zf.testzip()
-        except Exception as exc:
-            raise ValueError("备份压缩数据损坏，无法读取") from exc
-        if bad_crc is not None:
-            raise ValueError(f"备份压缩包 CRC 校验失败：{bad_crc}")
-        try:
-            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
-        except Exception as exc:
-            raise ValueError("备份 manifest.json 无法解析") from exc
-        if not isinstance(manifest, dict) or manifest.get("app") != "DeepSpace":
-            raise ValueError("备份清单不是 DeepSpace 生成的格式")
-        schema = manifest.get("schema")
-        if schema is not None and (not isinstance(schema, int) or isinstance(schema, bool)):
-            raise ValueError(f"不支持的备份格式版本：{schema!r}（当前支持 schema {_BACKUP_SCHEMA}）")
-        legacy = schema is None or schema == 1
-        if not legacy and schema != _BACKUP_SCHEMA:
-            raise ValueError(f"不支持的备份格式版本：{schema!r}（当前支持 schema {_BACKUP_SCHEMA}）")
-        if not legacy:
-            if manifest.get("format") != _BACKUP_FORMAT:
-                raise ValueError(f"备份清单格式标识无效（应为 {_BACKUP_FORMAT}）")
-            if not isinstance(manifest.get("version"), str) or not manifest["version"].strip():
-                raise ValueError("备份清单缺少有效的来源版本 version")
-            if manifest.get("contains_api_key") is not False:
-                raise ValueError("备份清单的 contains_api_key 安全标记无效，已拒绝")
-            declared_version = manifest.get("db_user_version")
-            if (
-                not isinstance(declared_version, int)
-                or isinstance(declared_version, bool)
-                or declared_version < 0
-            ):
-                raise ValueError("备份清单缺少有效的数据库版本 db_user_version")
-        raw_warnings = manifest.get("warnings", [])
-        if not isinstance(raw_warnings, list) or not all(isinstance(w, str) for w in raw_warnings):
-            raise ValueError("备份清单的 warnings 字段无效（应为字符串数组）")
-        entries = manifest.get("entries")
-        if not isinstance(entries, list) or not entries:
-            raise ValueError("备份清单缺少文件条目")
-        data_names = name_set - {"manifest.json"}
-        warnings: list[str] = list(raw_warnings)
-        expected: dict[str, dict[str, Any]] | None = None
-        if legacy:
-            if not all(isinstance(item, str) and item in data_names for item in entries):
-                raise ValueError("备份清单条目与压缩包内容不一致")
-            if set(entries) != data_names:
-                raise ValueError("备份清单与压缩包内容不一致（存在未登记或缺失的文件）")
-            warnings.append("旧版备份（schema 1）没有大小与 SHA-256，已做 CRC、结构与数据库完整性检查")
-        else:
-            expected = {}
-            for item in entries:
-                if not isinstance(item, dict):
-                    raise ValueError("备份清单条目格式错误")
-                arc = item.get("path")
-                size = item.get("size")
-                digest = item.get("sha256")
-                if arc not in _BACKUP_ALLOWED_FILES or arc == "manifest.json":
-                    raise ValueError(f"备份清单包含不允许的路径：{arc!r}")
-                if (
-                    not isinstance(size, int)
-                    or isinstance(size, bool)
-                    or size < 0
-                    or not isinstance(digest, str)
-                    or not _SHA256_RE.fullmatch(digest)
-                ):
-                    raise ValueError(f"备份清单条目缺少有效的大小或 SHA-256：{arc}")
-                if arc in expected:
-                    raise ValueError(f"备份清单条目重复：{arc}")
-                expected[arc] = item
-            if set(expected) != data_names:
-                raise ValueError("备份清单与压缩包内容不一致（存在未登记或缺失的文件）")
-        try:
-            blobs = {name: zf.read(name) for name in sorted(data_names)}
-        except Exception as exc:
-            raise ValueError("读取备份数据失败，压缩包可能已损坏") from exc
+        bad_crc = zf.testzip()
+    except Exception as exc:
+        raise ValueError("备份压缩数据损坏，无法读取") from exc
+    if bad_crc is not None:
+        raise ValueError(f"备份压缩包 CRC 校验失败：{bad_crc}")
+    return name_set
 
-    if expected is not None:
-        for name, data in blobs.items():
-            item = expected[name]
-            if len(data) != item["size"]:
-                raise ValueError(f"备份文件大小与清单不一致：{name}")
-            if _sha256(data) != str(item["sha256"]).lower():
-                raise ValueError(f"备份文件 SHA-256 校验失败：{name}")
+
+def _load_manifest(zf: zipfile.ZipFile) -> dict[str, Any]:
+    """读取并解析 manifest.json，校验其为 DeepSpace 生成的清单。"""
+    try:
+        manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+    except Exception as exc:
+        raise ValueError("备份 manifest.json 无法解析") from exc
+    if not isinstance(manifest, dict) or manifest.get("app") != "DeepSpace":
+        raise ValueError("备份清单不是 DeepSpace 生成的格式")
+    return manifest
+
+
+def _validate_manifest_schema(manifest: dict[str, Any]) -> bool:
+    """校验清单 schema/格式/安全标记，返回是否为旧版（schema 1 或缺失）。"""
+    schema = manifest.get("schema")
+    if schema is not None and (not isinstance(schema, int) or isinstance(schema, bool)):
+        raise ValueError(f"不支持的备份格式版本：{schema!r}（当前支持 schema {_BACKUP_SCHEMA}）")
+    legacy = schema is None or schema == 1
+    if not legacy and schema != _BACKUP_SCHEMA:
+        raise ValueError(f"不支持的备份格式版本：{schema!r}（当前支持 schema {_BACKUP_SCHEMA}）")
+    if not legacy:
+        if manifest.get("format") != _BACKUP_FORMAT:
+            raise ValueError(f"备份清单格式标识无效（应为 {_BACKUP_FORMAT}）")
+        if not isinstance(manifest.get("version"), str) or not manifest["version"].strip():
+            raise ValueError("备份清单缺少有效的来源版本 version")
+        if manifest.get("contains_api_key") is not False:
+            raise ValueError("备份清单的 contains_api_key 安全标记无效，已拒绝")
+        declared_version = manifest.get("db_user_version")
+        if (
+            not isinstance(declared_version, int)
+            or isinstance(declared_version, bool)
+            or declared_version < 0
+        ):
+            raise ValueError("备份清单缺少有效的数据库版本 db_user_version")
+    return legacy
+
+
+def _reconcile_entries(
+    manifest: dict[str, Any], name_set: set[str], legacy: bool
+) -> tuple[list[str], dict[str, dict[str, Any]] | None]:
+    """校验 warnings/entries 并与压缩包内容对账，返回 (warnings, expected)。"""
+    raw_warnings = manifest.get("warnings", [])
+    if not isinstance(raw_warnings, list) or not all(isinstance(w, str) for w in raw_warnings):
+        raise ValueError("备份清单的 warnings 字段无效（应为字符串数组）")
+    entries = manifest.get("entries")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("备份清单缺少文件条目")
+    data_names = name_set - {"manifest.json"}
+    warnings: list[str] = list(raw_warnings)
+    expected: dict[str, dict[str, Any]] | None = None
+    if legacy:
+        if not all(isinstance(item, str) and item in data_names for item in entries):
+            raise ValueError("备份清单条目与压缩包内容不一致")
+        if set(entries) != data_names:
+            raise ValueError("备份清单与压缩包内容不一致（存在未登记或缺失的文件）")
+        warnings.append("旧版备份（schema 1）没有大小与 SHA-256，已做 CRC、结构与数据库完整性检查")
+    else:
+        expected = {}
+        for item in entries:
+            if not isinstance(item, dict):
+                raise ValueError("备份清单条目格式错误")
+            arc = item.get("path")
+            size = item.get("size")
+            digest = item.get("sha256")
+            if arc not in _BACKUP_ALLOWED_FILES or arc == "manifest.json":
+                raise ValueError(f"备份清单包含不允许的路径：{arc!r}")
+            if (
+                not isinstance(size, int)
+                or isinstance(size, bool)
+                or size < 0
+                or not isinstance(digest, str)
+                or not _SHA256_RE.fullmatch(digest)
+            ):
+                raise ValueError(f"备份清单条目缺少有效的大小或 SHA-256：{arc}")
+            if arc in expected:
+                raise ValueError(f"备份清单条目重复：{arc}")
+            expected[arc] = item
+        if set(expected) != data_names:
+            raise ValueError("备份清单与压缩包内容不一致（存在未登记或缺失的文件）")
+    return warnings, expected
+
+
+def _verify_blob_hashes(
+    blobs: dict[str, bytes], expected: dict[str, dict[str, Any]] | None
+) -> None:
+    """非旧版备份：按清单复验每个数据文件的大小与 SHA-256。"""
+    if expected is None:
+        return
+    for name, data in blobs.items():
+        item = expected[name]
+        if len(data) != item["size"]:
+            raise ValueError(f"备份文件大小与清单不一致：{name}")
+        if _sha256(data) != str(item["sha256"]).lower():
+            raise ValueError(f"备份文件 SHA-256 校验失败：{name}")
+
+
+def _parse_backup_jsons(
+    blobs: dict[str, bytes], legacy: bool
+) -> tuple[dict[str, Any], dict[str, Any] | None, dict[str, Any] | None]:
+    """解析备份内的 profile/progress/aichat JSON 并做结构校验。"""
 
     def parse_json(name: str, required: bool = False) -> dict[str, Any] | None:
         if name not in blobs:
@@ -791,8 +872,19 @@ def _inspect_backup(path: Path) -> dict[str, Any]:
     if not legacy:
         _validate_v2_profile_snapshot(profile_obj)
     _validate_optional_payloads(progress_obj, aichat_obj, strict=not legacy)
+    return profile_obj, progress_obj, aichat_obj
 
-    max_supported = _max_migration_version()
+
+def _verify_backup_database(
+    blobs: dict[str, bytes],
+    manifest: dict[str, Any],
+    legacy: bool,
+    max_supported: int,
+) -> tuple[int, int]:
+    """在临时副本上校验数据库并预演待应用的迁移，返回 (db_user_version, preview_version)。
+
+    验证阶段绝不触碰当前数据库。
+    """
     with tempfile.TemporaryDirectory(prefix="deepspace-verify-") as td:
         db_tmp = Path(td) / "check.db"
         db_tmp.write_bytes(blobs["data/deepspace.db"])
@@ -814,8 +906,7 @@ def _inspect_backup(path: Path) -> dict[str, Any]:
                         f"（清单 v{manifest['db_user_version']}，实际 v{db_user_version}）"
                     )
                 preview_version = db_user_version
-                # 在临时副本上真实执行待应用的迁移，确认升级不会破坏数据或违反约束；
-                # 验证阶段绝不触碰当前数据库。
+                # 在临时副本上真实执行待应用的迁移，确认升级不会破坏数据或违反约束。
                 if db_user_version < max_supported:
                     from app.core.database import migrate as _migrate_preview
 
@@ -833,12 +924,35 @@ def _inspect_backup(path: Path) -> dict[str, Any]:
                 con.close()
         except sqlite3.DatabaseError as exc:
             raise ValueError(f"备份数据库无法读取或已损坏：{exc}") from exc
+    return db_user_version, preview_version
+
+
+def _inspect_backup(path: Path) -> dict[str, Any]:
+    """完整校验备份：压缩包 CRC、清单、大小/SHA-256、JSON 结构、数据库完整性与版本。"""
+    try:
+        zf_ctx = zipfile.ZipFile(path, "r")
+    except (zipfile.BadZipFile, OSError) as exc:
+        raise ValueError("不是有效的 zip 备份文件（无法打开）") from exc
+    with zf_ctx as zf:
+        name_set = _validate_zip_entries(zf)
+        manifest = _load_manifest(zf)
+        legacy = _validate_manifest_schema(manifest)
+        warnings, expected = _reconcile_entries(manifest, name_set, legacy)
+        try:
+            blobs = {name: zf.read(name) for name in sorted(name_set - {"manifest.json"})}
+        except Exception as exc:
+            raise ValueError("读取备份数据失败，压缩包可能已损坏") from exc
+
+    _verify_blob_hashes(blobs, expected)
+    _parse_backup_jsons(blobs, legacy)
+    max_supported = _max_migration_version()
+    db_user_version, preview_version = _verify_backup_database(blobs, manifest, legacy, max_supported)
     return {
         "ok": True,
         "file": str(path),
         "name": path.name,
         "size": path.stat().st_size,
-        "schema": _BACKUP_SCHEMA if not legacy else (schema or 1),
+        "schema": _BACKUP_SCHEMA if not legacy else (manifest.get("schema") or 1),
         "legacy": legacy,
         "app_version": str(manifest.get("version") or ""),
         "created_at": str(manifest.get("created_at") or ""),
@@ -891,6 +1005,149 @@ def _write_live_db_from_staged(staged_db: Path) -> None:
         src.close()
 
 
+def _read_restore_payloads(
+    path: Path,
+) -> tuple[dict[str, Any], bytes, bytes | None, bytes | None]:
+    """读取已通过校验的备份内容：profile、db、progress、aichat。"""
+    with zipfile.ZipFile(path, "r") as zf:
+        restored_profile_raw = json.loads(zf.read("data/profile.json").decode("utf-8"))
+        db_bytes = zf.read("data/deepspace.db")
+        progress_bytes = zf.read("data/progress.json") if "data/progress.json" in zf.namelist() else None
+        aichat_bytes = zf.read("data/aichat.json") if "data/aichat.json" in zf.namelist() else None
+    return restored_profile_raw, db_bytes, progress_bytes, aichat_bytes
+
+
+def _build_restored_profile(
+    restored_profile_raw: dict[str, Any],
+    local_backup: dict[str, Any],
+    restored_at: str,
+) -> dict[str, Any]:
+    """规范化恢复的 profile，并标记为已 onboard、保留本机备份记录。"""
+    new_profile = _normalize(restored_profile_raw)
+    # Restored/migrated data belongs to an existing learner.
+    new_profile["onboarding_done"] = True
+    new_profile["backup"] = dict(local_backup)
+    new_profile["updated_at"] = restored_at
+    return new_profile
+
+
+def _merge_restored_aichat(aichat_bytes: bytes | None, local_key: str) -> tuple[bytes | None, bool]:
+    """合并恢复的 aichat 配置：本机 Key 优先，返回 (输出 bytes, 是否保留了本机 Key)。"""
+    if aichat_bytes is None:
+        return None, False
+    restored_aichat = json.loads(aichat_bytes.decode("utf-8"))
+    config = restored_aichat.get("config")
+    key_preserved = False
+    if isinstance(config, dict):
+        if local_key and not str(config.get("api_key") or "").strip():
+            config["api_key"] = local_key
+            key_preserved = True
+        elif not local_key and str(config.get("api_key") or "").strip():
+            # 手工构造的旧备份可能带 Key；不以备份覆盖本机空 Key 以外的值
+            pass
+    aichat_out = json.dumps(restored_aichat, ensure_ascii=False, indent=2).encode("utf-8")
+    return aichat_out, key_preserved
+
+
+def _stage_database(td_path: Path, db_bytes: bytes, db_before: int) -> tuple[Path, int]:
+    """在 staging 目录迁移备份数据库并做完整性/外键检查，返回 (staged_db, db_after)。"""
+    staged_db = td_path / "deepspace.db"
+    staged_db.write_bytes(db_bytes)
+    db_after = db_before
+    con = sqlite3.connect(staged_db)
+    try:
+        con.execute("PRAGMA foreign_keys = ON")
+        from app.core.database import migrate as _migrate_db
+
+        db_after = int(_migrate_db(con))
+        chk = con.execute("PRAGMA integrity_check").fetchall()
+        if len(chk) != 1 or chk[0][0] != "ok":
+            raise ValueError("备份数据库迁移后完整性检查失败，未修改当前数据")
+        fk = con.execute("PRAGMA foreign_key_check").fetchall()
+        if fk:
+            raise ValueError("备份数据库迁移后外键检查失败，未修改当前数据")
+    finally:
+        con.close()
+    return staged_db, db_after
+
+
+def _stage_json_files(
+    td_path: Path,
+    new_profile: dict[str, Any],
+    progress_bytes: bytes | None,
+    aichat_out: bytes | None,
+) -> list[tuple[str, Path, bytes | None]]:
+    """把恢复的 JSON 写进 staging 目录，返回待替换清单。"""
+    staged: list[tuple[str, Path, bytes | None]] = []
+    profile_bytes = json.dumps(new_profile, ensure_ascii=False, indent=2).encode("utf-8")
+    for key, data in (
+        ("profile.json", profile_bytes),
+        ("progress.json", progress_bytes),
+        ("aichat.json", aichat_out),
+    ):
+        # 旧备份可能不含 aichat.json：恢复时保留本机现有模型配置，不删除、不清空 Key。
+        if key == "aichat.json" and data is None:
+            continue
+        src = td_path / ("new-" + key)
+        if data is not None:
+            src.write_bytes(data)
+        staged.append((key, src, data))
+    return staged
+
+
+def _commit_with_rollback(
+    staged: list[tuple[str, Path, bytes | None]],
+    staged_db: Path,
+    destinations: dict[str, Path],
+    old_files: dict[str, bytes | None],
+) -> None:
+    """替换 JSON 文件并用 Online Backup API 原子写回数据库；失败时回滚已写文件。
+
+    回滚失败时用 add_note 追加上下文（不改异常类型，router 依赖
+    ValueError/RuntimeError/OSError 映射 400/409/500）。
+    """
+    written: list[str] = []
+    try:
+        for key, src, data in staged:
+            dest = destinations[key]
+            if data is not None:
+                os.replace(src, dest)
+            elif dest.exists():
+                dest.unlink()
+            written.append(key)
+        # 用 SQLite Online Backup API 原子写回当前库；不删除 WAL/SHM、
+        # 不用 os.replace 绕过其他连接正在使用的数据库文件。
+        _write_live_db_from_staged(staged_db)
+    except Exception as exc:
+        failed: list[str] = []
+        for key in written:
+            dest = destinations[key]
+            old = old_files[key]
+            try:
+                if old is None:
+                    if dest.exists():
+                        dest.unlink()
+                else:
+                    dest.write_bytes(old)
+            except OSError as rollback_exc:
+                failed.append(f"{key}: {rollback_exc}")
+        if failed:
+            # 回滚失败＝磁盘上是半恢复状态，必须留下痕迹。原异常类型
+            # 不能改（router 按 ValueError/RuntimeError/OSError 映射
+            # 400/409/500），所以用 add_note 追加上下文而不是改抛异常。
+            log.error(
+                "备份恢复失败且回滚不完整（%d/%d）：%s",
+                len(failed),
+                len(written),
+                "；".join(failed),
+            )
+            exc.add_note(
+                f"回滚未完成（{len(failed)}/{len(written)} 个文件），"
+                f"以下文件可能处于半恢复状态：{'；'.join(failed)}"
+            )
+        raise
+
+
 def restore_backup(
     file: str,
     directory: str | None = None,
@@ -914,31 +1171,9 @@ def restore_backup(
         safety = _build_backup(BACKUP_DIR, "pre-restore", record_profile=False)
 
         # 2) 读取已通过校验的备份 bytes
-        with zipfile.ZipFile(path, "r") as zf:
-            restored_profile_raw = json.loads(zf.read("data/profile.json").decode("utf-8"))
-            db_bytes = zf.read("data/deepspace.db")
-            progress_bytes = zf.read("data/progress.json") if "data/progress.json" in zf.namelist() else None
-            aichat_bytes = zf.read("data/aichat.json") if "data/aichat.json" in zf.namelist() else None
-
-        new_profile = _normalize(restored_profile_raw)
-        # Restored/migrated data belongs to an existing learner.
-        new_profile["onboarding_done"] = True
-        new_profile["backup"] = dict(local_backup)
-        new_profile["updated_at"] = restored_at
-
-        aichat_out: bytes | None = None
-        key_preserved = False
-        if aichat_bytes is not None:
-            restored_aichat = json.loads(aichat_bytes.decode("utf-8"))
-            config = restored_aichat.get("config")
-            if isinstance(config, dict):
-                if local_key and not str(config.get("api_key") or "").strip():
-                    config["api_key"] = local_key
-                    key_preserved = True
-                elif not local_key and str(config.get("api_key") or "").strip():
-                    # 手工构造的旧备份可能带 Key；不以备份覆盖本机空 Key 以外的值
-                    pass
-            aichat_out = json.dumps(restored_aichat, ensure_ascii=False, indent=2).encode("utf-8")
+        restored_profile_raw, db_bytes, progress_bytes, aichat_bytes = _read_restore_payloads(path)
+        new_profile = _build_restored_profile(restored_profile_raw, local_backup, restored_at)
+        aichat_out, key_preserved = _merge_restored_aichat(aichat_bytes, local_key)
 
         destinations = {
             "profile.json": DATA_DIR / "profile.json",
@@ -952,65 +1187,10 @@ def restore_backup(
 
         with tempfile.TemporaryDirectory(prefix=".restore-", dir=str(DATA_DIR)) as td:
             td_path = Path(td)
-            staged_db = td_path / "deepspace.db"
-            staged_db.write_bytes(db_bytes)
             db_before = summary["db_user_version"]
-            db_after = db_before
-            con = sqlite3.connect(staged_db)
-            try:
-                con.execute("PRAGMA foreign_keys = ON")
-                from app.core.database import migrate as _migrate_db
-
-                db_after = int(_migrate_db(con))
-                chk = con.execute("PRAGMA integrity_check").fetchall()
-                if len(chk) != 1 or chk[0][0] != "ok":
-                    raise ValueError("备份数据库迁移后完整性检查失败，未修改当前数据")
-                fk = con.execute("PRAGMA foreign_key_check").fetchall()
-                if fk:
-                    raise ValueError("备份数据库迁移后外键检查失败，未修改当前数据")
-            finally:
-                con.close()
-
-            staged: list[tuple[str, Path, bytes | None]] = []
-            profile_bytes = json.dumps(new_profile, ensure_ascii=False, indent=2).encode("utf-8")
-            for key, data in (
-                ("profile.json", profile_bytes),
-                ("progress.json", progress_bytes),
-                ("aichat.json", aichat_out),
-            ):
-                # 旧备份可能不含 aichat.json：恢复时保留本机现有模型配置，不删除、不清空 Key。
-                if key == "aichat.json" and data is None:
-                    continue
-                src = td_path / ("new-" + key)
-                if data is not None:
-                    src.write_bytes(data)
-                staged.append((key, src, data))
-
-            written: list[str] = []
-            try:
-                for key, src, data in staged:
-                    dest = destinations[key]
-                    if data is not None:
-                        os.replace(src, dest)
-                    elif dest.exists():
-                        dest.unlink()
-                    written.append(key)
-                # 用 SQLite Online Backup API 原子写回当前库；不删除 WAL/SHM、
-                # 不用 os.replace 绕过其他连接正在使用的数据库文件。
-                _write_live_db_from_staged(staged_db)
-            except Exception:
-                for key in written:
-                    dest = destinations[key]
-                    old = old_files[key]
-                    try:
-                        if old is None:
-                            if dest.exists():
-                                dest.unlink()
-                        else:
-                            dest.write_bytes(old)
-                    except OSError:
-                        pass
-                raise
+            staged_db, db_after = _stage_database(td_path, db_bytes, db_before)
+            staged = _stage_json_files(td_path, new_profile, progress_bytes, aichat_out)
+            _commit_with_rollback(staged, staged_db, destinations, old_files)
 
         return {
             "ok": True,

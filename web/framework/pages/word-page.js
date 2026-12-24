@@ -2205,6 +2205,15 @@
   // 词组拼写只练字母：答案里的分隔空格不占槽位、不要求输入，也不参与判错。
   // 原始输入仍完整保留在 s.typed；展示槽位单独记下词首偏移，保留词组间距。
   function spellPracticeText(value){ return String(value == null ? '' : value).normalize('NFC').replace(/\s+/g, ''); }
+  // 2026-12-24：输入超过目标长度时，多打的字符直接忽略，只保留前 target 个单位。
+  // 输入框的值同步截断，退格永远删最后一个有效字符，输入 / 显示 / 删除三者一致，不再出现无限增多的红色虚线框。
+  function spellClipTyped(value, target){
+    const rawText = spellPracticeText(value);
+    const targetUnits = JUDGE.units(spellPracticeText(target));
+    const typedUnits = JUDGE.units(rawText);
+    if(typedUnits.length <= targetUnits.length) return String(value == null ? '' : value);
+    return typedUnits.slice(0, targetUnits.length).join('');
+  }
   function spellSlotWordStarts(target){
     const out = []; let gap = false;
     for(const ch of String(target == null ? '' : target).normalize('NFC')){
@@ -2234,11 +2243,7 @@
       if(!shown && !s.revealed && i === typedUnits.length) cls += ' cur';
       slots += '<span class="'+cls+'">'+esc(shown)+'</span>';
     }
-    // 完整输入超出答案长度时，把多出的字符明确画在右侧，不能把输入截短，
-    // 否则多打一个字母会被悄悄吞掉，甚至误判为拼写正确。
-    if(!s.revealed && typedUnits.length > units.length){
-      slots += typedUnits.slice(units.length).map(ch => '<span class="xchar">' + esc(ch) + '</span>').join('');
-    }
+    // 2026-12-24：超长输入已在 commitSpellInput 里截断到目标长度，这里不再追加多余字符槽。
     const bad = spellHasError(s, target);
     const wrapCls = 'slots' + (s.revealed && !s.skipped ? ' ok' : (s.revealed && s.skipped ? ' skip' : (bad ? ' bad' : '')));
     return '<div class="spell-entry'+(s.composing ? ' is-composing' : '')+'"><input id="spellInput" class="spell-input" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="'+esc(s.typed || '')+'"'+(s.revealed ? ' readonly' : '')+' aria-label="'+esc(TXT.spellingInputAria)+'" />'+
@@ -2417,14 +2422,20 @@
     const s = store.session; if(!s || s.mode !== 'spell' || s.done || s.revealed) return;
     const w = curWord();
     const normalized = JUDGE.normalize(raw, { trim: false });
-    // 保留完整原文：末尾空格可能是多词短语正在输入的分隔，多出的字符
-    // 也会由 spellEntryHTML/refreshPracticeAnswer 画在右侧，绝不截断输入。
-    s.typed = normalized;
+    const practiceTarget = spellPracticeText(w);
+    // 2026-12-24：超过目标长度的输入直接截断（多打的字符不再写进 s.typed 或显示成多余槽位）。
+    const limited = spellClipTyped(normalized, w);
+    s.typed = limited;
+    if(limited !== normalized){
+      const inpEl = $('#spellInput');
+      if(inpEl){
+        try{ inpEl.value = limited; inpEl.setSelectionRange(limited.length, limited.length); }catch(e){}
+      }
+    }
     s.composing = false;
     s.wrongThis = s.wrongThis || 0;
     const wasError = !!s.spellError;
-    const practiceInput = spellPracticeText(normalized);
-    const practiceTarget = spellPracticeText(w);
+    const practiceInput = spellPracticeText(limited);
     const analysis = JUDGE.analyze(practiceInput, practiceTarget);
     s.spellError = analysis.error;
     // 拼错时自动读一遍正确读音；同一次连续错误只读一次，退格修正后再次
@@ -2556,11 +2567,6 @@
       });
       if(slotsWrap){
         slotsWrap.querySelectorAll('.xchar').forEach(el => el.remove());
-        if(!s.revealed && typedUnits.length > units.length){
-          typedUnits.slice(units.length).forEach(ch => {
-            const x = document.createElement('span'); x.className = 'xchar'; x.textContent = ch; slotsWrap.appendChild(x);
-          });
-        }
         slotsWrap.classList.toggle('ok', !!(s.revealed && !s.skipped));
         slotsWrap.classList.toggle('skip', !!(s.revealed && s.skipped));
         slotsWrap.classList.toggle('bad', !!(bad && !s.revealed && !s.composing));

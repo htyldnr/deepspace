@@ -72,7 +72,7 @@ assert.equal((typed.match(/slot--word-start/g) || []).length, 1, 'down 首字母
 const wrong = S.spellEntryHTML({ typed: 'break dxwn', composing: false }, 'break down');
 assert.ok(wrong.includes('class="slot filled bad">x</span>'), '错字应标红');
 const extra = S.spellEntryHTML({ typed: 'breakdowns', composing: false }, 'break down');
-assert.ok(extra.includes('class="slots bad"') && extra.includes('class="xchar">s</span>'), '多打的字符不能被吞掉');
+assert.ok(extra.includes('class="slots bad"') && !extra.includes('class="xchar"'), '超出目标长度的字符不再生成额外红框（2026-12-24 新需求：只保留目标槽位）');
 
 // 3. 已学词沿用总词表分组：每小组 20 词、每大组 10 小组；旧页码越界时安全回到全部已学。
 const poolBox = { wlGroups: () => 20, store: { ui: { bigGroups: 10, poolTab: 0 } } };

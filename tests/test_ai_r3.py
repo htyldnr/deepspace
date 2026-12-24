@@ -917,8 +917,9 @@ class R3AITestCase(unittest.TestCase):
         self.assertEqual(data["kind"], "image")
         self.assertTrue(data["data_url"].startswith("data:image/png;base64,"))
         # 联网搜索：mock 掉搜索后端，验证搜索结果进入模型上下文（真实联网检索另由人工/在线测试）
-        orig = chat_service._web_search
-        chat_service._web_search = lambda q: [{"title": "示例搜索结果标题", "url": "https://example.com/r3", "snippet": "示例搜索摘要内容", "source": "mock"}]
+        from app.infra import websearch
+        orig = websearch.web_search
+        websearch.web_search = lambda q, limit=5: [{"title": "示例搜索结果标题", "url": "https://example.com/r3", "snippet": "示例搜索摘要内容", "source": "mock"}]
         try:
             status, conv = http("POST", "/api/aichat/conversations", {"title": "联网搜索测试"})
             cid = conv["id"]
@@ -929,7 +930,7 @@ class R3AITestCase(unittest.TestCase):
             self.assertIn("示例搜索摘要内容", combined, "联网搜索结果未送入模型")
             self.assertTrue(data["conversation"]["messages"][0].get("search"), "搜索来源未持久化")
         finally:
-            chat_service._web_search = orig
+            websearch.web_search = orig
         # 图片附件调用视觉模型（用户自配 Key 时发送 image_url 内容块）
         status, conv = http("POST", "/api/aichat/conversations", {"title": "图片附件测试"})
         cid = conv["id"]

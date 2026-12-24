@@ -335,6 +335,127 @@ def _http_error(status: int, detail: str, *, channel: str, secrets: tuple[str, .
     )
 
 
+class ChatTransportError(RuntimeError):
+    """chat/completions 传输层失败：HTTP 状态、超时、网络、坏响应。
+
+    只携带结构化事实（code/status/detail/seconds）与已组装的网络类文案；
+    HTTP 分类与超时话术由调用方按自己的错误类型翻译，保证各模块文案不变。
+    """
+
+    def __init__(
+        self,
+        code: str,
+        message: str = "",
+        *,
+        status: int = 0,
+        detail: str = "",
+        seconds: int = 0,
+    ) -> None:
+        super().__init__(message or detail or code)
+        self.code = code
+        self.status = status
+        self.detail = detail
+        self.seconds = seconds
+
+
+def post_chat_json(
+    body: dict[str, Any],
+    *,
+    url: str,
+    api_key: str,
+    timeout: int,
+) -> str:
+    """POST OpenAI 兼容 chat/completions 并取回首条消息文本。
+
+    只负责传输与解包：Request 构造、HTTP 读取、错误体解析、JSON 解包、content 提取。
+    失败抛 ChatTransportError（detail/reason 已脱敏并截断）；HTTP 分类、超时文案、
+    错误类型（LLMError / AIChatError）由调用方翻译，确保各模块用户可见文案不变。
+    """
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "Bearer " + api_key,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            err_body = exc.read().decode("utf-8", "replace")
+            parsed = json.loads(err_body)
+            err = parsed.get("error") if isinstance(parsed, dict) else None
+            if isinstance(err, dict):
+                detail = str(err.get("message") or err.get("code") or "") or err_body
+            elif isinstance(err, str):
+                detail = err or err_body
+            elif isinstance(parsed, dict) and parsed.get("message"):
+                detail = str(parsed.get("message"))
+            else:
+                detail = err_body
+        except Exception:  # noqa: BLE001
+            detail = ""
+        raise ChatTransportError(
+            "http",
+            status=int(exc.code),
+            detail=_sanitize(detail, api_key)[:600],
+        ) from exc
+    except urllib.error.URLError as exc:
+        reason = exc.reason
+        if isinstance(reason, (TimeoutError, OSError)) and (
+            "timed out" in str(reason).lower() or "timeout" in str(reason).lower()
+        ):
+            raise ChatTransportError("timeout", seconds=timeout) from exc
+        raise ChatTransportError(
+            "network",
+            "无法连接模型接口：%s。请检查 Base URL 是否正确、网络是否可用、是否需要代理。"
+            % _sanitize(str(reason), api_key)[:120],
+        ) from exc
+    except TimeoutError as exc:
+        raise ChatTransportError("timeout", seconds=timeout) from exc
+    except OSError as exc:
+        raise ChatTransportError(
+            "network",
+            "无法连接模型接口：%s。请检查网络或 Base URL。" % _sanitize(str(exc), api_key)[:120],
+        ) from exc
+    try:
+        data = json.loads(raw)
+    except ValueError as exc:
+        raise ChatTransportError(
+            "bad_response",
+            "模型接口返回了无法解析的内容。请确认 Base URL 指向 OpenAI 兼容接口（通常以 /v1 结尾），或更换模型。",
+        ) from exc
+    if isinstance(data, dict) and data.get("error"):
+        err = data.get("error")
+        msg = str(err.get("message") or "") if isinstance(err, dict) else str(err)
+        raise ChatTransportError(
+            "upstream_error",
+            "模型服务商返回错误：%s" % (_sanitize(msg, api_key)[:200] or "未知错误"),
+        )
+    choices = data.get("choices") if isinstance(data, dict) else None
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        raise ChatTransportError("bad_response", "模型没有返回内容，请稍后重试或更换模型。")
+    message = choices[0].get("message")
+    content: Any = None
+    if isinstance(message, dict):
+        content = message.get("content")
+        if isinstance(content, list):
+            content = "".join(
+                str(part.get("text") or "") for part in content if isinstance(part, dict) and part.get("type") in ("text", "output_text", None)
+            )
+        if not content:
+            content = message.get("reasoning_content")
+    text = str(content or "").strip()
+    if not text:
+        raise ChatTransportError("bad_response", "模型返回了空内容，请稍后重试或更换模型。")
+    return text
+
+
 def _call_user(
     info: dict[str, str],
     messages: list[dict[str, Any]],
@@ -359,90 +480,20 @@ def _call_user(
         "temperature": float(temperature),
         "stream": False,
     }
-    req = urllib.request.Request(
-        chat_url(info["base_url"]),
-        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Authorization": "Bearer " + api_key,
-        },
-        method="POST",
-    )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
-    except urllib.error.HTTPError as exc:
-        detail = ""
-        try:
-            detail = exc.read().decode("utf-8", errors="replace")[:600]
-            try:
-                parsed = json.loads(detail)
-                err = parsed.get("error") if isinstance(parsed, dict) else None
-                if isinstance(err, dict):
-                    detail = str(err.get("message") or err.get("code") or detail)
-                elif isinstance(err, str):
-                    detail = err
-                elif isinstance(parsed, dict) and parsed.get("message"):
-                    detail = str(parsed.get("message"))
-            except ValueError:
-                pass
-        except Exception:  # noqa: BLE001
-            pass
-        raise _http_error(exc.code, detail or str(exc.reason or ""), channel="user", secrets=(api_key,)) from exc
-    except urllib.error.URLError as exc:
-        reason = exc.reason
-        if isinstance(reason, (TimeoutError, OSError)) and ("timed out" in str(reason).lower() or "timeout" in str(reason).lower()):
+        return post_chat_json(body, url=chat_url(info["base_url"]), api_key=api_key, timeout=timeout)
+    except ChatTransportError as exc:
+        if exc.code == "timeout":
             raise LLMError(
                 "模型接口响应超时（超过 %d 秒）。请检查网络后重试，或在 AI 接入设置中换一个更快的模型。" % timeout,
                 code="timeout",
                 status_code=504,
             ) from exc
-        raise LLMError(
-            "无法连接模型接口：%s。请检查 Base URL 是否正确、网络是否可用、是否需要代理。" % _sanitize(str(reason), api_key)[:120],
-            code="network",
-            status_code=502,
-        ) from exc
-    except TimeoutError as exc:
-        raise LLMError(
-            "模型接口响应超时（超过 %d 秒）。请检查网络后重试，或在 AI 接入设置中换一个更快的模型。" % timeout,
-            code="timeout",
-            status_code=504,
-        ) from exc
-    except OSError as exc:
-        raise LLMError(
-            "无法连接模型接口：%s。请检查网络或 Base URL。" % _sanitize(str(exc), api_key)[:120],
-            code="network",
-            status_code=502,
-        ) from exc
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        raise LLMError(
-            "模型接口返回了无法解析的内容。请确认 Base URL 指向 OpenAI 兼容接口（通常以 /v1 结尾），或更换模型。",
-            code="bad_response",
-        ) from exc
-    if isinstance(data, dict) and data.get("error"):
-        err = data.get("error")
-        msg = str(err.get("message") or "") if isinstance(err, dict) else str(err)
-        raise LLMError("模型服务商返回错误：%s" % (_sanitize(msg, api_key)[:200] or "未知错误"), code="upstream_error")
-    choices = data.get("choices") if isinstance(data, dict) else None
-    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-        raise LLMError("模型没有返回内容，请稍后重试或更换模型。", code="bad_response")
-    message = choices[0].get("message")
-    content: Any = None
-    if isinstance(message, dict):
-        content = message.get("content")
-        if isinstance(content, list):
-            content = "".join(
-                str(part.get("text") or "") for part in content if isinstance(part, dict) and part.get("type") in ("text", "output_text", None)
-            )
-        if not content:
-            content = message.get("reasoning_content")
-    text = str(content or "").strip()
-    if not text:
-        raise LLMError("模型返回了空内容，请稍后重试或更换模型。", code="bad_response")
-    return text
+        if exc.code == "network":
+            raise LLMError(str(exc), code="network", status_code=502) from exc
+        if exc.code in ("bad_response", "upstream_error"):
+            raise LLMError(str(exc), code=exc.code) from exc
+        raise _http_error(exc.status, exc.detail, channel="user", secrets=(api_key,)) from exc
 
 
 def _call_test(

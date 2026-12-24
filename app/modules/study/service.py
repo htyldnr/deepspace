@@ -520,34 +520,8 @@ def _streaks(dates: set[str]) -> tuple[int, int]:
     return current, longest
 
 
-def calendar_month(con, user_id: str, year: int, month: int, language: str | None = None) -> dict[str, Any]:
-    year = int(year)
-    month = int(month)
-    lang_filter = _calendar_language(language)
-    if not (2000 <= year <= 2100) or not (1 <= month <= 12):
-        raise ValueError("年份或月份无效")
-    last_day = _calendar.monthrange(year, month)[1]
-    start_d = date(year, month, 1)
-    end_d = date(year, month, last_day)
-    start_s = start_d.isoformat()
-    end_s = end_d.isoformat()
-    next_s = (end_d + timedelta(days=1)).isoformat()
-
-    days: dict[str, dict[str, Any]] = {}
-    for i in range(1, last_day + 1):
-        ds = date(year, month, i).isoformat()
-        days[ds] = {
-            "date": ds, "weekday": _weekday(ds),
-            "words_learned": 0, "words_reviewed": 0, "words_wrong": 0,
-            "grammar_learned": 0, "grammar_reviewed": 0, "grammar_wrong": 0,
-            "sessions": 0, "study_ms": 0, "has_note": False, "note_preview": "",
-            "activity_count": 0,
-        }
-
-    def _acc(date_str: str, key: str, value: Any = 1) -> None:
-        if date_str in days:
-            days[date_str][key] = days[date_str].get(key, 0) + value
-
+def _calendar_filters(lang_filter: str | None) -> tuple[bool, str, bool]:
+    """按语种返回旧表聚合开关与 book_id 过滤子句：(legacy_enabled, legacy_clause, grammar_enabled)。"""
     legacy_enabled = lang_filter is None or lang_filter in ("en", "ja")
     legacy_clause = ""
     if lang_filter == "ja":
@@ -555,7 +529,22 @@ def calendar_month(con, user_id: str, year: int, month: int, language: str | Non
     elif lang_filter in ("en", "de", "fr", "es", "ko"):
         legacy_clause = " AND COALESCE(book_id,'') NOT LIKE 'ja-%'"
     grammar_enabled = lang_filter is None or lang_filter == "en"
+    return legacy_enabled, legacy_clause, grammar_enabled
 
+
+
+def _accumulate_legacy_tables(
+    con,
+    user_id: str,
+    start_s: str,
+    end_s: str,
+    next_s: str,
+    legacy_enabled: bool,
+    legacy_clause: str,
+    grammar_enabled: bool,
+    _acc,
+) -> None:
+    """把英语/日语旧表（word_state、review_logs、practice_sessions、grammar_*）聚合成日历累加。"""
     # 单词新学
     if legacy_enabled:
         for r in con.execute(
@@ -618,6 +607,17 @@ def calendar_month(con, user_id: str, year: int, month: int, language: str | Non
             _acc(str(r["d"] or ""), "grammar_reviewed", int(r["n"] or 0))
             _acc(str(r["d"] or ""), "grammar_wrong", int(r["w"] or 0))
 
+
+
+def _accumulate_activities(
+    con,
+    user_id: str,
+    start_s: str,
+    end_s: str,
+    lang_filter: str | None,
+    _acc,
+) -> set[str]:
+    """聚合通用学习活动流水（离线语言包：日语等），返回出现过的语种集合。"""
     # 通用学习活动流水（离线语言包：日语等）；与英语旧表合并进同一个日历与总计。
     activity_langs: set[str] = set()
     activity_sql = (
@@ -657,6 +657,11 @@ def calendar_month(con, user_id: str, year: int, month: int, language: str | Non
         if kind == "practice_session":
             _acc(d, "study_ms", int(r["ms"] or 0))
 
+    return activity_langs
+
+
+def _accumulate_notes(con, user_id: str, start_s: str, end_s: str, days: dict[str, dict[str, Any]]) -> None:
+    """把每日笔记写进 days（has_note / note_preview）。"""
     # 每日笔记
     for r in con.execute(
         "SELECT date AS d, content FROM study_notes WHERE user_id=? AND date>=? AND date<=?",
@@ -668,6 +673,15 @@ def calendar_month(con, user_id: str, year: int, month: int, language: str | Non
             preview = str(r["content"]).strip().replace("\n", " ")
             days[d]["note_preview"] = preview[:48]
 
+
+
+def _summarize_days(
+    days: dict[str, dict[str, Any]],
+    year: int,
+    month: int,
+    last_day: int,
+) -> tuple[list[dict[str, Any]], int, int, int, int]:
+    """逐日计算 study_minutes/active 并汇总，返回 (out_days, active_days, learned, grammar, reviewed)。"""
     out_days: list[dict[str, Any]] = []
     active_days = 0
     total_learned = 0
@@ -689,23 +703,18 @@ def calendar_month(con, user_id: str, year: int, month: int, language: str | Non
         total_reviewed += d["words_reviewed"] + d["grammar_reviewed"]
         out_days.append(d)
 
-    streak, longest = _streaks(_active_dates(con, user_id, lang_filter))
-    if lang_filter:
-        return {
-            "year": year,
-            "month": month,
-            "days": out_days,
-            "active_days": active_days,
-            "learned_words": total_learned,
-            "grammar_learned": total_grammar,
-            "reviewed": total_reviewed,
-            "study_minutes": sum(d["study_minutes"] for d in out_days),
-            "languages": [lang_filter],
-            "streak": streak,
-            "longest_streak": longest,
-            "today": _today(),
-            "language": lang_filter,
-        }
+    return out_days, active_days, total_learned, total_grammar, total_reviewed
+
+
+def _infer_languages(
+    con,
+    user_id: str,
+    start_s: str,
+    end_s: str,
+    next_s: str,
+    activity_langs: set[str],
+) -> set[str]:
+    """从旧表 book_id 与语法学习记录推断当月涉及的语种（失败静默，返回活动流水语种）。"""
     languages = set(activity_langs)
     try:
         for r in con.execute(
@@ -725,6 +734,65 @@ def calendar_month(con, user_id: str, year: int, month: int, language: str | Non
             languages.add("en")
     except Exception:  # noqa: BLE001
         pass
+    return languages
+
+
+def calendar_month(con, user_id: str, year: int, month: int, language: str | None = None) -> dict[str, Any]:
+    year = int(year)
+    month = int(month)
+    lang_filter = _calendar_language(language)
+    if not (2000 <= year <= 2100) or not (1 <= month <= 12):
+        raise ValueError("年份或月份无效")
+    last_day = _calendar.monthrange(year, month)[1]
+    start_d = date(year, month, 1)
+    end_d = date(year, month, last_day)
+    start_s = start_d.isoformat()
+    end_s = end_d.isoformat()
+    next_s = (end_d + timedelta(days=1)).isoformat()
+
+    days: dict[str, dict[str, Any]] = {}
+    for i in range(1, last_day + 1):
+        ds = date(year, month, i).isoformat()
+        days[ds] = {
+            "date": ds, "weekday": _weekday(ds),
+            "words_learned": 0, "words_reviewed": 0, "words_wrong": 0,
+            "grammar_learned": 0, "grammar_reviewed": 0, "grammar_wrong": 0,
+            "sessions": 0, "study_ms": 0, "has_note": False, "note_preview": "",
+            "activity_count": 0,
+        }
+
+    def _acc(date_str: str, key: str, value: Any = 1) -> None:
+        if date_str in days:
+            days[date_str][key] = days[date_str].get(key, 0) + value
+
+    legacy_enabled, legacy_clause, grammar_enabled = _calendar_filters(lang_filter)
+    _accumulate_legacy_tables(
+        con, user_id, start_s, end_s, next_s,
+        legacy_enabled, legacy_clause, grammar_enabled, _acc,
+    )
+    activity_langs = _accumulate_activities(con, user_id, start_s, end_s, lang_filter, _acc)
+    _accumulate_notes(con, user_id, start_s, end_s, days)
+    out_days, active_days, total_learned, total_grammar, total_reviewed = _summarize_days(
+        days, year, month, last_day
+    )
+    streak, longest = _streaks(_active_dates(con, user_id, lang_filter))
+    if lang_filter:
+        return {
+            "year": year,
+            "month": month,
+            "days": out_days,
+            "active_days": active_days,
+            "learned_words": total_learned,
+            "grammar_learned": total_grammar,
+            "reviewed": total_reviewed,
+            "study_minutes": sum(d["study_minutes"] for d in out_days),
+            "languages": [lang_filter],
+            "streak": streak,
+            "longest_streak": longest,
+            "today": _today(),
+            "language": lang_filter,
+        }
+    languages = _infer_languages(con, user_id, start_s, end_s, next_s, activity_langs)
     return {
         "year": year,
         "month": month,
@@ -741,6 +809,8 @@ def calendar_month(con, user_id: str, year: int, month: int, language: str | Non
     }
 
 
+
+
 def _note_out(con, user_id: str, date_str: str) -> dict[str, Any]:
     row = con.execute(
         "SELECT content, updated_at FROM study_notes WHERE user_id=? AND date=?",
@@ -753,11 +823,8 @@ def _note_out(con, user_id: str, date_str: str) -> dict[str, Any]:
     }
 
 
-def day_detail(con, user_id: str, date_str: str, language: str | None = None) -> dict[str, Any]:
-    ds = _parse_date(date_str)
-    lang_filter = _calendar_language(language)
-    note = _note_out(con, user_id, ds)
-
+def _fetch_day_rows(con, user_id: str, ds: str) -> dict[str, list[Any]]:
+    """查询当日六组明细：新学单词、复习日志、练习会话、语法新学/会话/复习。"""
     word_learned = con.execute(
         """
         SELECT s.word AS word, s.book_id AS book_id, s.learned_at AS learned_at,
@@ -834,6 +901,24 @@ def day_detail(con, user_id: str, date_str: str, language: str | None = None) ->
         (user_id, ds),
     ).fetchall()
 
+    return {
+        "word_learned": word_learned,
+        "word_reviewed": word_reviewed,
+        "word_sessions": word_sessions,
+        "grammar_learned": grammar_learned,
+        "grammar_sessions": grammar_sessions,
+        "grammar_reviewed": grammar_reviewed,
+    }
+
+
+def _filter_day_rows(rows: dict[str, list[Any]], lang_filter: str) -> dict[str, list[Any]]:
+    """按语种过滤旧表明细；非英语语种清空语法组。"""
+    word_learned = rows["word_learned"]
+    word_reviewed = rows["word_reviewed"]
+    word_sessions = rows["word_sessions"]
+    grammar_learned = rows["grammar_learned"]
+    grammar_sessions = rows["grammar_sessions"]
+    grammar_reviewed = rows["grammar_reviewed"]
     if lang_filter:
         word_learned = [r for r in word_learned if _legacy_book_matches(r["book_id"], lang_filter)]
         word_reviewed = [r for r in word_reviewed if _legacy_book_matches(r["book_id"], lang_filter)]
@@ -843,6 +928,18 @@ def day_detail(con, user_id: str, date_str: str, language: str | None = None) ->
             grammar_sessions = []
             grammar_reviewed = []
 
+    return {
+        "word_learned": word_learned,
+        "word_reviewed": word_reviewed,
+        "word_sessions": word_sessions,
+        "grammar_learned": grammar_learned,
+        "grammar_sessions": grammar_sessions,
+        "grammar_reviewed": grammar_reviewed,
+    }
+
+
+def _fetch_day_activities(con, user_id: str, ds: str, lang_filter: str | None) -> list[dict[str, Any]]:
+    """查询当日通用学习活动流水并映射为可序列化 dict。"""
     activity_sql = (
         "SELECT id, language, module, kind, ref, title, detail, amount, duration_ms, created_at "
         "FROM learning_activity WHERE user_id=? AND date=?"
@@ -865,6 +962,20 @@ def day_detail(con, user_id: str, date_str: str, language: str | None = None) ->
         for r in activity_rows
     ]
 
+    return activities
+
+
+def _summarize_day(
+    rows: dict[str, list[Any]],
+    activities: list[dict[str, Any]],
+) -> tuple[dict[str, int], set[str]]:
+    """汇总当日 totals 与涉及语种，返回 (totals, languages)。"""
+    word_learned = rows["word_learned"]
+    word_reviewed = rows["word_reviewed"]
+    word_sessions = rows["word_sessions"]
+    grammar_learned = rows["grammar_learned"]
+    grammar_sessions = rows["grammar_sessions"]
+    grammar_reviewed = rows["grammar_reviewed"]
     def _ms_of(rows: list[Any]) -> int:
         total = 0
         for r in rows:
@@ -912,6 +1023,24 @@ def day_detail(con, user_id: str, date_str: str, language: str | None = None) ->
     for a in activities:
         if a["language"]:
             languages.add(a["language"])
+    return totals, languages
+
+
+def _day_result_payload(
+    ds: str,
+    note: dict[str, Any],
+    rows: dict[str, list[Any]],
+    activities: list[dict[str, Any]],
+    totals: dict[str, int],
+    languages: set[str],
+) -> dict[str, Any]:
+    """组装 day_detail 的响应体（不含语种覆盖字段）。"""
+    word_learned = rows["word_learned"]
+    word_reviewed = rows["word_reviewed"]
+    word_sessions = rows["word_sessions"]
+    grammar_learned = rows["grammar_learned"]
+    grammar_sessions = rows["grammar_sessions"]
+    grammar_reviewed = rows["grammar_reviewed"]
     result = {
         "date": ds,
         "weekday": _weekday(ds),
@@ -968,10 +1097,26 @@ def day_detail(con, user_id: str, date_str: str, language: str | None = None) ->
         "languages": sorted(languages),
         "totals": totals,
     }
+    return result
+
+
+def day_detail(con, user_id: str, date_str: str, language: str | None = None) -> dict[str, Any]:
+    ds = _parse_date(date_str)
+    lang_filter = _calendar_language(language)
+    note = _note_out(con, user_id, ds)
+
+    rows = _fetch_day_rows(con, user_id, ds)
+    if lang_filter:
+        rows = _filter_day_rows(rows, lang_filter)
+    activities = _fetch_day_activities(con, user_id, ds, lang_filter)
+    totals, languages = _summarize_day(rows, activities)
+    result = _day_result_payload(ds, note, rows, activities, totals, languages)
     if lang_filter:
         result["languages"] = [lang_filter]
         result["language"] = lang_filter
     return result
+
+
 
 
 ACTIVITY_KINDS = {

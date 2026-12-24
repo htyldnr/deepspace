@@ -62,9 +62,9 @@ var S={
   dlgTopic:'', dlgLevel:'B1', dlgWordSource:DEFAULTS.dlgWordSource, dlgTurns:8, dlgSpeakers:2, dlgScript:'', dlgMeta:null, dlgLines:[], dlgMyRole:'B', dlgEval:null, dlgBusy:false,
   speakerMaps:{},
   pendingMsg:'',
-  article:null, rdBusy:false, rdTopic:DEFAULTS.rdTopic, rdLevel:'B1', rdWordSource:DEFAULTS.rdWordSource, rdGenre:'culture', rdLength:'long', rdWords:'',
+  article:null, rdBusy:false, rdTopic:DEFAULTS.rdTopic, rdLevel:'B1', rdWordSource:DEFAULTS.rdWordSource, rdGenre:'culture', rdLength:'long', rdWords:'', rdWeb:false,
   rdSettings:true, rdCatalog:null, rdCatalogErr:'', rdHistory:[], rdHistoryBusy:false, rdSection:0, rdProgress:{}, rdLoadSeq:0, rdDelId:'',
-  showZh:true, readMode:'bi', sel:[], speaking:false, speakingIdx:-1,
+  showZh:true, readMode:'bi', rdFs:2, rdLh:2, rdFontPanel:false, sel:[], speaking:false, speakingIdx:-1,
   activeSent:-1, explainFor:-1, explain:null, explainBusy:false, explainErr:'', explainCache:{},
   explainHover:'', pinnedPoint:'', explainCollapsed:false, exSeq:0, _scrollSent:false,
   readForms:{}, readFormsBusy:false, wpSeq:0,
@@ -84,7 +84,7 @@ function saveUI(){
       view:S.view, chatTab:S.chatTab, theme:S.theme, sideCollapsed:S.sideCollapsed,
       audioDevice:S.audioDevice, chatMode:S.chatMode, chatLevel:S.chatLevel, chatTopic:S.chatTopic, chatScene:S.chatScene, chatCast:S.chatCast, chatWordSource:S.chatWordSource,
       convId:S.convId, dlgTopic:S.dlgTopic, dlgLevel:S.dlgLevel, dlgWordSource:S.dlgWordSource, dlgTurns:S.dlgTurns, dlgSpeakers:S.dlgSpeakers, dlgMyRole:S.dlgMyRole,
-      rdTopic:S.rdTopic, rdLevel:S.rdLevel, rdWordSource:S.rdWordSource, rdGenre:S.rdGenre, rdLength:S.rdLength, rdWords:S.rdWords, showZh:S.showZh, readMode:S.readMode,
+      rdTopic:S.rdTopic, rdLevel:S.rdLevel, rdWordSource:S.rdWordSource, rdGenre:S.rdGenre, rdLength:S.rdLength, rdWords:S.rdWords, rdWeb:S.rdWeb, rdFs:S.rdFs, rdLh:S.rdLh, showZh:S.showZh, readMode:S.readMode,
       autoSpeak:S.autoSpeak
     }));
   }catch(_){}
@@ -100,6 +100,9 @@ function loadUI(){
       if(typeof u.chatCast==='number') S.chatCast=Math.max(2,Math.min(4,Math.round(u.chatCast)));
       if(typeof u.dlgSpeakers==='number') S.dlgSpeakers=Math.max(2,Math.min(4,Math.round(u.dlgSpeakers)));
       if(typeof u.showZh==='boolean'){ S.showZh=u.showZh; if(!u.readMode) S.readMode=u.showZh?'bi':'en'; }
+      if(typeof u.rdFs==='number' && u.rdFs>=1 && u.rdFs<=4) S.rdFs=Math.round(u.rdFs);
+      if(typeof u.rdLh==='number' && u.rdLh>=1 && u.rdLh<=3) S.rdLh=Math.round(u.rdLh);
+      if(typeof u.rdWeb==='boolean') S.rdWeb=u.rdWeb;
       if(typeof u.sideCollapsed==='boolean') S.sideCollapsed=u.sideCollapsed;
       if(typeof u.autoSpeak==='boolean') S.autoSpeak=u.autoSpeak;
     }
@@ -113,6 +116,8 @@ function loadUI(){
     ['chatWordSource','dlgWordSource','rdWordSource'].forEach(function(k){ if(_ws.indexOf(S[k])<0) S[k]=DEFAULTS[k]||_ws[0]; });
     if(_ws.length===1){ S.chatWordSource=S.dlgWordSource=S.rdWordSource=_ws[0]; }
     if(['en','bi','zh'].indexOf(S.readMode)<0) S.readMode='bi';
+    if(!(S.rdFs>=1 && S.rdFs<=4)) S.rdFs=2;
+    if(!(S.rdLh>=1 && S.rdLh<=3)) S.rdLh=2;
     if(!/^[A-Za-z][A-Za-z0-9]{0,9}$/.test(String(S.dlgMyRole||''))) S.dlgMyRole='B';
     S.dlgMyRole=String(S.dlgMyRole).toUpperCase();
   }catch(_){}
@@ -1344,6 +1349,10 @@ function viewReadAside(){
       }).join('')+'</div></div>'+
       '<label class="field"><span class="label">生成用词</span><select class="input" id="rdWordSource">'+wordSourceOptions(S.rdWordSource)+'</select><span class="hint" style="font-weight:400;margin-top:2px">'+esc(T.rdWordHint)+'</span></label>'+
       '<label class="field"><span class="label">想练的词（可选）</span><input class="input" id="rdWords" value="'+escAttr(S.rdWords)+'" placeholder="'+escAttr(DEFAULTS.rdWordsPlaceholder)+'"></label>'+
+      '<div class="field"><span class="label">联网搜索</span><div class="rd-lengths" role="group" aria-label="联网搜索">'+
+        '<button type="button" class="rd-length'+(!S.rdWeb?' on':'')+'" data-act="rd-web" data-val="0" aria-pressed="'+(!S.rdWeb)+'"><b>关</b><small>按原文写作</small></button>'+
+        '<button type="button" class="rd-length'+(S.rdWeb?' on':'')+'" data-act="rd-web" data-val="1" aria-pressed="'+(S.rdWeb)+'"><b>开</b><small>先搜要点</small></button>'+
+      '</div><span class="hint" style="font-weight:400;margin-top:2px">开启后先联网搜索主题要点（最多 3 条）再生成；搜索失败会自动按原文继续</span></div>'+
       '<button class="btn btn--gold rd-generate" data-act="gen-reading" '+(S.rdBusy?'disabled':'')+'>'+(S.rdBusy?'<span class="spinner"></span> AI 正在写长文…':'✦ 生成长篇阅读')+'</button>'+
       '<div class="rd-note"><b>长文怎么生成？</b><span>先按主题规划篇章，再逐章写作并核对篇幅；生成需要约 30–120 秒。成稿会自动保存到「我的长文」，之后随时回来分章读。</span></div>'+
     '</aside>';
@@ -1377,13 +1386,16 @@ function viewReadReader(){
   var unit=rdUnit(art);
   var progress=rdProgressOf(art), maxRead=Math.min(n,Math.max(progress.max,idx+1));
   var pct=Math.round(maxRead/n*100);
-  var html='<section class="panel reader reader--'+escAttr(S.readMode)+' longread" aria-label="长文阅读">';
+  var RD_FS=['15px','17px','19px','21px'], RD_LH=['1.7','1.95','2.3'];
+  var html='<section class="panel reader reader--'+escAttr(S.readMode)+' longread" style="--rd-fs:'+RD_FS[S.rdFs-1]+';--rd-lh:'+RD_LH[S.rdLh-1]+'" aria-label="长文阅读">';
   html+='<div class="lr-hero"><div class="lr-hero__main"><div class="rd-eyebrow">LONGFORM READING · 长篇精读</div><h3 class="lr-title">'+esc(art.title||T.rdFallbackTitle)+'</h3>';
   if(art.summary_zh) html+='<p class="lr-dek">'+esc(art.summary_zh)+'</p>';
   html+='<div class="reader__meta lr-meta"><span class="tag tag--gold">'+esc(levelLabel(art.level||S.rdLevel))+'</span><span class="tag">'+esc(rdGenreLabel(art))+'</span><span class="tag">'+esc(total)+' '+esc(unit)+'</span><span class="tag">全文 '+n+' 节</span><span class="tag">'+esc(art.lang||L.code)+'</span></div></div>';
   html+='<div class="reader__actions lr-actions">'+
     '<button class="btn btn--sm '+(S.rdSettings?'btn--ghost':'')+'" data-act="rd-settings" aria-expanded="'+(S.rdSettings?'true':'false')+'">'+(S.rdSettings?'收起生成条件':'＋ 新建 / 条件')+'</button>'+
     '<div class="reader__mode" role="group" aria-label="显示模式">'+[['en','原文'],['bi','双语'],['zh','译文']].map(function(o){return '<button type="button" data-act="read-mode" data-mode="'+o[0]+'" class="'+(S.readMode===o[0]?'on':'')+'" aria-pressed="'+(S.readMode===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>'+
+    '<button type="button" class="btn btn--sm'+(S.rdFontPanel?' btn--ghost':'')+'" data-act="rd-font" aria-expanded="'+(S.rdFontPanel?'true':'false')+'" title="字号与行距">Aa</button>'+
+    (S.rdFontPanel?('<div class="reader__mode" role="group" aria-label="字号">'+[1,2,3,4].map(function(v){var t=['小','中','大','特大'][v-1];return '<button type="button" data-act="rd-fs" data-v="'+v+'" class="'+(S.rdFs===v?'on':'')+'" aria-pressed="'+(S.rdFs===v)+'">'+t+'</button>';}).join('')+'</div><div class="reader__mode" role="group" aria-label="行距">'+[1,2,3].map(function(v){var t=['紧凑','标准','宽松'][v-1];return '<button type="button" data-act="rd-lh" data-v="'+v+'" class="'+(S.rdLh===v?'on':'')+'" aria-pressed="'+(S.rdLh===v)+'">'+t+'</button>';}).join('')+'</div>'):'')+
     '<div class="reader__voice"><button class="btn btn--sm" data-act="speak-section">'+icoSpeaker()+' 朗读本节</button><button class="btn btn--sm" data-act="speak-article">通读全文</button><button class="btn btn--sm" data-act="voice-pause" title="暂停 / 继续朗读">'+((window.DSVoice&&DSVoice.state()==='paused')?'继续':'暂停')+'</button><button class="btn btn--sm btn--ghost" data-act="voice-stop" title="停止朗读">停止</button></div>'+
   '</div></div>';
   /* 章节导航 + 进度 */
@@ -1646,7 +1658,7 @@ async function generateReading(){
   S.rdBusy=true; S.rdSettings=false; S.configNeed=false; render();
   try{
     var words=(S.rdWords||'').split(/[,，\s]+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,20);
-    var r=await api('/reading/generate',{ method:'POST', body:{ topic:(S.rdTopic||'').trim()||DEFAULTS.rdDefaultTopic, level:S.rdLevel, genre:S.rdGenre, length:S.rdLength, words:words, word_source:S.rdWordSource, context:pageContext('AI 阅读·生成文章；水平 '+S.rdLevel+'；体裁 '+S.rdGenre+'；长度 '+S.rdLength) } });
+    var r=await api('/reading/generate',{ method:'POST', body:{ topic:(S.rdTopic||'').trim()||DEFAULTS.rdDefaultTopic, level:S.rdLevel, genre:S.rdGenre, length:S.rdLength, words:words, word_source:S.rdWordSource, web_search:!!S.rdWeb, context:pageContext('AI 阅读·生成文章；水平 '+S.rdLevel+'；体裁 '+S.rdGenre+'；长度 '+S.rdLength) } });
     if(seq===S.rdLoadSeq && r && Array.isArray(r.paragraphs) && r.paragraphs.length){
       rdResetArticleState(r);
       rdMarkProgress(r,0);
@@ -2084,6 +2096,7 @@ async function handleAct(el, e){
   if(act==='rd-new'){ S.rdSettings=true; S.configNeed=false; render(); var ti=$('#rdTopic'); if(ti) ti.focus(); return; }
   if(act==='rd-topic'){ S.rdTopic=el.dataset.topic||''; saveUI(); render(); var si=$('#rdLevel'); if(si) si.focus(); return; }
   if(act==='rd-length'){ var lk=el.dataset.key||'long'; S.rdLength=lk; saveUI(); render(); return; }
+  if(act==='rd-web'){ S.rdWeb=(el.dataset.val==='1'); saveUI(); render(); return; }
   if(act==='rd-open'){ await openReading(el.dataset.id); return; }
   if(act==='rd-delete'){
     var did=String(el.dataset.id||'');
@@ -2101,6 +2114,9 @@ async function handleAct(el, e){
   if(act==='rd-step'){ e.preventDefault(); goReadSection(S.rdSection+Number(el.dataset.step||0)); return; }
   if(act==='speak-section'){ speakCurrentSection(); return; }
   if(act==='read-mode'){ var m=el.dataset.mode; S.readMode=(m==='en'||m==='zh')?m:'bi'; S.showZh=S.readMode!=='en'; saveUI(); render(); return; }
+  if(act==='rd-font'){ S.rdFontPanel=!S.rdFontPanel; render(); return; }
+  if(act==='rd-fs'){ var fsv=Math.round(Number(el.dataset.v)); S.rdFs=(fsv>=1&&fsv<=4)?fsv:2; saveUI(); render(); return; }
+  if(act==='rd-lh'){ var lhv=Math.round(Number(el.dataset.v)); S.rdLh=(lhv>=1&&lhv<=3)?lhv:2; saveUI(); render(); return; }
   if(act==='toggle-zh'){ S.readMode=(S.readMode==='en')?'bi':'en'; S.showZh=S.readMode!=='en'; saveUI(); render(); return; }
   if(act==='speak-article'){ speakArticle(); return; }
   if(act==='voice-pause'){

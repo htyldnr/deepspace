@@ -9,8 +9,10 @@ from datetime import datetime
 from typing import Any
 
 from app.core.config import DEFAULT_USER
+from app.core.logsetup import get_logger
 from app.infra import audio
 from app.infra import llm
+from app.modules.ai import book_parser
 from app.modules.ai import languages as ai_lang
 from app.modules.ai import lang_guard
 from app.modules.ai import reading_engine
@@ -20,8 +22,9 @@ from app.modules.learning import course_catalog
 from app.modules.learning import service as learning_service
 from app.modules.study import service as study_service
 
+log = get_logger(__name__)
 
-LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
+LEVELS = list(course_catalog.VALID_LEVELS)
 MODE_LABEL = {"free": "自由对话", "roleplay": "情景对话", "script": "剧本对话"}
 
 
@@ -30,8 +33,7 @@ def _now() -> str:
 
 
 def _norm_level(level: str | None) -> str:
-    lv = str(level or "B1").upper().strip()
-    return lv if lv in LEVELS else "B1"
+    return course_catalog.normalize_level(level)
 
 
 def _norm_lang(lang: Any) -> str:
@@ -71,10 +73,12 @@ def _study_context(con, user_id: str, word_source: str = "learned", lang: Any = 
     try:
         ctx = study_service.learning_context(con, user_id, word_source)
         return str(ctx.get("prompt_context") or ""), [str(w) for w in (ctx.get("selected_words") or [])]
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[ai] 学习上下文获取失败，降级为旧接口：learning_context=%s", exc)
         try:
             return study_service.context_prompt(con, user_id, word_source), []
-        except Exception:  # noqa: BLE001
+        except Exception as exc2:  # noqa: BLE001
+            log.warning("[ai] 学习上下文二次降级失败，本次对话无上下文：%s", exc2)
             return "", []
 
 
@@ -99,35 +103,8 @@ def _page_context(lang: Any, context: Any) -> str:
 
 
 def _course_binding(lang: str, course_id: Any = "") -> tuple[dict[str, Any], str, str]:
-    """Resolve the authoritative unified course for an AI request.
-
-    The client supplies course_id, but the CEFR target level and teaching
-    constraints are always derived from the server-side catalog; a forged
-    ``level`` in the request body is never trusted.
-    """
-    raw = str(course_id or "").strip()
-    course: dict[str, Any] | None = None
-    if raw:
-        course = course_catalog.find_course(lang, raw)
-        if not course:
-            raise ValueError("所选课程不存在或不属于当前学习语种")
-    else:
-        # Backward-compatible callers without course_id: use the persisted
-        # unified profile when it matches this language, else the language default.
-        try:
-            prof = learning_service.get_profile()
-            if str(prof.get("learning_language") or "") == lang:
-                course = course_catalog.find_course(lang, str(prof.get("course_id") or ""))
-        except Exception:  # noqa: BLE001
-            course = None
-        if course is None:
-            course = course_catalog.default_course(lang)
-    if not course:
-        raise ValueError("当前语种没有可用的统一课程")
-    level = str(course.get("level") or "B1")
-    if level not in LEVELS:
-        level = "B1"
-    return course, level, course_catalog.context_for(course)
+    """解析课程绑定；实现已下沉到课程域，此处保留薄转发以维持模块内调用点。"""
+    return learning_service.course_binding(lang, course_id)
 
 
 # ---------------------------------------------------------------------------
@@ -291,7 +268,8 @@ def _opening_for(
             max_tokens=600,
             temperature=0.8,
         )
-    except llm.LLMError:
+    except llm.LLMError as exc:
+        log.info("[ai] 情景对话 JSON 生成失败，降级为空对象：code=%s", getattr(exc, "code", ""))
         data = {}
     if not isinstance(data, dict):
         data = {}
@@ -518,9 +496,11 @@ def _natural_chat(con, row, user_id: str, lang: str, level: str, prof: dict[str,
             lambda d: [("回复", d.get("reply"))],
             max_tokens=520, temperature=0.75,
         )
-    except llm.LLMError:
-        con.execute("DELETE FROM ai_messages WHERE id=?", (user_msg_id,))
+    except llm.LLMError as exc:
+        # LLM 失败：回滚刚写入的用户消息，历史里不留无回复的孤条
+        repo.delete_message(con, user_msg_id)
         con.commit()
+        log.warning("[ai] 对话回复失败，已回滚用户消息 id=%s：code=%s", user_msg_id, getattr(exc, "code", ""))
         raise
     if not isinstance(data, dict):
         data = {}
@@ -530,13 +510,13 @@ def _natural_chat(con, row, user_id: str, lang: str, level: str, prof: dict[str,
         memory.append(note)
         memory = memory[-24:]
         scenario["memory"] = memory
-        con.execute("UPDATE ai_conversations SET scenario_json=? WHERE id=? AND user_id=?", (json.dumps(scenario, ensure_ascii=False), row["id"], user_id))
+        repo.update_conversation_scenario(con, row["id"], user_id, json.dumps(scenario, ensure_ascii=False))
     evaluation: dict[str, Any] = {}
     assistant_msg_id = repo.insert_message(
         con, conversation_id=row["id"], role="assistant", content=reply[:2000],
         evaluation_json="{}", created_at=_now(),
     )
-    con.execute("UPDATE ai_conversations SET level=? WHERE id=? AND user_id=?", (level, row["id"], user_id))
+    repo.update_conversation_level(con, row["id"], user_id, level)
     repo.touch_conversation(con, row["id"], _now())
     speaking.ensure_session(con, row["id"], user_id, lang, level)
     con.commit()
@@ -582,6 +562,107 @@ def _norm_evaluation(evaluation: Any) -> dict[str, Any]:
     }
 
 
+def _build_script_instructions(*, row: Any, scenario: dict[str, Any], lang: str, key: str) -> str:
+    """按模式（script / roleplay）构建脚本演练的附加指令。"""
+    script_instructions = ""
+    if row["mode"] == "script" and isinstance(scenario.get("script"), list):
+        lines = _clean_script_lines(scenario.get("script"), lang)
+        if lines:
+            ai_role = _norm_role(scenario.get("ai_role"), "A")
+            user_role = _norm_role(scenario.get("user_role"), "B")
+            ai_roles = [str(x) for x in (scenario.get("ai_roles") or []) if str(x).strip()] or [ai_role]
+            script_text = "\n".join(f"{line['speaker']}: {line[key]}" for line in lines)
+            if len(ai_roles) > 1:
+                script_instructions = (
+                    "Scripted multi-character dialogue practice. "
+                    f"You play multiple roles: {', '.join(ai_roles)}; the learner plays {user_role}. "
+                    "When an AI role speaks, ALWAYS prefix each line with 'Role: ' (for example 'A: ...'), "
+                    "one line per role turn, and never write lines for the learner's role. "
+                    "Follow the script in order when the learner follows it, but if the learner "
+                    "improvises or skips ahead, respond naturally in character and guide the practice. "
+                    "Keep each role's personality distinct.\n"
+                    f"Script:\n{script_text}"
+                )
+            else:
+                script_instructions = (
+                    "Scripted dialogue practice. "
+                    f"You play {ai_role}; the learner plays {user_role}. "
+                    "Follow the script in order when the learner follows it, but if the learner "
+                    "improvises or skips ahead, respond naturally in character and guide the practice. "
+                    f"Reply as {ai_role} only.\nScript:\n{script_text}"
+                )
+    elif row["mode"] == "roleplay" and int(scenario.get("cast") or 1) > 1:
+        script_instructions = (
+            f"This roleplay has {int(scenario.get('cast') or 2)} characters in total: the learner plays one, "
+            "and you play all the other supporting characters. "
+            "When more than one character speaks in your reply, ALWAYS start each line with 'Name: ' "
+            "(for example 'Waiter: ...'), one line per character, and never write lines for the learner's character. "
+            "Give each character a distinct voice and personality."
+        )
+    return script_instructions
+
+
+def _build_chat_system(
+    *,
+    con: Any,
+    user_id: str,
+    lang: str,
+    row: Any,
+    level: str,
+    prof: dict[str, Any],
+    scenario: dict[str, Any],
+    script_instructions: str,
+    course_ctx: str,
+    context: Any,
+) -> str:
+    """组装聊天 system prompt（叠加学习上下文 / 页面上下文 / 课程上下文）。"""
+    system = ai_lang.chat_system(
+        lang,
+        level=level,
+        mode=MODE_LABEL.get(row["mode"], row["mode"]),
+        scenario=scenario.get("scenario") or row["topic"] or prof["casual_chat_fallback"],
+        goals="; ".join(str(x) for x in (scenario.get("goals") or [])[:4]) or prof["natural_use_fallback"],
+        script_instructions=script_instructions,
+    )
+    study_context, _ = _study_context(con, user_id, "learned", lang)
+    if study_context:
+        system = system + "\n\n" + study_context
+    page_ctx = _page_context(lang, context)
+    if page_ctx:
+        system = system + "\n\n" + page_ctx
+    if course_ctx:
+        system = system + "\n\n" + course_ctx
+    return system
+
+
+def _call_chat_json(
+    *,
+    con: Any,
+    user_id: str,
+    lang: str,
+    system: str,
+    user_prompt: str,
+    user_msg_id: int,
+) -> Any:
+    """调用模型生成对话回复；失败回滚用户消息并原样抛出。"""
+    try:
+        data = lang_guard.complete_json_checked(
+            lang, system, user_prompt,
+            lambda d: [
+                ("回复", d.get("reply")),
+                ("纠错后句子", (d.get("evaluation") or {}).get("corrected") if isinstance(d.get("evaluation"), dict) else ""),
+            ],
+            max_tokens=1100, temperature=0.5,
+        )
+    except llm.LLMError as exc:
+        # 删掉未评定成功的用户消息，避免下次重试历史里出现无评分的重复消息
+        repo.delete_message(con, user_msg_id)
+        con.commit()
+        log.warning("[ai] 对话评定失败，已回滚用户消息 id=%s：code=%s", user_msg_id, getattr(exc, "code", ""))
+        raise exc
+    return data
+
+
 def chat(
     con, conversation_id: str, message: str, user_id: str = DEFAULT_USER, context: Any = "", course_id: Any = "",
     evidence: Any = None,
@@ -618,41 +699,7 @@ def chat(
         who = "Assistant" if m["role"] == "assistant" else "Learner"
         transcript_lines.append(f"{who}: {m['content']}")
     transcript = "\n".join(transcript_lines[-8:]) or "(conversation just started)"
-    script_instructions = ""
-    if row["mode"] == "script" and isinstance(scenario.get("script"), list):
-        lines = _clean_script_lines(scenario.get("script"), lang)
-        if lines:
-            ai_role = _norm_role(scenario.get("ai_role"), "A")
-            user_role = _norm_role(scenario.get("user_role"), "B")
-            ai_roles = [str(x) for x in (scenario.get("ai_roles") or []) if str(x).strip()] or [ai_role]
-            script_text = "\n".join(f"{line['speaker']}: {line[key]}" for line in lines)
-            if len(ai_roles) > 1:
-                script_instructions = (
-                    "Scripted multi-character dialogue practice. "
-                    f"You play multiple roles: {', '.join(ai_roles)}; the learner plays {user_role}. "
-                    "When an AI role speaks, ALWAYS prefix each line with 'Role: ' (for example 'A: ...'), "
-                    "one line per role turn, and never write lines for the learner's role. "
-                    "Follow the script in order when the learner follows it, but if the learner "
-                    "improvises or skips ahead, respond naturally in character and guide the practice. "
-                    "Keep each role's personality distinct.\n"
-                    f"Script:\n{script_text}"
-                )
-            else:
-                script_instructions = (
-                    "Scripted dialogue practice. "
-                    f"You play {ai_role}; the learner plays {user_role}. "
-                    "Follow the script in order when the learner follows it, but if the learner "
-                    "improvises or skips ahead, respond naturally in character and guide the practice. "
-                    f"Reply as {ai_role} only.\nScript:\n{script_text}"
-                )
-    elif row["mode"] == "roleplay" and int(scenario.get("cast") or 1) > 1:
-        script_instructions = (
-            f"This roleplay has {int(scenario.get('cast') or 2)} characters in total: the learner plays one, "
-            "and you play all the other supporting characters. "
-            "When more than one character speaks in your reply, ALWAYS start each line with 'Name: ' "
-            "(for example 'Waiter: ...'), one line per character, and never write lines for the learner's character. "
-            "Give each character a distinct voice and personality."
-        )
+    script_instructions = _build_script_instructions(row=row, scenario=scenario, lang=lang, key=key)
     if str(scenario.get("coach_mode") or "") == "natural":
         result = _natural_chat(
             con, row, user_id, lang, level, prof, text, transcript, user_msg_id, scenario,
@@ -662,37 +709,16 @@ def chat(
             speaking.record_evidence(con, row["id"], user_msg_id, evidence)
             con.commit()
         return result
-    system = ai_lang.chat_system(
-        lang,
-        level=level,
-        mode=MODE_LABEL.get(row["mode"], row["mode"]),
-        scenario=scenario.get("scenario") or row["topic"] or prof["casual_chat_fallback"],
-        goals="; ".join(str(x) for x in (scenario.get("goals") or [])[:4]) or prof["natural_use_fallback"],
-        script_instructions=script_instructions,
+    system = _build_chat_system(
+        con=con, user_id=user_id, lang=lang, row=row, level=level, prof=prof,
+        scenario=scenario, script_instructions=script_instructions,
+        course_ctx=course_ctx, context=context,
     )
-    study_context, _ = _study_context(con, user_id, "learned", lang)
-    if study_context:
-        system = system + "\n\n" + study_context
-    page_ctx = _page_context(lang, context)
-    if page_ctx:
-        system = system + "\n\n" + page_ctx
-    if course_ctx:
-        system = system + "\n\n" + course_ctx
     user_prompt = ai_lang.chat_user_prompt(lang, transcript, text)
-    try:
-        data = lang_guard.complete_json_checked(
-            lang, system, user_prompt,
-            lambda d: [
-                ("回复", d.get("reply")),
-                ("纠错后句子", (d.get("evaluation") or {}).get("corrected") if isinstance(d.get("evaluation"), dict) else ""),
-            ],
-            max_tokens=1100, temperature=0.5,
-        )
-    except llm.LLMError as exc:
-        # 删掉未评定成功的用户消息，避免下次重试历史里出现无评分的重复消息
-        con.execute("DELETE FROM ai_messages WHERE id=?", (user_msg_id,))
-        con.commit()
-        raise exc
+    data = _call_chat_json(
+        con=con, user_id=user_id, lang=lang, system=system,
+        user_prompt=user_prompt, user_msg_id=user_msg_id,
+    )
     if not isinstance(data, dict):
         data = {}
     reply = str(data.get("reply") or "").strip()
@@ -720,6 +746,8 @@ def chat(
         "assistantMessage": assistant_msg or {"id": assistant_msg_id, "role": "assistant", "content": reply, "evaluation": {}, "created_at": _now()},
         "evaluation": evaluation,
     }
+
+
 
 
 def speaking_report(con, conversation_id: str, user_id: str = DEFAULT_USER) -> dict[str, Any]:
@@ -969,6 +997,30 @@ def _reading_from_row(row) -> dict[str, Any]:
     }
 
 
+def _inject_web_search(parts: list[str], topic: str) -> dict[str, Any]:
+    """按主题联网搜索，把前 3 条结果追加进生成上下文（失败不阻断生成）。"""
+    from app.infra import websearch
+
+    try:
+        results = websearch.web_search(topic, limit=3)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[reading] 联网搜索失败，按原文继续生成：%s", exc)
+        return {"ok": False, "reason": str(exc)[:200]}
+    if not results:
+        return {"ok": False, "reason": "no_results"}
+    lines = ["【联网搜索结果（仅供写作参考；引用时请附来源链接）】"]
+    for item in results:
+        title = str(item.get("title") or "").strip()
+        snippet = str(item.get("snippet") or "").strip()[:150]
+        url = str(item.get("url") or "").strip()
+        if title:
+            lines.append(f"- {title}：{snippet}（{url}）")
+        else:
+            lines.append(f"- {snippet}（{url}）")
+    parts.append("\n".join(lines))
+    return {"ok": True, "count": len(results)}
+
+
 def generate_reading(con, user_id: str, payload: Any) -> dict[str, Any]:
     """长篇阅读：按语种规划分章、逐章生成、篇幅校验，原文/译文分字段保存。"""
     lang = _norm_lang(getattr(payload, "lang", ""))
@@ -994,6 +1046,9 @@ def generate_reading(con, user_id: str, payload: Any) -> dict[str, Any]:
     else:
         words = _str_list(getattr(payload, "words", []) or [], limit=20)
     parts = [study_context, _page_context(lang, getattr(payload, "context", "")), course_ctx]
+    search_meta: dict[str, Any] | None = None
+    if bool(getattr(payload, "web_search", False)):
+        search_meta = _inject_web_search(parts, topic)
     context_block = "\n\n".join(x for x in parts if x)
     try:
         result = reading_engine.generate_long(
@@ -1005,6 +1060,8 @@ def generate_reading(con, user_id: str, payload: Any) -> dict[str, Any]:
     now = _now()
     meta = dict(result["meta"])
     meta["title_zh"] = result["title_zh"]
+    if search_meta is not None:
+        meta["web_search"] = search_meta
     article_id = repo.insert_article(
         con,
         user_id=user_id,
@@ -1037,6 +1094,62 @@ def generate_reading(con, user_id: str, payload: Any) -> dict[str, Any]:
         "unit_label": result["unit_label"],
         "meta": meta,
         "created_at": now,
+    }
+
+
+def upload_book(con, user_id: str, filename: str, blob: bytes, lang: str = "en") -> dict[str, Any]:
+    """电子书导入（阶段4 ADR #67）：PDF/DOCX → 章节逐个写 ai_articles。
+
+    章节行经 workbench 的 legacy 通道自动进书架；meta.kind="book" 由
+    `_legacy_article_out` 透传，供「电子书」分类与 counts.book 使用。
+    title 拼成「书名 · 章标题」，因为书架 brief 不含 meta。
+    """
+    code = _norm_lang(lang)
+    parsed = book_parser.parse_book(filename, blob)
+    book_id = uuid.uuid4().hex[:12]
+    book_title = str(parsed["title"])[:120]
+    chapters = parsed["chapters"]
+    total = len(chapters)
+    now = _now()
+    skeleton: list[dict[str, Any]] = []
+    for ch in chapters:
+        meta = {
+            "kind": "book",
+            "book_id": book_id,
+            "book_title": book_title,
+            "chapter_no": int(ch["no"]),
+            "total_chapters": total,
+        }
+        title = f"{book_title} · {ch['title']}"[:200]
+        article_id = repo.insert_article(
+            con,
+            user_id=user_id,
+            lang=code,
+            title=title,
+            topic="ebook",
+            level="",
+            genre="book",
+            paragraphs_json=json.dumps(ch["paragraphs"], ensure_ascii=False),
+            summary_zh="",
+            target_words_json="[]",
+            created_at=now,
+            meta_json=json.dumps(meta, ensure_ascii=False),
+        )
+        skeleton.append({
+            "article_id": article_id,
+            "no": int(ch["no"]),
+            "title": title,
+            "paragraph_count": len(ch["paragraphs"]),
+        })
+    con.commit()
+    log.info("电子书导入完成 book_id=%s chapters=%d lang=%s", book_id, total, code)
+    return {
+        "ok": True,
+        "book_id": book_id,
+        "title": book_title,
+        "lang": code,
+        "chapter_count": total,
+        "chapters": skeleton,
     }
 
 
@@ -1153,22 +1266,8 @@ def _find_quote_spans(sentence: str, quotes: list[str], lang: Any = "en") -> lis
     return merged
 
 
-def explain_reading(payload: Any) -> dict[str, Any]:
-    lang = _norm_lang(getattr(payload, "lang", ""))
-    sentence = re.sub(r"\s+", " ", str(payload.sentence or "")).strip()
-    if not sentence:
-        raise ValueError("讲解句子不能为空")
-    if len(sentence) > 800:
-        sentence = sentence[:800]
-    _course, level, course_ctx = _course_binding(lang, getattr(payload, "course_id", ""))
-    zh = str(getattr(payload, "zh", "") or "").strip()[:500]
-    user_prompt = ai_lang.explain_user_prompt(lang, level, sentence, zh)
-    explain_sys = ai_lang.explain_system(lang)
-    page_ctx = _page_context(lang, getattr(payload, "context", ""))
-    if page_ctx:
-        explain_sys = explain_sys + "\n\n" + page_ctx
-    if course_ctx:
-        explain_sys = explain_sys + "\n\n" + course_ctx
+def _make_quote_fields(*, sentence: str, lang: str) -> Any:
+    """构造 complete_json_checked 的引文字段校验闭包（只收能定位到原句的引文）。"""
     def _quote_fields(d: Any) -> list[tuple[str, Any]]:
         out: list[tuple[str, Any]] = []
         points_raw = d.get("points") if isinstance(d, dict) else None
@@ -1185,12 +1284,17 @@ def explain_reading(payload: Any) -> dict[str, Any]:
                         if isinstance(q, str) and q.strip() and _find_quote_spans(sentence, [q], lang):
                             out.append(("原句引文", q))
         return out
+    return _quote_fields
 
-    data = lang_guard.complete_json_checked(
-        lang, explain_sys, user_prompt, _quote_fields, max_tokens=2400, temperature=0.35,
-    )
-    if not isinstance(data, dict):
-        data = {}
+
+def _normalize_points(
+    *,
+    data: dict[str, Any],
+    sentence: str,
+    zh: str,
+    lang: str,
+) -> list[dict[str, Any]]:
+    """把模型 JSON 的 points 规整为紧凑的讲解点列表（含引文定位与译文映射）。"""
     raw_points = data.get("points")
     if not isinstance(raw_points, list):
         raw_points = []
@@ -1244,6 +1348,32 @@ def explain_reading(payload: Any) -> dict[str, Any]:
                 "example": str(item.get("example") or item.get("tip") or "").strip()[:220],
             }
         )
+    return points
+
+
+def explain_reading(payload: Any) -> dict[str, Any]:
+    lang = _norm_lang(getattr(payload, "lang", ""))
+    sentence = re.sub(r"\s+", " ", str(payload.sentence or "")).strip()
+    if not sentence:
+        raise ValueError("讲解句子不能为空")
+    if len(sentence) > 800:
+        sentence = sentence[:800]
+    _course, level, course_ctx = _course_binding(lang, getattr(payload, "course_id", ""))
+    zh = str(getattr(payload, "zh", "") or "").strip()[:500]
+    user_prompt = ai_lang.explain_user_prompt(lang, level, sentence, zh)
+    explain_sys = ai_lang.explain_system(lang)
+    page_ctx = _page_context(lang, getattr(payload, "context", ""))
+    if page_ctx:
+        explain_sys = explain_sys + "\n\n" + page_ctx
+    if course_ctx:
+        explain_sys = explain_sys + "\n\n" + course_ctx
+    _quote_fields = _make_quote_fields(sentence=sentence, lang=lang)
+    data = lang_guard.complete_json_checked(
+        lang, explain_sys, user_prompt, _quote_fields, max_tokens=2400, temperature=0.35,
+    )
+    if not isinstance(data, dict):
+        data = {}
+    points = _normalize_points(data=data, sentence=sentence, zh=zh, lang=lang)
     if not points:
         raise llm.LLMError("模型没有返回有效讲解")
     return {
@@ -1253,3 +1383,5 @@ def explain_reading(payload: Any) -> dict[str, Any]:
         "summary": str(data.get("summary") or "").strip()[:260],
         "points": points,
     }
+
+

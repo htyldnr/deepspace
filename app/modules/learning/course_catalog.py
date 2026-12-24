@@ -12,6 +12,16 @@ from typing import Any
 
 LEARNING_CODES = ("en", "ja", "de", "fr", "es", "ko")
 
+# CEFR 目标级别白名单：AI 生成、评分与难度上限只认这六档
+VALID_LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
+
+
+def normalize_level(level: Any, default: str = "B1") -> str:
+    """把任意来源的级别收敛到白名单内；无法识别时回退 default。"""
+    value = str(level or "").strip().upper()
+    return value if value in VALID_LEVELS else default
+
+
 # id, 名称, 学段, 目标级别, 说明, 单词书, 语法书, 阅读书
 _ROWS: dict[str, list[tuple[str, str, str, str, str, str | None, str | None, str | None]]] = {
     "en": [

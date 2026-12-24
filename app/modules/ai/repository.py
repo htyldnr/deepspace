@@ -65,6 +65,22 @@ def update_conversation_title(con, conversation_id: str, title: str) -> None:
     )
 
 
+def update_conversation_scenario(con, conversation_id: str, user_id: str, scenario_json: str) -> None:
+    """写入对话场景（自由对话首次生成的情景设定与长期记忆）。"""
+    con.execute(
+        "UPDATE ai_conversations SET scenario_json=? WHERE id=? AND user_id=?",
+        (scenario_json, conversation_id, user_id),
+    )
+
+
+def update_conversation_level(con, conversation_id: str, user_id: str, level: str) -> None:
+    """更新对话难度等级。"""
+    con.execute(
+        "UPDATE ai_conversations SET level=? WHERE id=? AND user_id=?",
+        (level, conversation_id, user_id),
+    )
+
+
 def delete_conversation(con, conversation_id: str, user_id: str) -> int:
     cur = con.execute(
         "DELETE FROM ai_conversations WHERE id=? AND user_id=?",
@@ -99,6 +115,11 @@ def update_message_evaluation(con, message_id: int, evaluation_json: str) -> Non
         "UPDATE ai_messages SET evaluation_json=? WHERE id=?",
         (evaluation_json, message_id),
     )
+
+
+def delete_message(con, message_id: int) -> None:
+    """删除单条消息（LLM 调用失败时回滚刚写入的用户消息）。"""
+    con.execute("DELETE FROM ai_messages WHERE id=?", (message_id,))
 
 
 def get_message_row(con, message_id: int):
@@ -154,7 +175,7 @@ def insert_article(
 
 def get_article_row(con, article_id: int, user_id: str):
     return con.execute(
-        """SELECT id, lang, title, topic, level, genre, paragraphs_json, summary_zh, target_words_json, created_at, meta_json, updated_at
+        """SELECT id, lang, title, topic, level, genre, paragraphs_json, summary_zh, target_words_json, created_at, meta_json, updated_at, folder_id
            FROM ai_articles WHERE id=? AND user_id=?""",
         (article_id, user_id),
     ).fetchone()
@@ -162,7 +183,7 @@ def get_article_row(con, article_id: int, user_id: str):
 
 def list_article_rows(con, user_id: str, lang: str = "en", limit: int = 30):
     return con.execute(
-        """SELECT id, lang, title, topic, level, genre, paragraphs_json, summary_zh, target_words_json, created_at, meta_json, updated_at
+        """SELECT id, lang, title, topic, level, genre, paragraphs_json, summary_zh, target_words_json, created_at, meta_json, updated_at, folder_id
            FROM ai_articles WHERE user_id=? AND lang=?
            ORDER BY created_at DESC, id DESC LIMIT ?""",
         (user_id, lang, int(limit)),

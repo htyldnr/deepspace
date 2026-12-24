@@ -168,6 +168,7 @@ class ReadingGenerateIn(BaseModel):
     length: str = "long"
     words: list[str] = Field(default_factory=list)
     word_source: Literal["learned", "today", "none"] = "none"
+    web_search: bool = False
     context: str = Field(default="", max_length=6000)
 
 

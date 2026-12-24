@@ -17,8 +17,11 @@ from typing import Any
 
 from app.core.config import DEFAULT_USER, PROFILE_PATH
 from app.core.database import connect
+from app.core.logsetup import get_logger
 from app.infra import llm
 from app.modules.ai import languages as ai_lang
+
+log = get_logger(__name__)
 
 TASKS: dict[str, dict[str, str]] = {
     "simplify": {"title": "换简单版", "desc": "把当前文章改写成更简单、更短的本语种版本"},
@@ -61,8 +64,8 @@ def _profile() -> dict[str, Any]:
             data = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 return data
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[assistant] 读取画像文件失败，按空画像处理：%s", exc)
     return {}
 
 
@@ -288,12 +291,14 @@ def _cache_out(row: Any) -> dict[str, Any]:
     parsed = {}
     try:
         parsed = json.loads(row["parsed"]) if row["parsed"] else {}
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[assistant] ai_cache.parsed 解析失败，按空对象处理：id=%s err=%s", row["id"], exc)
         parsed = {}
     state_card = {}
     try:
         state_card = json.loads(row["state_card"]) if row["state_card"] else {}
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[assistant] ai_cache.state_card 解析失败，按空对象处理：id=%s err=%s", row["id"], exc)
         state_card = {}
     return {
         "id": int(row["id"]),
@@ -339,7 +344,8 @@ def generate(payload: dict[str, Any], user_id: str = DEFAULT_USER) -> dict[str, 
         raise llm.LLMError(str(exc), code="bad_request", status_code=400) from exc
     try:
         edition = int(payload.get("edition") or 0)
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[assistant] 换版序号无法解析，按初次生成处理：%s err=%s", payload.get("edition"), exc)
         edition = 0
     if edition < 0:
         edition = 0
@@ -418,7 +424,8 @@ def confirm(cache_id: int, payload: dict[str, Any], user_id: str = DEFAULT_USER)
         parsed = {}
         try:
             parsed = json.loads(row["parsed"]) if row["parsed"] else {}
-        except Exception:
+        except Exception as exc:  # noqa: BLE001
+            log.warning("[assistant] 确认采纳时解析草稿失败，按空对象处理：id=%s err=%s", cache_id, exc)
             parsed = {}
         edited = payload.get("content")
         if isinstance(edited, dict):

@@ -13,6 +13,7 @@ an old bookmark directly never flashes another language either.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from urllib.parse import parse_qs
 
 from fastapi.responses import HTMLResponse
@@ -37,12 +38,34 @@ for _code in LANGUAGES:
     PAGE_MODULES[f"{_code}-ai.html"] = (_code, "ai")
 
 
+# ── 依赖倒置注入点 ─────────────────────────────────────────────────────
+# core 只声明"需要读学习档案"，具体实现由组合根 main.py 在启动期装配
+# modules/learning 的函数。原先这里是延迟 import app.modules.learning，
+# 属于基础设施层反向依赖业务模块层；注入后 app/core 不再 import 任何
+# app.modules，而注入的仍是同一个 get_profile / needs_welcome，
+# 读取语义与原先完全一致。
+_profile_reader: Callable[[], dict] | None = None
+_welcome_reader: Callable[[dict], bool] | None = None
+
+
+def configure_profile_sources(
+    profile_reader: Callable[[], dict] | None = None,
+    welcome_reader: Callable[[dict], bool] | None = None,
+) -> None:
+    """装配学习档案读取实现（由 main.py 组合根在启动期调用）。"""
+    global _profile_reader, _welcome_reader
+    if profile_reader is not None:
+        _profile_reader = profile_reader
+    if welcome_reader is not None:
+        _welcome_reader = welcome_reader
+
+
 def profile_snapshot() -> dict:
     """The saved learning profile is the source of truth at process start."""
+    if _profile_reader is None:
+        return {}
     try:
-        from app.modules.learning.service import get_profile
-
-        data = get_profile()
+        data = _profile_reader()
         return data if isinstance(data, dict) else {}
     except Exception:
         return {}
@@ -122,12 +145,11 @@ def serve_page_or_shell(path: str, query_string: str = "") -> HTMLResponse | Non
         boot["course"] = saved_course
     course_map = profile.get("course_by_lang") if isinstance(profile.get("course_by_lang"), dict) else {}
     boot["coursesByLang"] = {str(k): str(v)[:80] for k, v in course_map.items() if str(v or "").strip()}
-    try:
-        from app.modules.learning.service import needs_welcome
-
-        boot["needs_welcome"] = needs_welcome(profile)
-    except Exception:
-        boot["needs_welcome"] = False
+    if _welcome_reader is not None:
+        try:
+            boot["needs_welcome"] = bool(_welcome_reader(profile))
+        except Exception:
+            boot["needs_welcome"] = False
     return render_shell(boot)
 
 

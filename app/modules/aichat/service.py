@@ -9,14 +9,18 @@ import os
 import re
 import threading
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 from typing import Any
 
 from app.core.config import AICHAT_STORE_PATH
+from app.core.logsetup import get_logger
+from app.infra import websearch
+from app.modules.learning import service as learning_service
 from app.modules.study import service as study_service
+
+log = get_logger(__name__)
 
 STORE_PATH = AICHAT_STORE_PATH
 _lock = threading.RLock()
@@ -487,80 +491,22 @@ def _request_user_chat(
     if max_tokens:
         payload["max_tokens"] = int(max_tokens)
     url = base_url if base_url.endswith("/chat/completions") else base_url + "/chat/completions"
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-            "Accept": "application/json",
-        },
-        method="POST",
-    )
+    from app.infra import llm
+
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as exc:
-        detail = ""
-        try:
-            err_body = exc.read().decode("utf-8", "replace")
-            parsed = json.loads(err_body)
-            err = parsed.get("error") if isinstance(parsed, dict) else None
-            if isinstance(err, dict):
-                detail = str(err.get("message") or err.get("code") or "")
-            elif isinstance(err, str):
-                detail = err
-            elif isinstance(parsed, dict) and parsed.get("message"):
-                detail = str(parsed.get("message"))
-            detail = detail or err_body
-        except Exception:  # noqa: BLE001
-            detail = ""
-        raise _classify_http(exc.code, detail, api_key) from exc
-    except urllib.error.URLError as exc:
-        reason = exc.reason
-        if isinstance(reason, (TimeoutError, OSError)) and "timed out" in str(reason).lower():
+        return llm.post_chat_json(payload, url=url, api_key=api_key, timeout=timeout)
+    except llm.ChatTransportError as exc:
+        if exc.code == "timeout":
             raise AIChatError(
                 "timeout",
                 "模型接口响应超时（超过 %d 秒）。请检查网络后重试，或在设置中换一个更快的模型。" % timeout,
                 504,
             ) from exc
-        raise AIChatError(
-            "network",
-            "无法连接模型接口：%s。请检查 Base URL 是否正确、网络是否可用、是否需要代理。" % str(reason)[:120],
-            502,
-        ) from exc
-    except TimeoutError as exc:
-        raise AIChatError(
-            "timeout",
-            "模型接口响应超时（超过 %d 秒）。请检查网络后重试，或在设置中换一个更快的模型。" % timeout,
-            504,
-        ) from exc
-    except OSError as exc:
-        raise AIChatError("network", "无法连接模型接口：%s。请检查网络或 Base URL。" % str(exc)[:120], 502) from exc
-    try:
-        data = json.loads(raw)
-    except ValueError as exc:
-        raise AIChatError(
-            "bad_response",
-            "模型接口返回了无法解析的内容。请确认 Base URL 指向 OpenAI 兼容接口（通常以 /v1 结尾），或更换模型。",
-            502,
-        ) from exc
-    if isinstance(data, dict) and data.get("error"):
-        err = data.get("error")
-        msg = str(err.get("message") or "") if isinstance(err, dict) else str(err)
-        raise AIChatError("upstream_error", "模型服务商返回错误：%s" % (msg[:200] or "未知错误"), 502)
-    choices = data.get("choices") if isinstance(data, dict) else None
-    if not isinstance(choices, list) or not choices:
-        raise AIChatError("bad_response", "模型没有返回内容，请稍后重试或更换模型。", 502)
-    message = choices[0].get("message") if isinstance(choices[0], dict) else None
-    content = ""
-    if isinstance(message, dict):
-        content = str(message.get("content") or "")
-        if not content:
-            content = str(message.get("reasoning_content") or "")
-    if not content.strip():
-        raise AIChatError("bad_response", "模型返回了空内容，请稍后重试或更换模型。", 502)
-    return content.strip()
+        if exc.code == "network":
+            raise AIChatError("network", str(exc), 502) from exc
+        if exc.code in ("bad_response", "upstream_error"):
+            raise AIChatError(exc.code, str(exc), 502) from exc
+        raise _classify_http(exc.status, exc.detail, api_key) from exc
 
 
 def _call_model(
@@ -705,71 +651,6 @@ def upload_file(name: str, data_url: str) -> dict[str, Any]:
     raise ValueError("暂不支持该文件类型，支持 txt/md/csv/json/代码等文本文件和常见图片")
 
 
-def _strip_tags(value: str) -> str:
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value or ""))).strip()
-
-
-def _ddg_url(href: str) -> str:
-    href = html.unescape(href or "").strip()
-    if "uddg=" in href:
-        parsed = urllib.parse.urlparse(href)
-        qs = urllib.parse.parse_qs(parsed.query)
-        target = (qs.get("uddg") or [""])[0]
-        if target:
-            return target
-    if href.startswith("//"):
-        return "https:" + href
-    return href
-
-
-def _web_search(query: str) -> list[dict[str, str]]:
-    """必应 HTML 端点联网搜索（无需 API Key），返回前 5 条结果。"""
-    q = urllib.parse.quote_plus(str(query or "").strip()[:200])
-    if not q:
-        return []
-    headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"
-        ),
-        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
-        "Accept": "text/html,application/xhtml+xml",
-    }
-    endpoints = [
-        f"https://cn.bing.com/search?q={q}&setlang=zh-CN",
-        f"https://www.bing.com/search?q={q}",
-    ]
-    for endpoint in endpoints:
-        try:
-            req = urllib.request.Request(endpoint, headers=headers, method="GET")
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                raw = resp.read().decode("utf-8", "replace")
-        except Exception:  # noqa: BLE001
-            continue
-        results: list[dict[str, str]] = []
-        blocks = re.split(r'<li[^>]+class="[^"]*\bb_algo\b[^"]*"', raw)[1:]
-        for blk in blocks:
-            m = re.search(
-                r'<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', blk, re.S
-            )
-            if not m:
-                continue
-            title = _strip_tags(m.group(2))
-            if not title:
-                continue
-            sm = re.search(r'<p[^>]*>(.*?)</p>', blk, re.S)
-            results.append({
-                "title": title[:200],
-                "url": _ddg_url(m.group(1)),
-                "snippet": (_strip_tags(sm.group(1)) if sm else "")[:400],
-            })
-            if len(results) >= 5:
-                break
-        if results:
-            return results
-    raise RuntimeError("联网搜索暂时不可用（无法访问 Bing 搜索服务）")
-
-
 def _learning_context_for_chat(word_source: str = "learned", lang: str = "en") -> str:
     try:
         if str(lang or "").strip().lower() != "en":
@@ -786,20 +667,19 @@ def _learning_context_for_chat(word_source: str = "learned", lang: str = "en") -
             return study_service.context_prompt(con, DEFAULT_USER, source)
         finally:
             con.close()
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        log.warning("[aichat] 获取学习上下文失败，本次对话不带上下文：%s", exc)
         return ""
 
 
-def send_message(
-    conv_id: str,
-    content: str,
-    attachments: Any = None,
-    web_search: bool = False,
-    word_source: str = "learned",
-    lang: str = "",
-    context: str = "",
-    course_id: str = "",
-) -> dict[str, Any]:
+_LANG_NAMES = {"en": "英语", "ja": "日语", "ko": "韩语", "fr": "法语", "de": "德语", "es": "西班牙语"}
+
+
+def _normalize_input(content: Any, attachments: Any) -> tuple[str, list[dict[str, Any]], str, str, list[dict[str, Any]]]:
+    """规范化输入：截断文本、拼装存储内容与发给模型的文本、分离图片附件。
+
+    返回 (text, atts, stored_content, model_text, image_atts)。
+    """
     text = str(content or "").strip()
     atts = _clean_attachments(attachments)
     if not text and not atts:
@@ -819,11 +699,16 @@ def send_message(
     stored_content = "\n\n".join(stored_parts)[:12000]
     model_text = model_text.strip()[:16000] or "请阅读附件内容。"
     image_atts = [a for a in atts if a["kind"] == "image"]
+    return text, atts, stored_content, model_text, image_atts
 
+
+def _normalize_word_source(word_source: str) -> str:
     source = str(word_source or "learned").strip().lower()
-    if source not in ("learned", "today", "none"):
-        source = "learned"
-    _LANG_NAMES = {"en": "英语", "ja": "日语", "ko": "韩语", "fr": "法语", "de": "德语", "es": "西班牙语"}
+    return source if source in ("learned", "today", "none") else "learned"
+
+
+def _require_supported_lang(lang: str) -> str:
+    """校验学习语种，不支持时抛出面向用户的 AIChatError。"""
     lang_code = str(lang or "").strip().lower()[:8]
     if lang_code not in _LANG_NAMES:
         raise AIChatError(
@@ -831,54 +716,37 @@ def send_message(
             "当前学习语种暂不支持 AI 对话（目前支持英语、日语、韩语、法语、德语、西班牙语）。阅读、查词、复习等非 AI 功能不受影响。",
             400,
         )
-    # The terminal answer must never bypass the unified course. Resolve the
-    # authoritative course on the server from course_id (or the persisted
-    # learning profile) instead of trusting a prompt/level supplied by the UI.
-    from app.modules.ai.service import _course_binding
+    return lang_code
 
-    course, course_level, course_context = _course_binding(lang_code, course_id)
-    search_results: list[dict[str, str]] = []
-    search_error = ""
-    if web_search:
-        query = text
-        if not query:
-            first_text = next((a["text"] for a in atts if a["kind"] == "text"), "")
-            query = first_text[:120]
-        if query:
-            try:
-                search_results = _web_search(query)
-            except Exception as exc:  # noqa: BLE001
-                search_error = str(exc)[:200]
-    with _lock:
-        data = _load()
-        conv = next((c for c in data["conversations"] if c.get("id") == conv_id), None)
-        if conv is None:
-            raise LookupError("对话不存在或已删除")
-        cfg = dict(data["config"])
-        msgs = conv.get("messages") if isinstance(conv.get("messages"), list) else []
-        history = _clean_messages(msgs)
-        now = _now_iso()
-        user_msg = {
-            "id": uuid.uuid4().hex[:12],
-            "role": "user",
-            "content": stored_content,
-            "created_at": now,
-            "attachments": [
-                {"name": a["name"], "kind": a["kind"]} for a in atts
-            ],
-            "web_search": bool(web_search),
-            "word_source": source,
-            "course_id": course["id"],
-            "course_level": course_level,
-            "search": search_results,
-        }
-        msgs.append(user_msg)
-        conv["messages"] = msgs
-        if not conv.get("title") or conv.get("title") == "新对话":
-            title_src = text or next((a["name"] for a in atts), "")
-            conv["title"] = (title_src[:24] + ("…" if len(title_src) > 24 else "")) or "新对话"
-        conv["updated_at"] = now
-        _save(data)
+
+def _run_web_search(text: str, atts: list[dict[str, Any]], web_search: bool) -> tuple[list[dict[str, str]], str]:
+    """按需执行联网搜索，失败不阻断对话，只记录原因。"""
+    if not web_search:
+        return [], ""
+    query = text
+    if not query:
+        first_text = next((a["text"] for a in atts if a["kind"] == "text"), "")
+        query = first_text[:120]
+    if not query:
+        return [], ""
+    try:
+        return websearch.web_search(query, limit=5), ""
+    except Exception as exc:  # noqa: BLE001
+        return [], str(exc)[:200]
+
+
+def _build_extra_system(
+    *,
+    lang_code: str,
+    course_context: str,
+    course_level: str,
+    context: str,
+    source: str,
+    web_search: bool,
+    search_results: list[dict[str, str]],
+    search_error: str,
+) -> str:
+    """组装注入到 system 的额外约束：语种、统一课程、页面上下文、学习库、搜索结果。"""
     extra_parts: list[str] = []
     extra_parts.append(
         "【当前学习语种与对话上下文】用户当前的学习语种是「%s」（语言代码 %s）。"
@@ -916,7 +784,118 @@ def send_message(
             extra_parts.append(f"【联网搜索失败：{search_error}】")
         else:
             extra_parts.append("【联网搜索未找到相关结果】")
-    extra_system = "\n\n".join(extra_parts)
+    return "\n\n".join(extra_parts)
+
+
+def _call_with_retries(
+    cfg: dict[str, Any],
+    model_messages: list[dict[str, Any]],
+    extra_system: str,
+    *,
+    image_atts: list[dict[str, Any]],
+    model_text: str,
+    history: list[dict[str, str]],
+    lang_code: str,
+) -> str:
+    """调用模型：图片不支持时回退纯文本；语种不合格时纠正一次；仍不合格抛 wrong_language。
+
+    失败直接抛出，由调用方负责回滚已写入的用户消息。
+    """
+    try:
+        reply = _call_model(cfg, model_messages, extra_system=extra_system)
+    except Exception as first_exc:  # noqa: BLE001
+        # 仅在“疑似模型不支持图片”时退回纯文本重试；Key 无效/余额不足/限流/超时等不重试、不掩盖
+        retryable_image = isinstance(first_exc, AIChatError) and first_exc.code == "bad_request"
+        if not (image_atts and retryable_image):
+            raise
+        fallback_messages: list[dict[str, Any]] = history + [
+            {
+                "role": "user",
+                "content": model_text + "\n（注：当前模型接口不支持图片，已忽略图片附件）",
+            }
+        ]
+        reply = _call_model(cfg, fallback_messages, extra_system=extra_system)
+    # R5：校验回复语种；串语种时做一次纠正重试，仍不合格按失败处理并回滚用户消息
+    from app.modules.ai import lang_guard as _lg
+
+    reason = _lg.wrong_reason(lang_code, reply)
+    if reason:
+        try:
+            reply = _call_model(
+                cfg,
+                model_messages,
+                extra_system=extra_system + "\n\n【上一次回复不合格】" + reason + "。这次必须严格使用" + _LANG_NAMES[lang_code] + "（" + lang_code + "）回答，不得混入其他语言。",
+            )
+        except Exception as exc:  # noqa: BLE001
+            log.warning("[aichat] 语种纠正重试失败，保留原回复：err=%s", exc)
+        reason = _lg.wrong_reason(lang_code, reply)
+        if reason:
+            raise AIChatError(
+                "wrong_language",
+                "模型返回的不是%s：%s。已拦截本次回复（未保存），请重试或在「AI 接入设置」中更换模型。" % (_LANG_NAMES[lang_code], reason),
+                502,
+            )
+    return reply
+
+
+def send_message(
+    conv_id: str,
+    content: str,
+    attachments: Any = None,
+    web_search: bool = False,
+    word_source: str = "learned",
+    lang: str = "",
+    context: str = "",
+    course_id: str = "",
+) -> dict[str, Any]:
+    text, atts, stored_content, model_text, image_atts = _normalize_input(content, attachments)
+    source = _normalize_word_source(word_source)
+    lang_code = _require_supported_lang(lang)
+    # The terminal answer must never bypass the unified course. Resolve the
+    # authoritative course on the server from course_id (or the persisted
+    # learning profile) instead of trusting a prompt/level supplied by the UI.
+    course, course_level, course_context = learning_service.course_binding(lang_code, course_id)
+    search_results, search_error = _run_web_search(text, atts, web_search)
+    with _lock:
+        data = _load()
+        conv = next((c for c in data["conversations"] if c.get("id") == conv_id), None)
+        if conv is None:
+            raise LookupError("对话不存在或已删除")
+        cfg = dict(data["config"])
+        msgs = conv.get("messages") if isinstance(conv.get("messages"), list) else []
+        history = _clean_messages(msgs)
+        now = _now_iso()
+        user_msg = {
+            "id": uuid.uuid4().hex[:12],
+            "role": "user",
+            "content": stored_content,
+            "created_at": now,
+            "attachments": [
+                {"name": a["name"], "kind": a["kind"]} for a in atts
+            ],
+            "web_search": bool(web_search),
+            "word_source": source,
+            "course_id": course["id"],
+            "course_level": course_level,
+            "search": search_results,
+        }
+        msgs.append(user_msg)
+        conv["messages"] = msgs
+        if not conv.get("title") or conv.get("title") == "新对话":
+            title_src = text or next((a["name"] for a in atts), "")
+            conv["title"] = (title_src[:24] + ("…" if len(title_src) > 24 else "")) or "新对话"
+        conv["updated_at"] = now
+        _save(data)
+    extra_system = _build_extra_system(
+        lang_code=lang_code,
+        course_context=course_context,
+        course_level=course_level,
+        context=context,
+        source=source,
+        web_search=web_search,
+        search_results=search_results,
+        search_error=search_error,
+    )
     if image_atts:
         current_content: Any = [{"type": "text", "text": model_text[:12000]}]
         for a in image_atts:
@@ -925,42 +904,18 @@ def send_message(
         current_content = model_text
     model_messages: list[dict[str, Any]] = history + [{"role": "user", "content": current_content}]
     try:
-        try:
-            reply = _call_model(cfg, model_messages, extra_system=extra_system)
-        except Exception as first_exc:  # noqa: BLE001
-            # 仅在“疑似模型不支持图片”时退回纯文本重试；Key 无效/余额不足/限流/超时等不重试、不掩盖
-            retryable_image = isinstance(first_exc, AIChatError) and first_exc.code == "bad_request"
-            if image_atts and retryable_image:
-                fallback_messages: list[dict[str, Any]] = history + [
-                    {
-                        "role": "user",
-                        "content": model_text + "\n（注：当前模型接口不支持图片，已忽略图片附件）",
-                    }
-                ]
-                reply = _call_model(cfg, fallback_messages, extra_system=extra_system)
-            else:
-                raise
-        # R5：校验回复语种；串语种时做一次纠正重试，仍不合格按失败处理并回滚用户消息
-        from app.modules.ai import lang_guard as _lg
-        reason = _lg.wrong_reason(lang_code, reply)
-        if reason:
-            try:
-                reply = _call_model(
-                    cfg,
-                    model_messages,
-                    extra_system=extra_system + "\n\n【上一次回复不合格】" + reason + "。这次必须严格使用" + _LANG_NAMES[lang_code] + "（" + lang_code + "）回答，不得混入其他语言。",
-                )
-            except Exception:
-                reply = reply
-            reason = _lg.wrong_reason(lang_code, reply)
-            if reason:
-                raise AIChatError(
-                    "wrong_language",
-                    "模型返回的不是%s：%s。已拦截本次回复（未保存），请重试或在「AI 接入设置」中更换模型。" % (_LANG_NAMES[lang_code], reason),
-                    502,
-                )
-    except Exception:
+        reply = _call_with_retries(
+            cfg,
+            model_messages,
+            extra_system,
+            image_atts=image_atts,
+            model_text=model_text,
+            history=history,
+            lang_code=lang_code,
+        )
+    except Exception as exc:  # noqa: BLE001
         # 调用失败时回滚刚添加的用户消息，避免历史里出现重复消息
+        log.warning("[aichat] 消息调用失败，已回滚用户消息 id=%s：err=%s", user_msg.get("id"), exc)
         with _lock:
             data = _load()
             conv = next((c for c in data["conversations"] if c.get("id") == conv_id), None)

@@ -368,32 +368,19 @@ def _write_section(
     return paragraphs
 
 
-def generate_long(
+def _generate_outline(
     *,
     lang: str,
     level: str,
     topic: str,
-    genre: str,
-    length: str,
-    words: list[str],
-    context_block: str,
-) -> dict[str, Any]:
-    """Generate one long-form article; returns fields ready to persist."""
-    key = lang
-    g = _LANG_GUIDE[lang]
-    length_key, target_units = length_units(length)
-    genre_prompt = GENRE_PROMPT.get(genre, GENRE_PROMPT["short"])
-    section_count = max(3, min(8, round(target_units / 300)))
-    quotas = _split_quotas(target_units, section_count)
-    total_hint = f"about {target_units} {g['unit']} overall"
-    hints = _topic_hints(words, context_block)
-    outline_brief = ""
-    title = topic or g["name"]
-    title_zh = ""
-    summary_zh = ""
-    sections: list[dict[str, Any]] = []
-    paragraphs: list[list[dict[str, str]]] = []
-
+    genre_prompt: str,
+    hints: str,
+    section_count: int,
+    target_units: int,
+    g: dict[str, Any],
+    title: str,
+) -> tuple[list[dict[str, str]], Any]:
+    """调用模型生成大纲并解析为小节列表，返回 (outline_secs, outline)。"""
     outline_sys = _outline_system(lang) + "\n" + _target_guide(lang, level) + "\n" + f"Number of sections required: exactly {section_count}."
     outline_user = (
         f"Topic: {topic}\nGenre: {genre_prompt}\nLearner level: {level}\n"
@@ -422,118 +409,258 @@ def generate_long(
                     "focus": str(s.get("focus") or "").strip()[:500],
                 })
 
-    if len(outline_secs) >= 3:
-        # 以模型的大纲为准，但最多 8 节、至少 1 节；若模型给出过多/过少，配额按实际节数重分。
-        outline_secs = outline_secs[:8]
-        quotas = _split_quotas(target_units, len(outline_secs))
-        title = str(outline.get("title") or title).strip()[:160] or title
-        title_zh = str(outline.get("title_zh") or "").strip()[:160]
-        summary_zh = str(outline.get("summary_zh") or "").strip()[:500]
-        brief_lines = [f"{i + 1}. {s['heading']} — {s['focus']}" for i, s in enumerate(outline_secs)]
-        outline_brief = "\n".join(brief_lines)
-        for i, sec in enumerate(outline_secs):
-            start = len(paragraphs)
-            part = _write_section(
-                lang, key, level, title, topic, genre_prompt, outline_brief,
-                i + 1, len(outline_secs), sec["heading"], sec["focus"] or sec["heading"],
-                quotas[i], target_units, words, context_block,
-            )
-            paragraphs.extend(part)
-            sections.append({
-                "heading": sec["heading"],
-                "heading_zh": sec["focus"],
-                "target_units": quotas[i],
-                "actual_units": _paragraph_units(lang, part, key),
-                "start_paragraph": start,
-                "paragraph_count": len(part),
-            })
-        mode = "sectioned"
-    else:
-        # 大纲返回异常或极简 mock：退回一次性全文生成（兼容旧模型/测试）。
-        full_sys = _full_system(lang, total_hint, section_count) + "\n" + _target_guide(lang, level)
-        if context_block:
-            full_sys += "\n\n" + context_block[-2800:]
-        full_user = (
-            f"Topic: {topic}\nGenre: {genre_prompt}\nLearner level: {level}\n"
-            f"Write a complete long article of about {target_units} {g['unit']} with roughly {section_count} logical parts."
-            + hints + "\nReturn the JSON object now."
+    return outline_secs, outline
+
+
+def _write_sectioned(
+    *,
+    lang: str,
+    key: str,
+    level: str,
+    title: str,
+    topic: str,
+    genre_prompt: str,
+    words: list[str],
+    context_block: str,
+    outline_secs: list[dict[str, str]],
+    outline: Any,
+    target_units: int,
+    g: dict[str, Any],
+) -> dict[str, Any]:
+    """按大纲逐节生成正文（mode=sectioned），返回结果包。"""
+    paragraphs: list[str] = []
+    sections: list[dict[str, Any]] = []
+    # 以模型的大纲为准，但最多 8 节、至少 1 节；若模型给出过多/过少，配额按实际节数重分。
+    outline_secs = outline_secs[:8]
+    quotas = _split_quotas(target_units, len(outline_secs))
+    title = str(outline.get("title") or title).strip()[:160] or title
+    title_zh = str(outline.get("title_zh") or "").strip()[:160]
+    summary_zh = str(outline.get("summary_zh") or "").strip()[:500]
+    brief_lines = [f"{i + 1}. {s['heading']} — {s['focus']}" for i, s in enumerate(outline_secs)]
+    outline_brief = "\n".join(brief_lines)
+    for i, sec in enumerate(outline_secs):
+        start = len(paragraphs)
+        part = _write_section(
+            lang, key, level, title, topic, genre_prompt, outline_brief,
+            i + 1, len(outline_secs), sec["heading"], sec["focus"] or sec["heading"],
+            quotas[i], target_units, words, context_block,
         )
+        paragraphs.extend(part)
+        sections.append({
+            "heading": sec["heading"],
+            "heading_zh": sec["focus"],
+            "target_units": quotas[i],
+            "actual_units": _paragraph_units(lang, part, key),
+            "start_paragraph": start,
+            "paragraph_count": len(part),
+        })
+    mode = "sectioned"
+    return {
+        "title": title, "title_zh": title_zh, "summary_zh": summary_zh,
+        "sections": sections, "paragraphs": paragraphs, "mode": mode,
+    }
 
-        def full_fields(d: Any) -> list[tuple[str, Any]]:
-            out: list[tuple[str, Any]] = [("文章标题", d.get("title"))]
-            ps = d.get("paragraphs") if isinstance(d, dict) else None
-            if isinstance(ps, list):
-                for para in ps:
-                    items = para if isinstance(para, list) else [para]
-                    for it in items:
-                        if isinstance(it, dict):
-                            out.append(("正文", it.get(key)))
-                        elif isinstance(it, str):
-                            out.append(("正文", it))
-            return out
 
-        data = lang_guard.complete_json_checked(
-            lang, full_sys, full_user, full_fields,
+def _full_generate(
+    *,
+    lang: str,
+    key: str,
+    level: str,
+    title: str,
+    topic: str,
+    genre_prompt: str,
+    hints: str,
+    total_hint: str,
+    section_count: int,
+    target_units: int,
+    words: list[str],
+    context_block: str,
+    g: dict[str, Any],
+) -> tuple[list[str], str, str, str, str, Any]:
+    """一次性全文生成并解析，返回 (paragraphs, title, title_zh, summary_zh, full_sys, full_fields)。"""
+    # 大纲返回异常或极简 mock：退回一次性全文生成（兼容旧模型/测试）。
+    full_sys = _full_system(lang, total_hint, section_count) + "\n" + _target_guide(lang, level)
+    if context_block:
+        full_sys += "\n\n" + context_block[-2800:]
+    full_user = (
+        f"Topic: {topic}\nGenre: {genre_prompt}\nLearner level: {level}\n"
+        f"Write a complete long article of about {target_units} {g['unit']} with roughly {section_count} logical parts."
+        + hints + "\nReturn the JSON object now."
+    )
+
+    def full_fields(d: Any) -> list[tuple[str, Any]]:
+        out: list[tuple[str, Any]] = [("文章标题", d.get("title"))]
+        ps = d.get("paragraphs") if isinstance(d, dict) else None
+        if isinstance(ps, list):
+            for para in ps:
+                items = para if isinstance(para, list) else [para]
+                for it in items:
+                    if isinstance(it, dict):
+                        out.append(("正文", it.get(key)))
+                    elif isinstance(it, str):
+                        out.append(("正文", it))
+        return out
+
+    data = lang_guard.complete_json_checked(
+        lang, full_sys, full_user, full_fields,
+        max_tokens=int(min(6000, max(1900, target_units * 3 + 1800))), temperature=0.72,
+    )
+    if not isinstance(data, dict):
+        data = {}
+    paragraphs = _normalize_paragraphs(data.get("paragraphs"), key)
+    if not paragraphs:
+        raise llm.LLMError("模型没有生成有效文章")
+    title = str(data.get("title") or title).strip()[:160] or title
+    title_zh = str(data.get("title_zh") or "").strip()[:160]
+    summary_zh = str(data.get("summary_zh") or "").strip()[:500]
+    return paragraphs, title, title_zh, summary_zh, full_sys, full_fields
+
+
+def _split_three_sections(
+    *,
+    lang: str,
+    key: str,
+    paragraphs: list[str],
+    target_units: int,
+    g: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """一次成文按连续段落切成约三节，前端仍按节分页阅读；不凭空改写正文。"""
+    # 一次成文按连续段落切成约三节，前端仍按节分页阅读；不凭空改写正文。
+    parts = min(3, len(paragraphs))
+    base, extra = divmod(len(paragraphs), parts)
+    quotas = _split_quotas(target_units, parts)
+    cursor = 0
+    sections = []
+    for i in range(parts):
+        count = base + (1 if i < extra else 0)
+        part = paragraphs[cursor:cursor + count]
+        sections.append({
+            "heading": "", "heading_zh": "",
+            "target_units": quotas[i], "actual_units": _paragraph_units(lang, part, key),
+            "start_paragraph": cursor, "paragraph_count": count,
+        })
+        cursor += count
+    return sections
+
+
+def _write_single_pass(
+    *,
+    lang: str,
+    key: str,
+    level: str,
+    title: str,
+    topic: str,
+    genre: str,
+    genre_prompt: str,
+    hints: str,
+    total_hint: str,
+    section_count: int,
+    target_units: int,
+    words: list[str],
+    context_block: str,
+    g: dict[str, Any],
+) -> dict[str, Any]:
+    """大纲异常时一次性全文生成 + 篇幅续写（mode=single_pass_fallback），返回结果包。"""
+    paragraphs, title, title_zh, summary_zh, full_sys, full_fields = _full_generate(
+        lang=lang, key=key, level=level, title=title, topic=topic,
+        genre_prompt=genre_prompt, hints=hints, total_hint=total_hint,
+        section_count=section_count, target_units=target_units,
+        words=words, context_block=context_block, g=g,
+    )
+    # 一次成文也必须达到长文下限；不足则保留原文续写，最多两次，避免交付“摘要式长文”。
+    for attempt in range(2):
+        have = _paragraph_units(lang, paragraphs, key)
+        if have >= target_units * 0.85:
+            break
+        existing = json.dumps({"title": title, "paragraphs": paragraphs}, ensure_ascii=False)
+        missing = max(1, int(target_units * 1.08) - have)
+        expand_prompt = (
+            f"The complete article below is too short: it has about {have} {g['unit']} overall, "
+            f"but the target is about {target_units} {g['unit']}. "
+            f"Expand it by adding new developed paragraphs/ideas of at least {missing} {g['unit']} "
+            "with concrete details, progression and a thoughtful ending; do not repeat existing content or stop early. "
+            "Keep all existing paragraphs and their translations unchanged (same text, number and order); only append new paragraphs. "
+            "Every new body sentence must be natural " + g["name"] + " with faithful zh translation. "
+            "Return the COMPLETE expanded article JSON with title, title_zh, summary_zh and paragraphs.\n"
+            + hints + "\nExisting article so far:\n" + existing
+        )
+        expanded = lang_guard.complete_json_checked(
+            lang, full_sys, expand_prompt, full_fields,
             max_tokens=int(min(6000, max(1900, target_units * 3 + 1800))), temperature=0.72,
         )
-        if not isinstance(data, dict):
-            data = {}
-        paragraphs = _normalize_paragraphs(data.get("paragraphs"), key)
-        if not paragraphs:
-            raise llm.LLMError("模型没有生成有效文章")
-        title = str(data.get("title") or title).strip()[:160] or title
-        title_zh = str(data.get("title_zh") or "").strip()[:160]
-        summary_zh = str(data.get("summary_zh") or "").strip()[:500]
-        # 一次成文也必须达到长文下限；不足则保留原文续写，最多两次，避免交付“摘要式长文”。
-        for attempt in range(2):
-            have = _paragraph_units(lang, paragraphs, key)
-            if have >= target_units * 0.85:
-                break
-            existing = json.dumps({"title": title, "paragraphs": paragraphs}, ensure_ascii=False)
-            missing = max(1, int(target_units * 1.08) - have)
-            expand_prompt = (
-                f"The complete article below is too short: it has about {have} {g['unit']} overall, "
-                f"but the target is about {target_units} {g['unit']}. "
-                f"Expand it by adding new developed paragraphs/ideas of at least {missing} {g['unit']} "
-                "with concrete details, progression and a thoughtful ending; do not repeat existing content or stop early. "
-                "Keep all existing paragraphs and their translations unchanged (same text, number and order); only append new paragraphs. "
-                "Every new body sentence must be natural " + g["name"] + " with faithful zh translation. "
-                "Return the COMPLETE expanded article JSON with title, title_zh, summary_zh and paragraphs.\n"
-                + hints + "\nExisting article so far:\n" + existing
-            )
-            expanded = lang_guard.complete_json_checked(
-                lang, full_sys, expand_prompt, full_fields,
-                max_tokens=int(min(6000, max(1900, target_units * 3 + 1800))), temperature=0.72,
-            )
-            new_paragraphs = _normalize_paragraphs(
-                expanded.get("paragraphs") if isinstance(expanded, dict) else None, key,
-            )
-            if _paragraph_units(lang, new_paragraphs, key) > have:
-                paragraphs = new_paragraphs
-        actual = _paragraph_units(lang, paragraphs, key)
-        if actual < target_units * 0.85:
-            raise llm.LLMError(
-                f"模型生成的文章篇幅不足（约 {actual} {g['unit_zh']}，目标 {target_units}）。"
-                "为避免把缩水文章当作长篇保存，本次未落库；请重试，或在「AI 接入设置」中换用更擅长长文写作的模型。",
-                code="too_short",
-            )
-        # 一次成文按连续段落切成约三节，前端仍按节分页阅读；不凭空改写正文。
-        parts = min(3, len(paragraphs))
-        base, extra = divmod(len(paragraphs), parts)
-        quotas = _split_quotas(target_units, parts)
-        cursor = 0
-        sections = []
-        for i in range(parts):
-            count = base + (1 if i < extra else 0)
-            part = paragraphs[cursor:cursor + count]
-            sections.append({
-                "heading": "", "heading_zh": "",
-                "target_units": quotas[i], "actual_units": _paragraph_units(lang, part, key),
-                "start_paragraph": cursor, "paragraph_count": count,
-            })
-            cursor += count
-        mode = "single_pass_fallback"
+        new_paragraphs = _normalize_paragraphs(
+            expanded.get("paragraphs") if isinstance(expanded, dict) else None, key,
+        )
+        if _paragraph_units(lang, new_paragraphs, key) > have:
+            paragraphs = new_paragraphs
+    actual = _paragraph_units(lang, paragraphs, key)
+    if actual < target_units * 0.85:
+        raise llm.LLMError(
+            f"模型生成的文章篇幅不足（约 {actual} {g['unit_zh']}，目标 {target_units}）。"
+            "为避免把缩水文章当作长篇保存，本次未落库；请重试，或在「AI 接入设置」中换用更擅长长文写作的模型。",
+            code="too_short",
+        )
+    sections = _split_three_sections(
+        lang=lang, key=key, paragraphs=paragraphs,
+        target_units=target_units, g=g,
+    )
+    mode = "single_pass_fallback"
 
+    return {
+        "title": title, "title_zh": title_zh, "summary_zh": summary_zh,
+        "sections": sections, "paragraphs": paragraphs, "mode": mode,
+    }
+
+
+
+
+def generate_long(
+    *,
+    lang: str,
+    level: str,
+    topic: str,
+    genre: str,
+    length: str,
+    words: list[str],
+    context_block: str,
+) -> dict[str, Any]:
+    """Generate one long-form article; returns fields ready to persist."""
+    key = lang
+    g = _LANG_GUIDE[lang]
+    length_key, target_units = length_units(length)
+    genre_prompt = GENRE_PROMPT.get(genre, GENRE_PROMPT["short"])
+    section_count = max(3, min(8, round(target_units / 300)))
+    quotas = _split_quotas(target_units, section_count)
+    total_hint = f"about {target_units} {g['unit']} overall"
+    hints = _topic_hints(words, context_block)
+    title = topic or g["name"]
+
+    outline_secs, outline = _generate_outline(
+        lang=lang, level=level, topic=topic, genre_prompt=genre_prompt,
+        hints=hints, section_count=section_count, target_units=target_units,
+        g=g, title=title,
+    )
+    if len(outline_secs) >= 3:
+        result = _write_sectioned(
+            lang=lang, key=key, level=level, title=title, topic=topic,
+            genre_prompt=genre_prompt, words=words, context_block=context_block,
+            outline_secs=outline_secs, outline=outline,
+            target_units=target_units, g=g,
+        )
+    else:
+        result = _write_single_pass(
+            lang=lang, key=key, level=level, title=title, topic=topic,
+            genre=genre, genre_prompt=genre_prompt, hints=hints,
+            total_hint=total_hint, section_count=section_count,
+            target_units=target_units, words=words,
+            context_block=context_block, g=g,
+        )
+    title = result["title"]
+    title_zh = result["title_zh"]
+    summary_zh = result["summary_zh"]
+    sections = result["sections"]
+    paragraphs = result["paragraphs"]
+    mode = result["mode"]
     word_count = _paragraph_units(lang, paragraphs, key)
     meta = {
         "version": 2,
@@ -554,3 +681,5 @@ def generate_long(
         "paragraphs": paragraphs, "meta": meta,
         "word_count": word_count, "target_units": target_units, "unit_label": g["unit_zh"],
     }
+
+

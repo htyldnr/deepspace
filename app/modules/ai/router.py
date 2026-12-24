@@ -2,10 +2,11 @@
 """AI 辅助模块 HTTP 路由层：只做参数接收、调用 service、异常映射。"""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
 from app.core.config import DEFAULT_USER
 from app.core.database import get_db
+from app.core.logsetup import get_logger
 from app.infra.llm import LLMError
 from app.modules.ai import assistant as ai_assistant
 from app.modules.ai import service as ai_service
@@ -39,14 +40,20 @@ from app.modules.ai.schemas import (
 )
 from app.modules.ai import speaking as speaking_coach
 
+log = get_logger(__name__)
+
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 
 def _http(err: Exception) -> HTTPException:
     if isinstance(err, LookupError):
+        log.info("[ai] 请求的资源不存在，映射 404：%s", err)
         return HTTPException(404, detail=str(err))
     if isinstance(err, LLMError):
-        return HTTPException(int(getattr(err, "status_code", 502) or 502), detail=str(err))
+        status = int(getattr(err, "status_code", 502) or 502)
+        log.warning("[ai] LLM 调用失败，映射 %d：code=%s", status, getattr(err, "code", ""))
+        return HTTPException(status, detail=str(err))
+    log.warning("[ai] 未预期异常，映射 400：%s", err)
     return HTTPException(400, detail=str(err))
 
 
@@ -157,6 +164,20 @@ def dialogue_evaluate(payload: DialogueEvaluateIn):
     try:
         return ai_service.dialogue_evaluate(payload)
     except (ValueError, LookupError, LLMError) as e:
+        raise _http(e)
+
+
+@router.post("/reading/upload")
+async def reading_upload(
+    file: UploadFile = File(...),
+    lang: str = Query("en"),
+    con=Depends(get_db),
+):
+    """电子书导入（阶段4）：multipart 上传 PDF/DOCX，同步返回章节目录骨架。"""
+    try:
+        blob = await file.read()
+        return ai_service.upload_book(con, DEFAULT_USER, file.filename or "", blob, lang)
+    except (ValueError, LookupError) as e:
         raise _http(e)
 
 

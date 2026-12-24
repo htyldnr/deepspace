@@ -27,6 +27,9 @@ datas = [
     # 口语复盘：三种本地声学听辨模型（英/法/德/西共享音素模型、日语假名、韩语字母）
     # + 运行时 vendor + 许可文本。app/infra/pronunciation.py 运行时自行加入 vendor 路径。
     (str(ROOT / "resources" / "pronunciation"), "resources/pronunciation"),
+    # AI workbench v5: local Windows OCR fallback script for text-only images.
+    # Located next to app/modules/ai/media_store.py at runtime via __file__.
+    (str(ROOT / "app" / "modules" / "ai" / "win_ocr.ps1"), "app/modules/ai"),
 ]
 try:
     datas += collect_data_files("sounddevice")

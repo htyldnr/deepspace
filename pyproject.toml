@@ -1,6 +1,6 @@
 [project]
 name = "deepspace"
-version = "1.0.5"
+version = "1.0.6"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.167.0",
@@ -20,6 +20,19 @@ dependencies = [
     "espeakng-loader>=0.2.4",
     "jamo>=0.4.1",
     "pyopenjtalk-plus>=0.4.1",
+    "lemminflect>=0.2.3",
+    # 阶段4：电子书导入（PDF/DOCX → 章节拆分；ADR #67）
+    "pypdf>=5.0.0",
+    "python-docx>=1.1.0",
+    # FastAPI UploadFile/File 的表单解析依赖
+    "python-multipart>=0.0.20",
+]
+
+# 开发期工具链依赖：不进运行时，但打包/发布必需（uv sync 默认安装本组）
+[dependency-groups]
+dev = [
+    # packaging/deepspace.spec:5 直接调用 pyinstaller 构建发行版
+    "pyinstaller>=6.22",
 ]
 
 [[tool.uv.index]]

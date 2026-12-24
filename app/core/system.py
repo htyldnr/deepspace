@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 
 from app.core.config import APP_VERSION, DATA_DIR, WEB_DIR
+from app.core.shell import profile_snapshot
 
 router = APIRouter(tags=["system"])
 
@@ -55,13 +56,9 @@ def _entry_page_for_profile() -> str:
     An absent/unreadable profile or an unknown language falls back to the
     original English page; a known language must never silently open English.
     """
-    language = ""
-    try:
-        from app.modules.learning.service import get_profile
-
-        language = str(get_profile().get("learning_language") or "").strip().lower()
-    except Exception:
-        language = ""
+    # profile_snapshot 自带容错：未装配或读取失败返回 {}，language 落空，
+    # 与原先 try/except 置空的语义一致。
+    language = str(profile_snapshot().get("learning_language") or "").strip().lower()
     name = _WORD_PAGE_BY_LANGUAGE.get(language, "word-module.html")
     return name if (WEB_DIR / name).is_file() else "word-module.html"
 

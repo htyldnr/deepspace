@@ -79,6 +79,8 @@
   var outputRouteSeq = 0;
   var outputRoutePromise = null;
   var routeWatchTimer = null;
+  var routeDebounceTimer = null;
+  var outputKeepAlive = null;
   var voicesLoaded = false;
   var devicesLoaded = false;
   var devicesPromise = null;
@@ -1498,14 +1500,40 @@
       }
     });
   }
+  function outputNeedsStream() { return !!(modalOpen || volumeCue || play.state !== 'idle'); }
+  function syncOutputKeepAlive() {
+    var need = outputNeedsStream();
+    if (need && !outputKeepAlive) {
+      var ctx = ensureAudioEngine();
+      if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') return;
+      try {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        // 朗读期间让蓝牙输出保持活跃：句间换音源时通道不进入空闲断开，避免“断联又重连”。
+        osc.type = 'sine';
+        osc.frequency.value = 20;
+        gain.gain.value = 0.00002;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        outputKeepAlive = { osc: osc, gain: gain };
+        resumeAudioEngine();
+      } catch (e) { outputKeepAlive = null; }
+    } else if (!need && outputKeepAlive) {
+      try { outputKeepAlive.osc.stop(audioEngine.ctx ? audioEngine.ctx.currentTime : 0); } catch (e) {}
+      try { outputKeepAlive.osc.disconnect(); } catch (e) {}
+      try { outputKeepAlive.gain.disconnect(); } catch (e) {}
+      outputKeepAlive = null;
+    }
+  }
+  // v5（修耳机断联又重连）：不再每 1.5 秒强制刷新输出路由（那会反复探测/切换设备），
+  // 改为事件驱动：devicechange 防抖 + 播放/设置变化时按需刷新；播放或设置打开期间只保持输出通道活跃。
   function syncRouteWatch() {
-    var need = !!(modalOpen || activeAudios.length || volumeCue);
-    if (need && !routeWatchTimer && typeof setInterval === 'function') {
-      routeWatchTimer = setInterval(function () { refreshOutputMode(true); }, 1500);
-    } else if (!need && routeWatchTimer) {
+    if (routeWatchTimer) {
       if (typeof clearInterval === 'function') clearInterval(routeWatchTimer);
       routeWatchTimer = null;
     }
+    syncOutputKeepAlive();
   }
   function setAudioVolume(audio, target, smooth) {
     target = Math.max(0, Math.min(MAX_AMPLIFIER_GAIN, Number(target) || 0));
@@ -1617,6 +1645,7 @@
     play.state = st;
     var detail = Object.assign({ state: st, part: part || null, index: play.index, mini: play.opts.mini !== false }, extra || {});
     try { window.dispatchEvent(new CustomEvent('ds-voice-state', { detail: detail })); } catch (e) {}
+    try { syncOutputKeepAlive(); } catch (e) {}
   }
   function voiceForRole(role, explicit) {
     if (explicit) return explicit;
@@ -1832,7 +1861,13 @@
     return ensureDevices(false).then(function (devs) {
       return enumerateOutputs().then(function (outs) {
         var pick = pickOutputForPref(outs, pref);
-        if (!pick) return fallbackOutputRoute();
+        if (!pick) {
+          // 设备短暂不可用（蓝牙断联重连时常见）：若当前已经在这台设备上，保持路由不动，等它回来，不切换到别的输出。
+          if (outputRoute && outputRoute.source === 'selected' && outputRoute.name === pref) {
+            return Object.assign({}, outputRoute, { checkedAt: Date.now() });
+          }
+          return fallbackOutputRoute();
+        }
         var info = null;
         (devs.outputs || []).forEach(function (d) { if (d.name === pref) info = d; });
         // 手动选择的设备不在后端清单里时按耳机处理，宁可小也不要误把外放音量送到耳边。
@@ -1861,8 +1896,16 @@
       });
     });
   }
+  function scheduleRouteRefresh() {
+    if (routeDebounceTimer) clearTimeout(routeDebounceTimer);
+    routeDebounceTimer = setTimeout(function () {
+      routeDebounceTimer = null;
+      refreshOutputMode(true);
+    }, 700);
+  }
   function refreshOutputMode(force) {
-    if (!force && outputRoutePromise) return outputRoutePromise;
+    // v5：有在途刷新时一律复用它（包括 force），避免并发探测让最早的结果被 seq 丢弃、路由来回抖动。
+    if (outputRoutePromise) return outputRoutePromise;
     if (!force && Date.now() - outputRoute.checkedAt < 900) return Promise.resolve(outputRoute);
     var seq = ++outputRouteSeq;
     var p = resolveOutputRoute().catch(function () { return fallbackOutputRoute(); }).then(function (next) {
@@ -1950,7 +1993,10 @@
       play.startAudio = start;
       try { audio.src = url; } catch (e) { fail(e); return; }
       // 先确认这次播放实际落在扬声器还是耳机，再按对应音量设置增益，避免切输出后沿用上一设备音量。
-      refreshOutputMode(true).then(function () {
+      // v5：不每句都强制重查/重设输出（蓝牙易被反复切换打断）；路由最多每 8 秒复查一次，设备变化由 devicechange 防抖处理。
+      var dueRefresh = (Date.now() - (Number(outputRoute.checkedAt) || 0)) > 8000;
+      var readyRoute = dueRefresh ? refreshOutputMode(true) : Promise.resolve(outputRoute);
+      readyRoute.then(function () {
         if (done) return;
         applyVolume(audio);
         applySink(audio).then(function (sinkOk) {
@@ -2067,6 +2113,8 @@
       try { window.dispatchEvent(new CustomEvent('ds-voice-state', { detail: { state: 'idle', part: null, index: -1, mini: oldOpts && oldOpts.mini !== false } })); } catch (e) {}
       if (wasActive && oldOpts && oldOpts.onStop) { try { oldOpts.onStop(); } catch (e) {} }
     }
+    // v5：stop() 直接改状态不走 setState，这里必须收掉蓝牙保活振荡器，否则暂停停止后一直空转。
+    syncOutputKeepAlive();
   }
   function stop() { stopInternal(false); }
   function pause() {
@@ -2176,8 +2224,13 @@
         browserOuts = null;
         devicesLoaded = false;
         devicesPromise = null;
-        refreshOutputMode(true);
+        // v5：蓝牙重连会连续触发多次 devicechange；合并为一次防抖刷新，避免反复探测/切换输出。
+        scheduleRouteRefresh();
       });
+      try {
+        window.addEventListener('focus', scheduleRouteRefresh);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) scheduleRouteRefresh(); });
+      } catch (e) {}
     }
     // 页面自己改了主题（右上角按钮）时同步到全局设置
     try {

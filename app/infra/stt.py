@@ -172,43 +172,14 @@ def _load_model(lang: Any = "en"):
 _model_lock = threading.Lock()
 
 
-def list_devices() -> dict[str, Any]:
-    """返回输入/输出设备列表：输出优先耳机，输入优先内置麦克风。"""
-    if not _sd_installed():
-        return {
-            "available": False,
-            "outputs": [],
-            "inputs": [],
-            "auto_output": "",
-            "auto_input": "",
-            "headphones_detected": False,
-            "error": "sounddevice 未安装",
-        }
+def _enumerate_devices(
+    devices: list[dict[str, Any]],
+    default_out_name: str,
+    default_in_name: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """按名称去重收集输出/输出设备，标记默认项。"""
     outputs: list[dict[str, Any]] = []
     inputs: list[dict[str, Any]] = []
-    try:
-        sd = _get_sd()
-        devices = list(sd.query_devices())
-        pair = sd.default.device
-        default_in, default_out = int(pair[0]), int(pair[1])
-    except Exception as exc:  # noqa: BLE001
-        return {
-            "available": False,
-            "outputs": [],
-            "inputs": [],
-            "auto_output": "",
-            "auto_input": "",
-            "headphones_detected": False,
-            "error": str(exc),
-        }
-
-    def default_name(index: int) -> str:
-        if 0 <= index < len(devices):
-            return str(devices[index].get("name") or "").strip().lower()
-        return ""
-
-    default_out_name = default_name(default_out)
-    default_in_name = default_name(default_in)
     seen_out: set[str] = set()
     seen_in: set[str] = set()
     for idx, d in enumerate(devices):
@@ -249,40 +220,86 @@ def list_devices() -> dict[str, Any]:
                     }
                 )
 
-    def pick_output(items: list[dict[str, Any]], default_idx: int) -> str:
-        for it in items:
-            if it["headphone"]:
-                return it["name"]
-        for it in items:
-            if it["default"] and not it["handsfree"]:
-                return it["name"]
-        for it in items:
-            if not it["handsfree"]:
-                return it["name"]
-        return items[0]["name"] if items else ""
+    return outputs, inputs
 
-    def pick_input(items: list[dict[str, Any]], default_idx: int) -> str:
-        # 输入优先内置麦克风：耳机/耳麦输入在蓝牙下常把耳切到通话模式，导致断连重连
-        for it in items:
-            if ("麦克风" in it["name"] or "microphone" in it["name"].lower() or "mic" in it["name"].lower()) \
-                    and not it["headphone"] and not it["handsfree"]:
-                return it["name"]
-        for it in items:
-            if it["default"] and not it["headphone"] and not it["handsfree"]:
-                return it["name"]
-        for it in items:
-            if not it["headphone"] and not it["handsfree"]:
-                return it["name"]
+
+def _pick_output(items: list[dict[str, Any]], default_idx: int) -> str:
+    for it in items:
+        if it["headphone"]:
+            return it["name"]
+    for it in items:
+        if it["default"] and not it["handsfree"]:
+            return it["name"]
+    for it in items:
+        if not it["handsfree"]:
+            return it["name"]
+    return items[0]["name"] if items else ""
+
+def _pick_input(items: list[dict[str, Any]], default_idx: int) -> str:
+    # 输入优先内置麦克风：耳机/耳麦输入在蓝牙下常把耳切到通话模式，导致断连重连
+    for it in items:
+        if ("麦克风" in it["name"] or "microphone" in it["name"].lower() or "mic" in it["name"].lower()) \
+                and not it["headphone"] and not it["handsfree"]:
+            return it["name"]
+    for it in items:
+        if it["default"] and not it["headphone"] and not it["handsfree"]:
+            return it["name"]
+    for it in items:
+        if not it["headphone"] and not it["handsfree"]:
+            return it["name"]
+    return ""
+
+
+
+def list_devices() -> dict[str, Any]:
+    """返回输入/输出设备列表：输出优先耳机，输入优先内置麦克风。"""
+    if not _sd_installed():
+        return {
+            "available": False,
+            "outputs": [],
+            "inputs": [],
+            "auto_output": "",
+            "auto_input": "",
+            "headphones_detected": False,
+            "error": "sounddevice 未安装",
+        }
+    outputs: list[dict[str, Any]] = []
+    inputs: list[dict[str, Any]] = []
+    try:
+        sd = _get_sd()
+        devices = list(sd.query_devices())
+        pair = sd.default.device
+        default_in, default_out = int(pair[0]), int(pair[1])
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "available": False,
+            "outputs": [],
+            "inputs": [],
+            "auto_output": "",
+            "auto_input": "",
+            "headphones_detected": False,
+            "error": str(exc),
+        }
+
+    def default_name(index: int) -> str:
+        if 0 <= index < len(devices):
+            return str(devices[index].get("name") or "").strip().lower()
         return ""
+
+    default_out_name = default_name(default_out)
+    default_in_name = default_name(default_in)
+    outputs, inputs = _enumerate_devices(devices, default_out_name, default_in_name)
 
     return {
         "available": True,
         "outputs": outputs,
         "inputs": inputs,
-        "auto_output": pick_output(outputs, default_out),
-        "auto_input": pick_input(inputs, default_in),
+        "auto_output": _pick_output(outputs, default_out),
+        "auto_input": _pick_input(inputs, default_in),
         "headphones_detected": any(x["headphone"] for x in outputs) or any(x["headphone"] for x in inputs),
     }
+
+
 
 
 def resolve_input_device(preferred: Any = "") -> int | None:
